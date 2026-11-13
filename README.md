@@ -8,7 +8,7 @@ A versão atual utiliza **HTML, CSS e JavaScript**, com autenticação e dados n
 
 - autenticação Supabase obrigatória em todas as páginas internas;
 - autorização adicional para a página de gestão da liderança;
-- cadastro público limitado ao perfil de suporte;
+- cadastro público desativado; novos acessos são criados exclusivamente pelo painel de gestão autorizado;
 - navegação, cabeçalho, tema e encerramento de sessão centralizados;
 - novo perfil individual com foto, dados profissionais e indicadores;
 - bucket privado para fotos de perfil, usando links temporários assinados;
@@ -33,7 +33,7 @@ A versão atual utiliza **HTML, CSS e JavaScript**, com autenticação e dados n
 ## Correção de login da versão 2.0.1
 
 - removidos os scripts `type="module"` que eram bloqueados quando o arquivo era aberto diretamente;
-- login, cadastro, perfil e gamificação passaram a usar scripts clássicos compatíveis;
+- login, perfil e gamificação passaram a usar scripts clássicos compatíveis;
 - o formulário agora mostra erro de conexão em vez de ficar sem resposta;
 - adicionada compatibilidade de sessão entre páginas no protocolo `file://`;
 - cache dos scripts alterados foi invalidado.
@@ -87,7 +87,7 @@ npm run check
 
 ### Usuário de suporte
 
-- cria a conta em `paginas/cadastro.html`;
+- solicita o acesso à administração, que cria o usuário pelo painel de gestão;
 - recebe o cargo inicial de suporte;
 - acessa as páginas operacionais;
 - edita somente os dados do próprio perfil;
@@ -95,7 +95,7 @@ npm run check
 
 ### Liderança
 
-A permissão de liderança não pode ser escolhida no cadastro público nem alterada pelo formulário pessoal. A autorização considera somente:
+A permissão de liderança não pode ser escolhida pelo próprio usuário nem alterada pelo formulário pessoal. A autorização considera somente:
 
 - `app_metadata.role`, `app_metadata.cargo` ou `app_metadata.funcao`, definidos por uma rotina administrativa;
 - o campo protegido `support_profiles.cargo`.
@@ -115,7 +115,7 @@ A migration impede usuários autenticados de alterar `cargo` e `xp_bonus` direta
 
 ### Chave pública do Supabase
 
-A chave configurada em `assets/js/config.js` é a chave publicável usada pelo navegador. A proteção dos dados depende das políticas **RLS** das tabelas e do Storage. Nunca coloque uma `service_role` no frontend.
+A chave configurada em `assets/js/config.js` é uma chave **publishable**, destinada ao navegador; não é um segredo. A proteção dos dados depende das políticas **RLS** das tabelas e do Storage. Nunca coloque `service_role` ou `sb_secret_...` no frontend. As chaves privilegiadas ficam somente nas Edge Functions/backend, via variáveis de ambiente. O `.env` local é ignorado pelo Git; consulte [Segurança de acessos](docs/SEGURANCA-ACESSOS.md).
 
 ## Perfil e gamificação
 
@@ -176,10 +176,10 @@ Antes de publicar:
 1. aplique a migração do Supabase;
 2. confirme as URLs permitidas em **Authentication > URL Configuration**;
 3. revise o redirecionamento de recuperação de senha;
-4. valide as políticas RLS das tabelas operacionais já existentes;
+4. desabilite inscrições públicas em **Supabase Authentication**; valide as políticas RLS das tabelas operacionais;
 5. execute `npm test` e `npm run check`;
 6. publique a raiz do projeto por HTTPS;
-7. teste login, logout, perfil, upload de avatar e acesso da liderança.
+7. teste login, logout, perfil, upload de avatar, acesso da liderança e criação de acesso pelo painel de gestão;
 
 ## Manutenção
 
