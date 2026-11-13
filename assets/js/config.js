@@ -18,7 +18,7 @@
 
   global.SellerProConfig = Object.freeze({
     supabaseUrl: 'https://owgvzmeewzpmzgcdwbfq.supabase.co',
-    supabaseKey: 'sb_publishable_vEZ-hnwOMl9Z1NJGrK5ktw_vT2-4HMr',
+    supabaseKey: 'sb_publishable_lQGbkjWbEoCZSvFuvsFAow_sj5m4odx',
     supabaseCdn: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
     projectRoot: projectRoot.href,
     routes,
