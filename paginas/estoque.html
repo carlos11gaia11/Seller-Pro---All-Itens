@@ -1023,6 +1023,59 @@
       }
     }
 
+    .inventory-page > header {
+      padding: clamp(1.25rem, 4vw, 2.5rem);
+      border: 1px solid #50301f;
+      border-radius: 1.5rem;
+      background: radial-gradient(ellipse at 90% 0%, #542815 0%, transparent 58%),
+        linear-gradient(135deg, #201713, #101012 75%);
+      box-shadow: 0 16px 44px #0005;
+      animation: inventory-enter 420ms ease-out both;
+    }
+
+    .inventory-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+
+    .inventory-summary button {
+      display: grid;
+      gap: .3rem;
+      padding: .85rem 1rem;
+      border: 1px solid #383038;
+      border-radius: 1rem;
+      text-align: left;
+      color: #dedbe0;
+      background: linear-gradient(145deg, #252126, #171619);
+      transition: transform 160ms ease, border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .inventory-summary button:hover { transform: translateY(-2px); border-color: #fb923c; }
+    .inventory-summary button:active { transform: translateY(0); }
+    .inventory-summary button[aria-pressed="true"] { border-color: #fb923c; background: #39251c; }
+    .inventory-summary strong { color: #fff; font-size: 1.55rem; line-height: 1; font-variant-numeric: tabular-nums; }
+    .inventory-page button:focus-visible, .inventory-page select:focus-visible {
+      outline: 2px solid #fdba74;
+      outline-offset: 3px;
+    }
+
+    #abaEstoque .table-wrapper { border: 1px solid #383038; border-radius: 1rem; }
+    #tabelaEstoque tr:nth-child(even) td { background-color: #ffffff05; }
+    #tabelaEstoque tr:hover td { background-color: #fb923c16; }
+    #tabelaEstoque tr:nth-child(-n+8) { animation: inventory-enter 210ms ease-out both; }
+    #tabelaEstoque .stock-empty { color: #fecaca; background: #451a20; border-color: #7f2937; }
+    #resumoResultadosEstoque { font-variant-numeric: tabular-nums; }
+
+    @keyframes inventory-enter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .inventory-summary button:hover { transform: none; }
+    }
   </style>
 
   <!-- Seller Pro: tema e autenticação compartilhados -->
@@ -1036,7 +1089,7 @@
 
 <body>
 
-  <div class="max-w-7xl mx-auto p-4 md:p-6 page-enter relative z-10">
+  <div class="max-w-7xl mx-auto p-4 md:p-6 page-enter relative z-10 inventory-page">
 
     <header class="mb-6">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
@@ -1107,6 +1160,18 @@
         </p>
       </div>
 
+      <div class="inventory-summary" role="group" aria-label="Atalhos de situação do estoque">
+        <button type="button" data-situacao-estoque="" aria-pressed="true" aria-controls="tabelaEstoque">
+          Todos os produtos <strong>—</strong>
+        </button>
+        <button type="button" data-situacao-estoque="com-estoque" aria-pressed="false" aria-controls="tabelaEstoque">
+          Com estoque <strong>—</strong>
+        </button>
+        <button type="button" data-situacao-estoque="sem-estoque" aria-pressed="false" aria-controls="tabelaEstoque">
+          Sem estoque <strong>—</strong>
+        </button>
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2 mb-4">
         <input
           id="filtroProduto"
@@ -1168,6 +1233,8 @@
           Exportar CSV
         </button>
       </div>
+
+      <p id="resumoResultadosEstoque" class="mb-3 text-sm text-zinc-400" role="status"></p>
 
       <div class="table-wrapper">
         <table class="w-full text-sm">
@@ -2087,11 +2154,36 @@
       });
     }
 
+    const atalhosEstoque = document.querySelectorAll("[data-situacao-estoque]");
+    const seletorSituacaoEstoque = document.getElementById("filtroSituacaoEstoque");
+    const resumoResultadosEstoque = document.getElementById("resumoResultadosEstoque");
+    const formatoQuantidadeEstoque = new Intl.NumberFormat("pt-BR");
+
+    atalhosEstoque.forEach(botao => {
+      botao.addEventListener("click", () => {
+        seletorSituacaoEstoque.value = botao.dataset.situacaoEstoque;
+        agendarRenderEstoque();
+      });
+    });
+
     function renderizarEstoque() {
       const tabela = document.getElementById("tabelaEstoque");
       const lista = obterProdutosFiltrados();
+      const semEstoque = produtos.filter(item => Number(item.estoque_atual || 0) <= 0).length;
+      const totais = {
+        "": produtos.length,
+        "com-estoque": produtos.length - semEstoque,
+        "sem-estoque": semEstoque
+      };
 
-      tabela.innerHTML = "";
+      atalhosEstoque.forEach(botao => {
+        const situacao = botao.dataset.situacaoEstoque;
+        botao.setAttribute("aria-pressed", String(situacao === seletorSituacaoEstoque.value));
+        botao.querySelector("strong").textContent = formatoQuantidadeEstoque.format(totais[situacao]);
+      });
+
+      const resumo = `${formatoQuantidadeEstoque.format(lista.length)} de ${formatoQuantidadeEstoque.format(produtos.length)} produtos exibidos`;
+      if (resumoResultadosEstoque.textContent !== resumo) resumoResultadosEstoque.textContent = resumo;
 
       if (lista.length === 0) {
         tabela.innerHTML = `
@@ -2104,12 +2196,12 @@
         return;
       }
 
-      lista.forEach(item => {
+      tabela.innerHTML = lista.map(item => {
         const estoqueAtual = Number(item.estoque_atual || 0);
-        const classeEstoque = estoqueAtual <= 10 ? "stock-low" : "stock-ok";
+        const classeEstoque = estoqueAtual <= 0 ? "stock-empty" : estoqueAtual <= 10 ? "stock-low" : "stock-ok";
         const dadosFisicos = formatarDadosFisicosProduto(item);
 
-        tabela.innerHTML += `
+        return `
           <tr>
             <td class="font-bold text-white" title="${escaparHTML(item.produto)}">${escaparHTML(item.produto)}</td>
             <td class="text-zinc-300" title="${escaparHTML(item.variacao)}">${escaparHTML(item.variacao)}</td>
@@ -2132,7 +2224,7 @@
             </td>
           </tr>
         `;
-      });
+      }).join("");
     }
 
     function renderizarSelectProdutos() {
