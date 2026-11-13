@@ -1103,11 +1103,11 @@
       <div class="mb-4">
         <h2 class="font-black">Painel do Estoque</h2>
         <p class="text-zinc-400 text-sm mt-1">
-          Filtre por produto, variação, código ou quantidade em estoque.
+          Filtre por produto, variação, código, quantidade ou situação do estoque.
         </p>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-5 gap-2 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2 mb-4">
         <input
           id="filtroProduto"
           oninput="agendarRenderEstoque()"
@@ -1146,6 +1146,17 @@
           placeholder="Estoque máx."
           class="rounded-2xl px-4 py-3"
         />
+
+        <select
+          id="filtroSituacaoEstoque"
+          aria-label="Situação do estoque"
+          onchange="agendarRenderEstoque()"
+          class="rounded-2xl px-4 py-3"
+        >
+          <option value="">Qualquer situação</option>
+          <option value="com-estoque">Com estoque</option>
+          <option value="sem-estoque">Sem estoque</option>
+        </select>
       </div>
 
       <div class="flex flex-col md:flex-row gap-2 mb-4">
@@ -2045,6 +2056,7 @@
       const filtroCodigo = document.getElementById("filtroCodigo").value.toLowerCase().trim();
       const filtroEstoqueMin = document.getElementById("filtroEstoqueMin").value;
       const filtroEstoqueMax = document.getElementById("filtroEstoqueMax").value;
+      const situacaoEstoque = document.getElementById("filtroSituacaoEstoque").value;
 
       return produtos.filter(item => {
         const estoque = Number(item.estoque_atual || 0);
@@ -2056,7 +2068,10 @@
         const passaMin = filtroEstoqueMin === "" || estoque >= Number(filtroEstoqueMin);
         const passaMax = filtroEstoqueMax === "" || estoque <= Number(filtroEstoqueMax);
 
-        return passaProduto && passaVariacao && passaCodigo && passaMin && passaMax;
+        const passaSituacao = situacaoEstoque === "" ||
+          (situacaoEstoque === "com-estoque" ? estoque > 0 : estoque <= 0);
+
+        return passaProduto && passaVariacao && passaCodigo && passaMin && passaMax && passaSituacao;
       });
     }
 
@@ -2457,6 +2472,7 @@
       document.getElementById("filtroCodigo").value = "";
       document.getElementById("filtroEstoqueMin").value = "";
       document.getElementById("filtroEstoqueMax").value = "";
+      document.getElementById("filtroSituacaoEstoque").value = "";
 
       renderizarEstoque();
     }
