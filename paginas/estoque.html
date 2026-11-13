@@ -1076,6 +1076,30 @@
     @media (prefers-reduced-motion: reduce) {
       .inventory-summary button:hover { transform: none; }
     }
+    .product-photo-link {
+      text-align: left;
+      text-decoration: underline;
+      text-decoration-color: #fb923c;
+      text-underline-offset: .25em;
+    }
+
+    #galeriaProduto {
+      width: min(44rem, calc(100% - 2rem));
+      max-height: 90dvh;
+      padding: clamp(1rem, 3vw, 1.75rem);
+      border: 1px solid #50301f;
+      border-radius: 1.25rem;
+      background: #171619;
+      color: #fff;
+      box-shadow: 0 20px 60px #0009;
+    }
+
+    #galeriaProduto[open] { animation: inventory-enter 220ms ease-out both; }
+    #galeriaProduto::backdrop { background: #000b; }
+    #fotoProdutoPrincipal { width: 100%; height: min(42dvh, 26rem); object-fit: contain; background: #0e0d0f; border-radius: .75rem; }
+    #miniaturasProduto button { padding: .2rem; border: 2px solid transparent; border-radius: .65rem; }
+    #miniaturasProduto button[aria-pressed="true"] { border-color: #fb923c; }
+    #miniaturasProduto img { width: 3.5rem; height: 3.5rem; object-fit: cover; border-radius: .4rem; }
   </style>
 
   <!-- Seller Pro: tema e autenticação compartilhados -->
@@ -1651,6 +1675,25 @@
   </div>
 
 
+  <dialog id="galeriaProduto" aria-labelledby="tituloGaleriaProduto">
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div class="min-w-0">
+        <h2 id="tituloGaleriaProduto" class="text-xl font-black break-words"></h2>
+        <p id="detalhesGaleriaProduto" class="text-sm text-zinc-400"></p>
+      </div>
+      <button id="fecharGaleriaProduto" type="button" class="btn-dark px-3 py-2" autofocus>Fechar</button>
+    </div>
+    <img id="fotoProdutoPrincipal" alt="" hidden>
+    <div id="miniaturasProduto" class="flex flex-wrap gap-2 mt-2"></div>
+    <p id="statusFotosProduto" class="mt-3 text-sm text-zinc-300" role="status"></p>
+    <form id="formularioFotosProduto" class="mt-4 pt-4 border-t border-zinc-700">
+      <label for="arquivosFotosProduto" class="block font-bold">Adicionar fotos</label>
+      <p id="formatosFotosProduto" class="text-sm text-zinc-400 mb-2">JPG, PNG ou WebP. Até 5 MB por foto.</p>
+      <input id="arquivosFotosProduto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="formatosFotosProduto" multiple required class="block w-full rounded-xl p-2">
+      <button id="enviarFotosProduto" type="submit" class="btn-primary mt-3 px-4 py-2 font-bold disabled:opacity-50">Enviar fotos</button>
+    </form>
+  </dialog>
+
   <script>
     const SUPABASE_URL = "https://owgvzmeewzpmzgcdwbfq.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vEZ-hnwOMl9Z1NJGrK5ktw_vT2-4HMr";
@@ -2154,6 +2197,136 @@
       });
     }
 
+    const galeriaProduto = document.getElementById("galeriaProduto");
+    const fotoPrincipal = document.getElementById("fotoProdutoPrincipal");
+    const miniaturasProduto = document.getElementById("miniaturasProduto");
+    const statusFotos = document.getElementById("statusFotosProduto");
+    const formularioFotos = document.getElementById("formularioFotosProduto");
+    const arquivosFotos = document.getElementById("arquivosFotosProduto");
+    const enviarFotos = document.getElementById("enviarFotosProduto");
+    const fotosStorage = db.storage.from("fotos-produtos-estoque");
+    const extensoesFotos = new Map([
+      ["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]
+    ]);
+    const limiteFoto = 5 * 1024 * 1024;
+    let galeriaAtual;
+    let sequenciaFotos = 0;
+
+    document.getElementById("tabelaEstoque").addEventListener("click", event => {
+      const botao = event.target.closest("[data-galeria-produto]");
+      if (!botao) return;
+      const item = produtos.find(produto => String(produto.id) === botao.dataset.galeriaProduto);
+      if (!item) return;
+
+      galeriaAtual = { id: String(item.id), nome: item.produto };
+      document.getElementById("tituloGaleriaProduto").textContent = item.produto;
+      document.getElementById("detalhesGaleriaProduto").textContent = [item.variacao, item.codigo].filter(Boolean).join(" · ");
+      formularioFotos.reset();
+      enviarFotos.disabled = false;
+      arquivosFotos.disabled = false;
+      galeriaProduto.showModal();
+      carregarFotosProduto(galeriaAtual);
+    });
+
+    document.getElementById("fecharGaleriaProduto").addEventListener("click", () => galeriaProduto.close());
+
+    async function carregarFotosProduto(galeria, mensagem = "") {
+      const sequencia = ++sequenciaFotos;
+      fotoPrincipal.hidden = true;
+      fotoPrincipal.removeAttribute("src");
+      miniaturasProduto.replaceChildren();
+      statusFotos.textContent = mensagem || "Carregando fotos…";
+
+      try {
+        const fotos = [];
+        const limite = 100;
+        for (let offset = 0; ; offset += limite) {
+          const { data, error } = await fotosStorage.list(galeria.id, {
+            limit: limite, offset, sortBy: { column: "name", order: "asc" }
+          });
+          if (sequencia !== sequenciaFotos || galeriaAtual !== galeria || !galeriaProduto.open) return;
+          if (error) throw error;
+          const caminhos = data.filter(arquivo => arquivo.id).map(arquivo => galeria.id + "/" + arquivo.name);
+          if (caminhos.length) {
+            const { data: urls, error: erroUrls } = await fotosStorage.createSignedUrls(caminhos, 3600);
+            if (sequencia !== sequenciaFotos || galeriaAtual !== galeria || !galeriaProduto.open) return;
+            if (erroUrls) throw erroUrls;
+            fotos.push(...urls.filter(foto => foto.signedUrl));
+          }
+          if (data.length < limite) break;
+        }
+
+        statusFotos.textContent = mensagem || (fotos.length ? "" : "Este produto ainda não tem fotos.");
+        fotos.forEach((foto, indice) => {
+          const botao = document.createElement("button");
+          botao.type = "button";
+          botao.setAttribute("aria-label", "Ver foto " + (indice + 1));
+          botao.setAttribute("aria-pressed", "false");
+
+          const miniatura = document.createElement("img");
+          miniatura.src = foto.signedUrl;
+          miniatura.alt = "";
+          miniatura.loading = "lazy";
+          botao.append(miniatura);
+          botao.addEventListener("click", () => {
+            miniaturasProduto.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+            botao.setAttribute("aria-pressed", "true");
+            fotoPrincipal.src = foto.signedUrl;
+            fotoPrincipal.alt = galeria.nome + " — foto " + (indice + 1);
+            fotoPrincipal.hidden = false;
+          });
+          miniaturasProduto.append(botao);
+        });
+        miniaturasProduto.firstElementChild?.click();
+      } catch (error) {
+        if (sequencia !== sequenciaFotos || galeriaAtual !== galeria || !galeriaProduto.open) return;
+        console.error("Falha ao carregar fotos do produto:", error);
+        statusFotos.textContent = [mensagem, "Não foi possível carregar as fotos. Confira sua sessão e tente novamente."].filter(Boolean).join(" ");
+      }
+    }
+
+    formularioFotos.addEventListener("submit", async event => {
+      event.preventDefault();
+      const galeria = galeriaAtual;
+      const arquivos = Array.from(arquivosFotos.files);
+      if (!galeria || !arquivos.length || enviarFotos.disabled) return;
+
+      if (arquivos.some(arquivo => !extensoesFotos.has(arquivo.type) || arquivo.size > limiteFoto || !arquivo.size)) {
+        statusFotos.textContent = "Escolha imagens JPG, PNG ou WebP de até 5 MB cada.";
+        return;
+      }
+
+      sequenciaFotos++;
+      enviarFotos.disabled = true;
+      arquivosFotos.disabled = true;
+      let enviados = 0;
+      const falhas = new DataTransfer();
+
+      for (const arquivo of arquivos) {
+        if (galeriaAtual === galeria && galeriaProduto.open) {
+          statusFotos.textContent = "Enviando fotos… " + enviados + " de " + arquivos.length + " enviadas.";
+        }
+        try {
+          const caminho = galeria.id + "/" + Date.now() + "-" + crypto.randomUUID() + "." + extensoesFotos.get(arquivo.type);
+          const { error } = await fotosStorage.upload(caminho, arquivo, { contentType: arquivo.type });
+          if (error) throw error;
+          enviados++;
+        } catch (error) {
+          console.error("Falha ao enviar foto do produto:", error);
+          falhas.items.add(arquivo);
+        }
+      }
+
+      if (galeriaAtual !== galeria) return;
+      arquivosFotos.files = falhas.files;
+      arquivosFotos.disabled = false;
+      enviarFotos.disabled = false;
+      if (!galeriaProduto.open) return;
+
+      const mensagem = enviados === 1 ? "1 foto enviada." : enviados + " fotos enviadas.";
+      await carregarFotosProduto(galeria, falhas.files.length ? mensagem + " Algumas fotos falharam. Tente enviar os arquivos restantes." : mensagem);
+    });
+
     const atalhosEstoque = document.querySelectorAll("[data-situacao-estoque]");
     const seletorSituacaoEstoque = document.getElementById("filtroSituacaoEstoque");
     const resumoResultadosEstoque = document.getElementById("resumoResultadosEstoque");
@@ -2203,7 +2376,11 @@
 
         return `
           <tr>
-            <td class="font-bold text-white" title="${escaparHTML(item.produto)}">${escaparHTML(item.produto)}</td>
+            <td class="font-bold text-white">
+              <button type="button" class="product-photo-link" data-galeria-produto="${escaparHTML(item.id)}" aria-haspopup="dialog" title="Ver fotos do produto">
+                ${escaparHTML(item.produto)}
+              </button>
+            </td>
             <td class="text-zinc-300" title="${escaparHTML(item.variacao)}">${escaparHTML(item.variacao)}</td>
             <td>
               <span class="code-pill">${escaparHTML(item.codigo)}</span>
