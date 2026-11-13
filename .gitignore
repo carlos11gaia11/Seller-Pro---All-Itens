@@ -1,0 +1,11 @@
+# Segredos locais: nunca publicar chaves administrativas.
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+node_modules/
+dist/
+coverage/
+.DS_Store
