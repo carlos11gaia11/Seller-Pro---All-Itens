@@ -78,7 +78,7 @@ values ('UUID_DO_USUARIO', 'email@empresa.com', 'Nome', 'lider')
 on conflict (user_id) do update set cargo = excluded.cargo;
 ```
 
-O cadastro público e as inserções feitas por usuários autenticados sempre resultam em cargo de suporte.
+O cadastro público foi desativado no frontend. O administrador deve criar o acesso pelo painel de gestão, que usa a Edge Function protegida `leader-admin`. Para impedir chamadas diretas à API de inscrição, desabilite também **Allow new users to sign up** nas configurações de autenticação do Supabase. Veja [`docs/SEGURANCA-ACESSOS.md`](../docs/SEGURANCA-ACESSOS.md).
 
 ## RLS das tabelas existentes
 
