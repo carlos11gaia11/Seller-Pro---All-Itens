@@ -136,7 +136,8 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
       await dbSdk.onDisconnect(ownRef).remove();
       canWrite=true;
       await pushPose(true);
-      status("Escritório online • dados em tempo real pelo Firebase","online");
+      if(canWrite)status("Escritório online • dados em tempo real pelo Firebase","online");
+      else status("Firebase negou a escrita. Configure Realtime Database Rules.","warning");
     }catch(err){
       canWrite=false;status("Firebase sem permissão de presença. Configure Authentication e as regras fornecidas.","warning");
     }
