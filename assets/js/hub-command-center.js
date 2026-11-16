@@ -47,7 +47,7 @@ function init(){
     "Vamos transformar o dia em um ótimo resultado? 🚀"
   ];
   var tipIndex=0;
-  var quickTopics=["Jogos secretos","Batalha","Conquistas","Skins do Probot","Meu checklist"];
+  var quickTopics=["Escritório 3D","Jogos secretos","Conquistas","Skins do Probot","Meu checklist"];
 
   function escapeAttr(text){return String(text).replace(/"/g,"&quot;");}
   function motionOK(){return !reduced.matches&&!document.hidden;}
@@ -385,8 +385,13 @@ function init(){
       if(action.href){
         link.href=action.href;
         if(action.external){link.target="_blank";link.rel="noopener noreferrer";}
-      }else if(action.view){
+      }else if(action.view||action.world){
         link.type="button";link.addEventListener("click",function(){
+          if(action.world){
+            closeChat();
+            document.dispatchEvent(new CustomEvent("sellerpro:probot-open-world",{detail:{room:action.world}}));
+            return;
+          }
           if(action.view==="games")document.dispatchEvent(new CustomEvent("sellerpro:probot-open-games",{detail:{game:action.game||"truck"}}));
           else go(action.view,{setHash:true,scroll:true,announce:false});
           if(action.view==="games")window.SellerProGames?.show?.(action.game||"truck");
@@ -439,6 +444,11 @@ function init(){
   function stripAccent(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
   function replyFor(text){
     var t=stripAccent(text);
+    // Acesso secreto ao escritório, inclusive sala ARES demonstrativa.
+    if(/\b(3d|tridimensional|escritorio|universo|mundo virtual|ambiente virtual|sala virtual)\b/.test(t)){
+      var room=/\b(ares|chamados?|tickets?)\b/.test(t)?"ares":"hub";
+      return {message:room==="ares"?"Posso te levar à sala ARES no nosso escritório virtual 3D.":"O escritório virtual está escondido da navegação! Você pode entrar por aqui e encontrar outros suportes.",world:room,label:room==="ares"?"Entrar na sala ARES 3D":"Entrar no escritório 3D"};
+    }
     if(/\b(skins?|galeria|visuais|aparencia do probot|roupas? do probot|conquist|miss[oã]es?|recompensas?)\w*/.test(t))return {message:"A coleção do Probot tem 8 skins gratuitas, 20 modelos especiais e 20 conquistas. Cada missão libera uma skin. Veja seu progresso!",view:"games",game:"skins",label:"Abrir skins e conquistas"};
     if(/\b(batalha|duelo|combate|lutar|enfrentar)\b/.test(t))return {message:"Aceito o desafio! A arena de batalha está dentro da nossa área secreta de Jogos.",view:"games",game:"battle",label:"Entrar na batalha"};
     if(/\b(danc|brinc|anim|festa|comemor|pula)\w*/.test(t))return {message:"Eba, hora de me mexer! 🕺 Eu danço e depois a gente volta à operação.",mood:"dancing",confetti:true};
@@ -467,7 +477,7 @@ function init(){
     setMood("thinking",900);
     window.setTimeout(function(){
       var reply=replyFor(prompt);
-      appendMessage("bot",reply.message,reply.view?{view:reply.view,game:reply.game,label:reply.label}:reply.href?{href:reply.href,label:reply.label,external:reply.external}:null);
+      appendMessage("bot",reply.message,reply.world?{world:reply.world,label:reply.label}:reply.view?{view:reply.view,game:reply.game,label:reply.label}:reply.href?{href:reply.href,label:reply.label,external:reply.external}:null);
       say(reply.message,voiceOn);
       if(reply.mood)setMood(reply.mood,reply.mood==="dancing"?2800:1600);
       if(reply.confetti)confetti(stage,26);
