@@ -302,7 +302,7 @@ export async function createWorld(root,options={}){
   ]);
   const officeSocial=socialModule.createOfficeSocial(THREE,{
     root,scene,rooms,
-    getPose:()=>({x:origin.x,z:origin.z,yaw,room:closestRoom(),walking:walkingNow,sitting}),
+    getPose:()=>({x:origin.x,z:origin.z,yaw:avatarYaw,room:closestRoom(),walking:walkingNow,sitting}),
     getSkin:()=>window.SellerProSkins?.active?.(),goRoom:enterRoom,
     createProbotRig:rigModule.createOfficeProbot,
     createVoice:voiceModule.createOfficeVoice
@@ -331,7 +331,7 @@ export async function createWorld(root,options={}){
     if(real)real.hidden=roomId!=="ares";
   }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  const pressed=new Set();let walkTarget=null,walkingNow=false,sitting=false,seatStation=null;
+  const pressed=new Set();let walkTarget=null,walkingNow=false,sitting=false,seatStation=null,avatarYaw=0;
   function closestRoom(){
     const list=Object.entries(rooms.rooms).filter(([k,v])=>k!=="hub");
     if(origin.length()<20)return "hub";
@@ -351,6 +351,10 @@ export async function createWorld(root,options={}){
       anchor.localToWorld(local);
       desiredOrigin.set(local.x,0,local.z);
       walkTarget=null;journey=null;
+      if(info.type==="sit"){
+        const facing=new THREE.Vector3(0,0,-1).applyQuaternion(anchor.getWorldQuaternion(new THREE.Quaternion()));
+        avatarYaw=Math.atan2(facing.x,facing.z);
+      }
     }
     if(info.type==="sit"){
       sitting=true;walkingNow=false;seatStation=info.station;
@@ -513,12 +517,12 @@ export async function createWorld(root,options={}){
       if(pressed.has("a")||keys.has("a")){dx+=Math.sin(desiredYaw-Math.PI/2);dz+=Math.cos(desiredYaw-Math.PI/2);}
       if(pressed.has("d")||keys.has("d")){dx+=Math.sin(desiredYaw+Math.PI/2);dz+=Math.cos(desiredYaw+Math.PI/2);}
       walkingNow=Boolean(dx||dz||walkTarget);
-      if(dx||dz){walkTarget=null;const length=Math.hypot(dx,dz);const speed=dt*(pressed.has("shift")?15:9.4);
+      if(dx||dz){avatarYaw=Math.atan2(dx,dz);walkTarget=null;const length=Math.hypot(dx,dz);const speed=dt*(pressed.has("shift")?15:9.4);
         moveTo(desiredOrigin.x+dx/length*speed,desiredOrigin.z+dz/length*speed);
       }else if(walkTarget){
         const deltaX=walkTarget.x-desiredOrigin.x,deltaZ=walkTarget.z-desiredOrigin.z;
         const length=Math.hypot(deltaX,deltaZ);
-        if(length>.45){const pace=Math.min(dt*8.5,length);
+        if(length>.45){avatarYaw=Math.atan2(deltaX,deltaZ);const pace=Math.min(dt*8.5,length);
           if(!moveTo(desiredOrigin.x+deltaX/length*pace,desiredOrigin.z+deltaZ/length*pace))walkTarget=null;
         }else walkTarget=null;
       }
@@ -537,7 +541,7 @@ export async function createWorld(root,options={}){
       const smooth=local*local*(3-2*local);
       origin.lerpVectors(journey.path[segment],journey.path[segment+1],smooth);
       const direction=journey.path[segment+1].clone().sub(journey.path[segment]);
-      if(direction.lengthSq()>.1)desiredYaw=Math.atan2(direction.x,direction.z);
+      if(direction.lengthSq()>.1){desiredYaw=Math.atan2(direction.x,direction.z);avatarYaw=desiredYaw;}
       if(ratio>.88)desiredYaw=journey.targetYaw;
       if(ratio>=1){journey=null;desiredYaw=rooms.rooms[rooms.current].yaw;origin.copy(desiredOrigin);}
     }else{
