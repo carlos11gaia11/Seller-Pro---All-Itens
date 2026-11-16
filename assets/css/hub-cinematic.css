@@ -186,3 +186,12 @@ body.fx-intense .cc-hero h2 em{animation-duration:2.9s}
 @keyframes fxCubeSpin{0%,75%,100%{transform:rotate(0) scale(1)}86%{transform:rotate(30deg) scale(1.15)}}
 @media(max-width:720px){.fx-hero-world{width:100%;margin-bottom:5px}.fx-hero-world>span{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.fx-hero-world:before,.fx-hero-world>i:first-child{animation:none!important}}
+
+/* Honor user motion preferences and make the glow slider materially affect visuals. */
+body .cc-hero:after{opacity:var(--fx-glow,1)}
+body .cc-bot-ring{opacity:var(--fx-glow,1)}
+body .cc-bot-heart,body .fx-orbit-label{filter:brightness(calc(.75 + var(--fx-glow,1)*.5))}
+body.fx-low .fx-star,body.fx-low .fx-kinetic-letter,body.fx-low .cc-bot-ring,body.fx-low .fx-orbit-label{animation:none!important}
+body.fx-low .fx-atmosphere{opacity:.22}
+body.fx-off *,body.fx-off *::before,body.fx-off *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+body.fx-off .fx-atmosphere{display:none!important}
