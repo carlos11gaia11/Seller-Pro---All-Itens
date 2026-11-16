@@ -31,7 +31,7 @@ body.fx-off .fx-companion{transition:none!important}
 .fx-ripple:after{content:"";position:absolute;inset:-7px;border:1px solid rgba(255,163,45,.5);border-radius:50%}
 /* Portal full-screen transition between pages/tabs — pointer blocking only while active. */
 .fx-portal{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:0;overflow:hidden;isolation:isolate;background:rgba(2,8,17,0);transition:opacity .18s ease}
-.fx-portal.is-active{pointer-events:all;opacity:1;background:rgba(2,8,17,.91)}
+.fx-portal.is-active{pointer-events:auto;opacity:1;background:rgba(2,8,17,.91)}
 .fx-portal-grid{position:absolute;inset:-50%;opacity:.42;background-image:linear-gradient(rgba(255,172,62,.11) 1px,transparent 1px),linear-gradient(90deg,rgba(255,172,62,.11) 1px,transparent 1px);background-size:65px 65px;transform:perspective(300px) rotateX(58deg) scale(1.2);animation:fxTunnel 1.15s linear forwards}
 .fx-portal-vortex{position:absolute;top:50%;left:50%;width:65vmin;height:65vmin;border-radius:50%;border:7px solid rgba(255,161,49,.8);box-shadow:0 0 0 20px rgba(255,161,49,.08),0 0 0 75px rgba(255,161,49,.03),0 0 140px rgba(255,143,23,.55),inset 0 0 85px rgba(255,129,26,.25);transform:translate(-50%,-50%) scale(.2) rotate(0);animation:fxPortalBurst .95s cubic-bezier(.15,.85,.13,1) forwards}
 .fx-portal-vortex:before,.fx-portal-vortex:after{content:"";position:absolute;inset:13px;border:4px dashed rgba(255,232,192,.75);border-radius:50%;animation:fxSpin .75s linear infinite}
