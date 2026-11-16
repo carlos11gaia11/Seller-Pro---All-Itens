@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b0d12">
-  <title>HUB Nova Era • Seller Pro</title>
+  <title>Seller Pro | Centro de Comando</title>
 
   <script>
     (() => {
@@ -1281,7 +1281,7 @@
     }
   </style>
   <!-- Identidade visual imersiva (não altera autenticação ou lógica operacional) -->
-  <link rel="stylesheet" href="../assets/css/hub-immersive.css?v=20261116-1">
+  <link rel="stylesheet" href="../assets/css/hub-command-center.css?v=20261116-3">
 </head>
 
 <body>
@@ -1301,13 +1301,14 @@
         <span class="brand-mark">SP</span>
         <span>
           <strong>Seller Pro</strong>
-          <small>Central de operações</small>
+          <small>Command Center • HUB</small>
         </span>
       </a>
 
       <div class="nav-label">Principal</div>
       <nav class="nav">
-        <a class="nav-link active" href="#topo"><i class="fa-solid fa-house"></i><span>Início</span></a>
+        <a class="nav-link active" href="#topo" data-cc-go="home"><i class="fa-solid fa-house"></i><span>Visão geral</span></a>
+        <a class="nav-link" href="#cc-day" data-cc-go="day"><i class="fa-solid fa-clipboard-check"></i><span>Minha rotina</span><span class="cc-nav-pip" id="ccDayNavProgress">0/12</span></a>
         <a class="nav-link" href="ares.html"><i class="fa-solid fa-headset"></i><span>ARES</span><span class="badge">SUPORTE</span></a>
         <a class="nav-link" href="lojas-prontas.html"><i class="fa-solid fa-store"></i><span>Lojas prontas</span></a>
         <a class="nav-link" href="lista-treinamento.html"><i class="fa-solid fa-users"></i><span>Sellers</span></a>
@@ -1318,7 +1319,7 @@
 
       <div class="nav-label">Hub</div>
       <nav class="nav">
-        <a class="nav-link" href="#acessos"><i class="fa-solid fa-grid-2"></i><span>Acessos rápidos</span></a>
+        <a class="nav-link" href="#acessos" data-cc-go="library"><i class="fa-solid fa-layer-group"></i><span>Biblioteca do HUB</span></a>
         <a class="nav-link" href="videos.html"><i class="fa-solid fa-circle-play"></i><span>Academy Support</span></a>
         <a class="nav-link" href="ads-informacoes.html"><i class="fa-solid fa-chart-line"></i><span>ADS e informações</span></a>
         <a class="nav-link" href="contatos-terceiros.html"><i class="fa-solid fa-address-book"></i><span>Contatos de terceiros</span></a>
@@ -1380,52 +1381,88 @@
 
     <main class="main" id="topo">
       <div class="topbar">
+        <div class="cc-top-identity"><span class="cc-top-emblem"><i class="fa-solid fa-bolt"></i></span><span><strong>Seller Pro</strong><small>Central de comando</small></span></div>
         <div class="search">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input id="hubSearch" type="search" placeholder="Pesquisar no HUB: FBA, formulário, treinamento..." autocomplete="off">
+          <input id="hubSearch" type="search" placeholder="Buscar ferramentas, formulários, FBA, ADS..." autocomplete="off">
           <span class="search-count" id="searchCount"></span>
         </div>
+        <button type="button" class="cc-top-assistant" id="ccOpenAssistantTop"><i class="fa-solid fa-comment-dots"></i><span>Falar com o Probot</span></button>
         <button class="top-btn ripple-host" id="openWhatsNew" type="button" title="Ver novidades"><i class="fa-solid fa-sparkles"></i></button>
       </div>
 
       <div class="page">
-        <section class="hero">
+        <div class="cc-intro">
+          <div class="cc-intro-head">
+            <div class="cc-intro-copy">
+              <span class="cc-breadcrumb"><span class="cc-breadcrumb-pulse"></span> SELLER PRO <i class="fa-solid fa-chevron-right"></i> WORKSPACE</span>
+              <h1>Seu trabalho, <span>em outro nível.</span></h1>
+              <p>Um centro de comando para organizar a operação, acessar ferramentas e tornar cada atendimento mais simples.</p>
+            </div>
+            <div class="cc-date-chip"><i class="fa-regular fa-calendar-days"></i><span><strong id="ccCurrentDate">Hoje</strong><small id="ccCurrentTime">Seu workspace</small></span></div>
+          </div>
+          <nav class="cc-tabbar" role="tablist" aria-label="Áreas do HUB Seller Pro">
+            <button class="cc-tab active" data-cc-view="home" role="tab" id="ccTabHome" aria-selected="true" aria-controls="cc-home" type="button"><i class="fa-solid fa-chart-pie"></i> Visão geral</button>
+            <button class="cc-tab" data-cc-view="library" role="tab" id="ccTabLibrary" aria-selected="false" aria-controls="cc-library" type="button"><i class="fa-solid fa-border-all"></i> Ferramentas</button>
+            <button class="cc-tab" data-cc-view="day" role="tab" id="ccTabDay" aria-selected="false" aria-controls="cc-day" type="button"><i class="fa-solid fa-list-check"></i> Meu checklist <span id="ccTabProgress" class="cc-tab-badge">0/12</span></button>
+          </nav>
+        </div>
+        <div class="cc-pane" id="cc-home" role="tabpanel" aria-labelledby="ccTabHome">
+        <section class="hero cc-hero">
           <div class="hero-content">
-            <div class="hero-kicker">Seller Pro • Central de operações</div>
-            <h1>HUB <span>Nova Era</span></h1>
-            <p class="hero-copy">
-              Um centro de comando para sua rotina: encontre ferramentas, materiais, treinamentos e atalhos essenciais da operação Seller Pro em uma experiência mais rápida e intuitiva.
-            </p>
-            <div class="hero-actions">
-              <a class="chip primary ripple-host" href="#acessos"><i class="fa-solid fa-table"></i> Planilhas e Formulários</a>
-              <a class="chip ripple-host" href="agenda.html"><i class="fa-solid fa-calendar-days"></i> Abrir Agenda</a>
-              <a class="chip ripple-host" href="#materiais"><i class="fa-solid fa-folder-open"></i> Materiais e acessos</a>
-              <a class="chip ripple-host" href="ares.html"><i class="fa-solid fa-headset"></i> Abrir ARES</a>
-              <a class="chip ripple-host" href="ads-informacoes.html"><i class="fa-solid fa-chart-line"></i> ADS e informações</a>
-              <a class="chip ripple-host" href="https://portalsellerpro.com.br/" target="_blank" rel="noopener"><i class="fa-solid fa-circle-play"></i> Portal de Treinamento</a>
+            <span class="cc-hero-eyebrow"><i class="fa-solid fa-sparkles"></i> NOVA EXPERIÊNCIA SELLER PRO</span>
+            <h2>Olá, <span id="ccHeroName">time Seller Pro!</span><br><em>Seu dia começa aqui.</em></h2>
+            <p class="hero-copy">Sua operação mais organizada e intuitiva. O Probot pode conversar, mostrar atalhos e acompanhar sua rotina.</p>
+            <div class="cc-hero-actions">
+              <button type="button" class="cc-button-primary" data-cc-view="day"><i class="fa-solid fa-clipboard-check"></i> Minha rotina <i class="fa-solid fa-arrow-right"></i></button>
+              <button type="button" class="cc-button-ghost" data-cc-view="library"><i class="fa-solid fa-box-open"></i> Explorar ferramentas</button>
             </div>
+            <div class="cc-hero-foot"><span class="cc-online-dot"></span> Workspace ativo <span class="cc-hero-separator"></span><span id="ccHeroProgressText">Tudo conectado</span></div>
           </div>
-
-          <div class="hero-side">
-            <div class="hero-side-top">
-              <span>Seller Pro Workspace</span>
-              <span class="status">Online</span>
+          <div class="hero-side cc-bot-showcase">
+            <div class="cc-bot-topline"><span><i class="fa-solid fa-robot"></i> SEU NOVO COMPANHEIRO</span><span class="cc-bot-tag">PROBOT 3.0</span></div>
+            <div class="cc-bot-stage" id="ccBotStage">
+              <span class="cc-bot-ring cc-bot-ring-one"></span><span class="cc-bot-ring cc-bot-ring-two"></span>
+              <span class="cc-bot-particle cc-particle-one">✦</span><span class="cc-bot-particle cc-particle-two">✧</span><span class="cc-bot-particle cc-particle-three">✦</span>
+              <button type="button" class="cc-bot-actor" id="ccBotActor" aria-label="Conversar com o Probot">
+                <span class="cc-bot-antenna"></span>
+                <span class="cc-bot-head"><span class="cc-bot-face">
+                  <span class="cc-eye cc-eye-left"></span><span class="cc-eye cc-eye-right"></span>
+                  <span class="cc-bot-blush cc-blush-left"></span><span class="cc-bot-blush cc-blush-right"></span>
+                  <span class="cc-bot-mouth"></span>
+                </span></span>
+                <span class="cc-bot-neck"></span>
+                <span class="cc-bot-arm cc-arm-left"></span><span class="cc-bot-arm cc-arm-right"></span>
+                <span class="cc-bot-torso"><span class="cc-bot-heart"><i class="fa-solid fa-bolt"></i></span></span>
+                <span class="cc-bot-leg cc-leg-left"></span><span class="cc-bot-leg cc-leg-right"></span>
+                <span class="cc-bot-shadow"></span>
+              </button>
+              <div class="cc-bot-bubble" id="ccBotBubble" aria-live="polite">Oi! Eu sou o Probot. Quer conversar comigo?</div>
             </div>
-            <div class="hero-monogram"><span>SP</span></div>
-            <div class="hero-side-bottom">
-              <span>Operação</span>
-              <span>Treinamento</span>
-              <span>Suporte</span>
-            </div>
+            <div class="cc-bot-footer"><span><span class="cc-bot-status-dot"></span> Pronto para ajudar</span><button type="button" id="ccTalkHero"><i class="fa-solid fa-comment-dots"></i> Conversar <i class="fa-solid fa-arrow-right"></i></button></div>
           </div>
         </section>
+        <div class="cc-flow-strip" aria-label="Recursos disponíveis no HUB">
+          <span class="cc-flow-label"><i class="fa-solid fa-bolt"></i> NA OPERAÇÃO</span>
+          <div class="cc-flow-clip"><div class="cc-flow-track">
+            <span>ARES SUPORTE</span><span>LOJA PRONTA</span><span>FBA E ESTOQUE</span><span>ADS</span><span>ACADEMY SUPPORT</span><span>CHECKLIST DIÁRIO</span><span>SELLER HELPER</span><span>AGENDA</span>
+            <span aria-hidden="true">ARES SUPORTE</span><span aria-hidden="true">LOJA PRONTA</span><span aria-hidden="true">FBA E ESTOQUE</span><span aria-hidden="true">ADS</span><span aria-hidden="true">ACADEMY SUPPORT</span><span aria-hidden="true">CHECKLIST DIÁRIO</span><span aria-hidden="true">SELLER HELPER</span><span aria-hidden="true">AGENDA</span>
+          </div></div>
+        </div>
 
-        <section class="stats" aria-label="Resumo do HUB">
-          <div class="stat"><strong>8+</strong><span>categorias e ferramentas internas</span></div>
-          <div class="stat"><strong>Central</strong><span>materiais e recursos organizados</span></div>
-          <div class="stat"><strong>1 clique</strong><span>para chegar às ferramentas principais</span></div>
-          <div class="stat"><strong>Agenda</strong><span>página exclusiva para calendário</span></div>
+        <section class="stats cc-stats" aria-label="Atalhos do centro de comando">
+          <button type="button" class="stat cc-stat" data-cc-view="day"><span class="cc-stat-ico orange"><i class="fa-solid fa-list-check"></i></span><span class="cc-stat-body"><strong id="ccStatProgress">0/12</strong><span>Atividades do dia</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></button>
+          <button type="button" class="stat cc-stat" data-cc-view="library"><span class="cc-stat-ico blue"><i class="fa-solid fa-layer-group"></i></span><span class="cc-stat-body"><strong>11</strong><span>Categorias e recursos</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></button>
+          <a class="stat cc-stat" href="ares.html"><span class="cc-stat-ico violet"><i class="fa-solid fa-headset"></i></span><span class="cc-stat-body"><strong>ARES</strong><span>Central de atendimentos</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></a>
+          <a class="stat cc-stat" href="agenda.html"><span class="cc-stat-ico teal"><i class="fa-solid fa-calendar-check"></i></span><span class="cc-stat-body"><strong>Agenda</strong><span>Organize compromissos</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></a>
         </section>
+        <div class="cc-home-bottom">
+          <div class="cc-home-module cc-module-feature"><div><span class="cc-module-kicker">PRÓXIMO PASSO</span><h3>O seu dia, no controle.</h3><p>Checklist completo em uma aba própria, com progresso em tempo real e revisão das planilhas.</p><button type="button" class="cc-text-action" data-cc-view="day">Abrir minha rotina <i class="fa-solid fa-arrow-right"></i></button></div><div class="cc-home-ring" id="ccHomeRing" style="--cc-ring:0%"><strong id="ccHomeRingLabel">0%</strong><span>DO DIA</span></div></div>
+          <div class="cc-home-module cc-module-help"><span class="cc-module-kicker">PROBOT ESTÁ AQUI</span><h3>Uma ajuda sempre à mão.</h3><p>Fale comigo para encontrar recursos, abrir ferramentas e acompanhar tarefas.</p><button type="button" class="cc-text-action" id="ccOpenHelper">Conversar com o Probot <i class="fa-solid fa-comment-dots"></i></button></div>
+        </div>
+        </div>
+        <div class="cc-pane" id="cc-library" role="tabpanel" aria-labelledby="ccTabLibrary" hidden>
+          <div class="cc-view-heading"><span class="cc-view-kicker">BIBLIOTECA DO HUB</span><h2>Encontre tudo. <em>Sem perder tempo.</em></h2><p>Abra uma categoria ou use a busca para acessar qualquer recurso.</p></div>
 
 
         <section class="section-head" id="acessos">
@@ -1671,16 +1708,13 @@
           </a>
         </section>
 
-        <footer class="footer">
-          <span>Criado pelo Carlos • Hub interno Seller Pro</span>
-          <a href="#topo">Voltar ao topo <i class="fa-solid fa-arrow-up"></i></a>
-        </footer>
-      </div>
-    </main>
-  </div>
-
-
-  <!-- Checklist diário individual -->
+        </div>
+        <div class="cc-pane" id="cc-day" role="tabpanel" aria-labelledby="ccTabDay" hidden>
+          <div class="cc-view-heading"><span class="cc-view-kicker">MINHA ROTINA</span><h2>Um passo de cada vez. <em>Todos contam.</em></h2><p>Marque as tarefas do seu dia. Seu histórico diário por usuário continua preservado.</p></div>
+          <div class="cc-day-layout">
+            <div class="cc-day-main">
+              <div class="cc-day-filterbar"><strong><i class="fa-solid fa-list-check"></i> Minhas atividades</strong><div role="group" aria-label="Filtrar atividades"><button type="button" class="cc-filter is-active" data-cc-filter="all" aria-pressed="true">Todas</button><button type="button" class="cc-filter" data-cc-filter="pending" aria-pressed="false">Pendentes</button><button type="button" class="cc-filter" data-cc-filter="done" aria-pressed="false">Concluídas</button></div></div>
+              <div class="cc-checklist-slot" id="ccChecklistSlot">  <!-- Checklist diário individual -->
   <aside class="daily-checklist" id="dailyChecklist" aria-label="Checklist diário">
     <div class="daily-checklist-head">
       <div class="daily-checklist-icon"><i class="fa-solid fa-list-check"></i></div>
@@ -1707,14 +1741,32 @@
     </div>
   </aside>
 
+</div>
+            </div>
+            <aside class="cc-day-aside">
+              <div class="cc-day-progress-card"><span class="cc-view-kicker">SEU PROGRESSO</span><div class="cc-day-meter" id="ccDayMeter" style="--cc-ring:0%"><strong id="ccDayPercent">0%</strong></div><h3>Você está evoluindo!</h3><p id="ccDayMeterHint">Comece sua rotina marcando a primeira atividade.</p></div>
+              <div class="cc-day-tip-card"><span class="cc-view-kicker"><i class="fa-solid fa-bolt"></i> ROTINA</span><h3>Revisar as planilhas</h3><p>As quatro planilhas estão incluídas no checklist diário, com acesso individual.</p><button type="button" class="cc-button-ghost" id="ccOpenSheetSide"><i class="fa-solid fa-table-list"></i> Conferir planilhas</button></div>
+              <div class="cc-day-tip-card"><span class="cc-view-kicker"><i class="fa-solid fa-robot"></i> PROBOT</span><h3>Eu te acompanho!</h3><p>Me chame para receber dicas, encontrar páginas e navegar pelo HUB.</p><button type="button" class="cc-button-ghost" id="ccAskDay"><i class="fa-solid fa-comment-dots"></i> Falar com o Probot</button></div>
+            </aside>
+          </div>
+        </div>
+        <footer class="footer">
+          <span>Criado pelo Carlos • Hub interno Seller Pro</span>
+          <a href="#topo">Voltar ao topo <i class="fa-solid fa-arrow-up"></i></a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+
   <!-- Modal de novidades -->
   <div class="modal-backdrop" id="whatsNewModal">
     <section class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
       <div class="welcome-head">
         <div class="welcome-icon"><i class="fa-solid fa-sparkles"></i></div>
-        <small>HUB Nova Era • Setembro de 2026</small>
-        <h2 id="whatsNewTitle">Novidades da operação Seller Pro</h2>
-        <p>Conheça as planilhas obrigatórias da rotina, novos recursos online, contatos de apoio e a Academy Support.</p>
+        <small>Seller Pro • Novembro de 2026</small>
+        <h2 id="whatsNewTitle">Conheça o novo Centro de Comando</h2>
+        <p>Nova navegação em abas, mascote interativo com voz opcional e checklist dedicado, sem perder os recursos existentes.</p>
       </div>
 
       <div class="change-list">
@@ -1829,12 +1881,10 @@
     function closeWhatsNew(){
       if(dontShowAgain.checked) localStorage.setItem(NEWS_KEY,"hidden");
       whatsNewModal.classList.remove("open");
-      setTimeout(maybeShowDailySheetReminder,260);
+      /* Lembrete das planilhas é opcional, na aba Meu checklist. */
     }
 
-    if(localStorage.getItem(NEWS_KEY)!=="hidden"){
-      setTimeout(openWhatsNew,260);
-    }
+    /* As novidades ficam no botão do topo, sem modal intrusivo automático. */
     $("#openWhatsNew").addEventListener("click",openWhatsNew);
     $("#closeWhatsNew").addEventListener("click",closeWhatsNew);
     whatsNewModal.addEventListener("click",(e)=>{if(e.target===whatsNewModal) closeWhatsNew()});
@@ -2096,11 +2146,11 @@
     setInterval(()=>{
       if(dailyChecklistRenderedDate!==localDateKey()){
         renderDailyChecklist();
-        setTimeout(maybeShowDailySheetReminder,350);
+        /* Lembrete acessível manualmente pela aba Meu checklist. */
       }
     },60000);
     renderDailyChecklist();
-    setTimeout(maybeShowDailySheetReminder,900);
+    /* Lembrete acessível manualmente pela aba Meu checklist. */
 
 
     userArea.addEventListener("click",(e)=>{
@@ -2448,7 +2498,7 @@
       renderNotifications();
       loadUser();
       renderDailyChecklist();
-      setTimeout(maybeShowDailySheetReminder,450);
+      /* Lembrete acessível manualmente pela aba Meu checklist. */
     },{once:true});
   </script>
 
@@ -2463,6 +2513,6 @@
 
   <!-- RECEPTOR DOS CHAMADOS -->
   <script src="./receptor-chamados.js?v=20260715-4"></script>
-  <script src="../assets/js/hub-immersive.js?v=20261116-1"></script>
+  <script src="../assets/js/hub-command-center.js?v=20261116-3"></script>
 </body>
 </html>
