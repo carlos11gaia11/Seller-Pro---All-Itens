@@ -7,33 +7,15 @@
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const PAID_PRICE="R$ 4,99";
-const skins=[
- {id:"classic",name:"Probot Clássico",rarity:"Essencial",free:true,icon:"🤖",shell:"#fff2df",shade:"#edb887",rim:"#badbef",face:"#0e2c45",eyes:"#92fff0",accent:"#ffae5e",bg:"#152c47",desc:"O visual original da operação."},
- {id:"delivery",name:"Entregador",rarity:"Logística",free:true,icon:"📦",shell:"#ffcb75",shade:"#de8045",rim:"#f8e0a4",face:"#1a3041",eyes:"#ffeab4",accent:"#ffb348",bg:"#26344c",desc:"Pronto para qualquer encomenda."},
- {id:"fba-pilot",name:"Piloto FBA",rarity:"Expedição",free:true,icon:"✈️",shell:"#d9e9f5",shade:"#76a6c7",rim:"#bcdff6",face:"#112f50",eyes:"#7df7ed",accent:"#6fd7ff",bg:"#123556",desc:"Pilote o estoque até a entrega."},
- {id:"ads-analyst",name:"Analista ADS",rarity:"Dados",free:true,icon:"📈",shell:"#baf1e5",shade:"#57b2a6",rim:"#c2fff0",face:"#0b2e31",eyes:"#92ffe9",accent:"#64e9d3",bg:"#103b3c",desc:"Métricas sempre em alta."},
- {id:"ares-guardian",name:"Guardião ARES",rarity:"Suporte",free:true,icon:"🛡️",shell:"#d9cdf8",shade:"#8b79be",rim:"#decfff",face:"#251c44",eyes:"#cec2ff",accent:"#b8a1ff",bg:"#201c44",desc:"Proteja todos os chamados."},
- {id:"orange-turbo",name:"Turbo Laranja",rarity:"Aceleração",free:true,icon:"⚡",shell:"#ffdfab",shade:"#fa8642",rim:"#ffd18b",face:"#412216",eyes:"#fff1ab",accent:"#ff9c4a",bg:"#42251b",desc:"Modo produtividade ligado."},
- {id:"warehouse-neon",name:"Neon de Armazém",rarity:"Noite",free:true,icon:"🏭",shell:"#a7eed8",shade:"#36a89b",rim:"#85d4c2",face:"#092e36",eyes:"#6cfff0",accent:"#59ebcf",bg:"#0b353a",desc:"Ilumine os corredores de estoque."},
- {id:"sky-blue",name:"Azul Operacional",rarity:"Clássico",free:true,icon:"🌤️",shell:"#ddf3ff",shade:"#70bcf0",rim:"#d0eaff",face:"#0a284d",eyes:"#abf1ff",accent:"#83c8ff",bg:"#1d345c",desc:"Calma para resolver problemas."},
- {id:"galaxy",name:"Galáxia",rarity:"Cósmico",free:false,icon:"🌌",shell:"#c7b2ff",shade:"#6d50c2",rim:"#dec7ff",face:"#150e35",eyes:"#f0b6ff",accent:"#bc8cff",bg:"#24134e",desc:"Explore o universo de operações."},
- {id:"hologram",name:"Holograma",rarity:"Tecnologia",free:false,icon:"💠",shell:"#a3fff5",shade:"#40b9e2",rim:"#c6ffff",face:"#052b48",eyes:"#b7fff9",accent:"#70ebf2",bg:"#0a4057",desc:"Projeções futuristas em cada ação."},
- {id:"diamond",name:"Diamante",rarity:"Luxo",free:false,icon:"💎",shell:"#ebfaff",shade:"#a0c7e9",rim:"#e5ffff",face:"#2d5374",eyes:"#fff8e4",accent:"#bdeaff",bg:"#194466",desc:"Raridade e brilho cristalino."},
- {id:"cyber-ninja",name:"Cyber Ninja",rarity:"Cibernético",free:false,icon:"🥷",shell:"#9c8bff",shade:"#423b8a",rim:"#afa8ff",face:"#0c1136",eyes:"#ff5bbb",accent:"#ff77d6",bg:"#271140",desc:"Operações silenciosas e velozes."},
- {id:"golden",name:"Ouro Supremo",rarity:"Lendário",free:false,icon:"👑",shell:"#ffe7aa",shade:"#d79a28",rim:"#fff2c7",face:"#513411",eyes:"#fff4b5",accent:"#ffd15a",bg:"#443017",desc:"Uma coroa para o rei da rotina."},
- {id:"ice-crystal",name:"Cristal de Gelo",rarity:"Elemental",free:false,icon:"❄️",shell:"#d3f4ff",shade:"#64afd3",rim:"#c6faff",face:"#113d62",eyes:"#a6fffb",accent:"#89d9ff",bg:"#0d4065",desc:"Precisão gelada em cada processo."},
- {id:"dragon",name:"Dragão de Carga",rarity:"Místico",free:false,icon:"🐲",shell:"#aaf0ba",shade:"#3c9d70",rim:"#b8f3c9",face:"#0e3c2d",eyes:"#f8ff8a",accent:"#80e69d",bg:"#123b2b",desc:"Poder de fogo nas entregas."},
- {id:"lightning",name:"Tempestade",rarity:"Elétrico",free:false,icon:"🌩️",shell:"#e4ebff",shade:"#747de7",rim:"#e5eaff",face:"#20254a",eyes:"#ffe57e",accent:"#c0aaff",bg:"#262b5a",desc:"Uma tempestade de ideias."},
- {id:"astronaut",name:"Astronauta",rarity:"Explorador",free:false,icon:"🚀",shell:"#fffaf2",shade:"#d2b8a8",rim:"#e4f0ff",face:"#233d5e",eyes:"#a0f7f0",accent:"#ffad8c",bg:"#173657",desc:"Novas galáxias, novas metas."},
- {id:"samurai",name:"Samurai Digital",rarity:"Guerreiro",free:false,icon:"⚔️",shell:"#eaacaa",shade:"#a74250",rim:"#ffbfc7",face:"#391726",eyes:"#ffadad",accent:"#ed6d82",bg:"#44152e",desc:"Honra em cada atendimento."},
- {id:"hub-legend",name:"Lenda do HUB",rarity:"Ícone",free:false,icon:"🏆",shell:"#ffcbaa",shade:"#e77c4a",rim:"#ffe4bc",face:"#3a2231",eyes:"#fdf18f",accent:"#ffb374",bg:"#512d34",desc:"O ícone máximo da Seller Pro."},
- {id:"phoenix",name:"Fênix",rarity:"Supremo",free:false,icon:"🔥",shell:"#ffc8a4",shade:"#e34840",rim:"#ffe0ae",face:"#4a1421",eyes:"#ffe57a",accent:"#ff7952",bg:"#521b26",desc:"Sempre renascendo mais forte."}
-];
+const catalog=window.SellerProSkinCatalogV9;
+if(!catalog||!Array.isArray(catalog.paid)||catalog.paid.length!==20)return;
+const skins=[...catalog.free,...catalog.paid];
 const byId=Object.fromEntries(skins.map(s=>[s.id,s]));
 const KEY="sellerProProbotSkinV6";
 let client=null,user=null,admin=false,grants=[],filter="all",selected="classic",staff=[],loadingGrants=true,busy=false;
 const OWN=()=>grants.filter(g=>g.user_id===null||g.user_id===user?.id);
-const isUnlocked=(s)=>Boolean(s.free||(!loadingGrants&&OWN().some(g=>g.skin_id===s.id)));
+const isAdminUnlocked=id=>Boolean(!loadingGrants&&OWN().some(g=>g.skin_id===id));
+const isUnlocked=(s)=>Boolean(s&&(s.free||isAdminUnlocked(s.id)||window.SellerProAchievementsV9?.isEarned?.(s.id)));
 const isAdmin=(u)=>{
  const v=String(u?.app_metadata?.cargo||u?.app_metadata?.role||"").toLowerCase();
  return /admin|gestor|lider|líder/.test(v);
@@ -76,7 +58,7 @@ function equipSkin(id,persist=true){
  const opponent=$("#fxOpponent .fx-fighter-emoji");
  if(opponent){opponent.textContent="🤖"+(s.icon==="🤖"?"":s.icon);opponent.style.filter="drop-shadow(0 0 13px "+s.accent+"77)";}
  if(persist)storeSkin(id);
- document.dispatchEvent(new CustomEvent("sellerpro:skin-changed",{detail:{id:s.id,shell:s.shell,eyes:s.eyes,accent:s.accent,icon:s.icon}}));
+ document.dispatchEvent(new CustomEvent("sellerpro:skin-changed",{detail:{...s}}));
  const label=$("#fxCurrentSkinName");if(label)label.textContent=s.name;
  renderCards();
  return true;
@@ -86,17 +68,30 @@ function previewMarkup(s){
  const text=document.createElement("div");
  text.className="fx-skin-badge"+(s.free?" is-free":"");
  const isFree=isUnlocked(s);
- text.textContent=s.free?"LIVRE":isFree?"LIBERADA":"🔒 "+PAID_PRICE;
- const robot=document.createElement("div");robot.className="fx-mini-robot";
+ text.textContent=s.free?"GRÁTIS":isFree?"DESBLOQUEADA":"🔒 "+PAID_PRICE;
+ const robot=document.createElement("div");robot.className="fx-mini-robot";robot.dataset.model=s.modelType||"classic";
  robot.innerHTML='<span class="fx-mini-crown"></span><span class="fx-mini-antenna"></span><span class="fx-mini-face"><span class="fx-mini-screen"><span class="fx-mini-eye left"></span><span class="fx-mini-eye right"></span><span class="fx-mini-mouth"></span></span></span><span class="fx-mini-arm left"></span><span class="fx-mini-arm right"></span><span class="fx-mini-torso"></span><span class="fx-mini-trail"></span>';
- $(".fx-mini-crown",robot).textContent=s.icon;
+ $(".fx-mini-crown",robot).textContent=s.free?s.icon:"";
+ if(!s.free){
+   const mask=document.createElement("span");mask.className="fx-mini-mask";mask.setAttribute("aria-hidden","true");
+   const shape=document.createElement("span");shape.className="fx-mini-theme";shape.setAttribute("aria-hidden","true");
+   const emblem=document.createElement("span");emblem.className="fx-mini-emblem";emblem.setAttribute("aria-hidden","true");emblem.textContent=s.icon;
+   robot.append(mask,shape,emblem);
+ }
  figure.append(text,robot);
  return figure;
 }
 function renderCards(){
  const grid=$("#fxSkinsGrid");if(!grid)return;
  grid.replaceChildren();
- const visible=skins.filter(s=>filter==="owned"?isUnlocked(s):filter==="premium"?!s.free:true);
+ const visible=skins.filter(s=>{
+   if(filter==="owned")return isUnlocked(s);
+   if(filter==="free")return s.free;
+   if(filter==="premium"||filter==="quests")return !s.free;
+   if(filter==="epic")return s.rarity==="Épica";
+   if(filter==="legendary")return s.rarity==="Lendária"||s.rarity==="Mítica";
+   return true;
+ });
  visible.forEach(s=>{
    const unlocked=isUnlocked(s),active=selected===s.id;
    const card=document.createElement("article");
@@ -104,19 +99,35 @@ function renderCards(){
    card.dataset.skin=s.id;applyPalette(card,s);
    const preview=previewMarkup(s);
    const details=document.createElement("div");details.className="fx-skin-card-info";
+   card.dataset.model=s.modelType||"classic";
    const label=document.createElement("span");label.className="fx-skin-card-kicker";
-   label.textContent=s.rarity.toUpperCase();
+   label.textContent=(s.free?"GRATUITA":s.rarity.toUpperCase())+" • "+(s.free?"RECOLOR":s.theme);
    const title=document.createElement("h4");title.textContent=s.name;
    const desc=document.createElement("p");desc.textContent=s.desc;
+   if(!s.free){
+     const mission=window.SellerProAchievementsV9?.progressFor?.(s.id);
+     const p=document.createElement("div");p.className="fx-skin-quest";
+     const missionTitle=document.createElement("span");missionTitle.className="fx-skin-mission";missionTitle.textContent=mission?.title||"Conquista especial";
+     const line=document.createElement("div");line.className="fx-skin-quest-row";
+     const progress=document.createElement("div");progress.className="fx-skin-quest-track";
+     const bar=document.createElement("span");bar.style.width=(mission?.total?Math.min(100,Math.round(mission.progress/mission.total*100)):0)+"%";progress.append(bar);
+     const counter=document.createElement("strong");counter.textContent=(mission?.progress||0)+" / "+(mission?.total||0);
+     line.append(progress,counter);p.append(missionTitle,line);details.append(p);
+   }
    const button=document.createElement("button");button.type="button";
    button.className="fx-skin-action"+(active?" is-equipped":"")+(unlocked?"":" is-locked");
-   button.innerHTML=active?'<i class="fa-solid fa-check"></i> Equipada':unlocked?'<i class="fa-solid fa-shirt"></i> Equipar':'<i class="fa-solid fa-lock"></i> R$ 4,99';
-   button.setAttribute("aria-label",unlocked?(active?"Skin "+s.name+" equipada":"Equipar skin "+s.name):"Skin "+s.name+" bloqueada. Preço exibido R$ 4,99; liberação pelo administrador.");
+   button.innerHTML=active?'<i class="fa-solid fa-check"></i> Equipada':unlocked?'<i class="fa-solid fa-shirt"></i> Equipar':'<i class="fa-solid fa-lock"></i> Conquistar ou liberar';
+   button.setAttribute("aria-label",unlocked?(active?"Skin "+s.name+" equipada":"Equipar skin "+s.name):"Skin "+s.name+" bloqueada: "+(s.unlockRequirement?.description||"Conquista")+". Também pode ser liberada pelo administrador.");
    button.addEventListener("click",()=>{
      if(unlocked){equipSkin(s.id);return;}
-     status("🔒 "+s.name+": R$ 4,99. Não há cobrança online; peça ao administrador para liberar esta skin.");
+     status("🔒 "+s.name+": "+(s.unlockRequirement?.description||"Complete a conquista")+". Também é possível solicitar liberação ao ADM. Não há checkout.");
    });
-   details.append(label,title,desc,button);
+   const previewBtn=document.createElement("button");previewBtn.type="button";previewBtn.className="fx-skin-preview-button";
+   previewBtn.innerHTML='<i class="fa-solid fa-cube"></i> Explorar modelo 3D';
+   previewBtn.setAttribute("data-preview-skin",s.id);
+   previewBtn.setAttribute("aria-label","Visualizar em 3D o modelo "+s.name);
+   previewBtn.addEventListener("click",()=>window.SellerProShowroomV9?.open?.(s.id));
+   details.append(label,title,desc,previewBtn,button);
    card.append(preview,details);grid.append(card);
  });
  $("#fxSkinsOwnedCount").textContent=skins.filter(isUnlocked).length;
@@ -149,13 +160,14 @@ async function refreshGrants(){
  const {data,error}=await client.from("hub_probot_skin_grants").select("id,skin_id,user_id,granted_at").order("granted_at",{ascending:false});
  if(error){
    grants=[];loadingGrants=false;status("As skins premium estão temporariamente indisponíveis. Tente recarregar.");
-   if(!byId[selected]?.free)equipSkin("classic",false);
+   if(!isUnlocked(byId[selected]))equipSkin("classic",false);
    renderCards();renderAdmin();return;
  }
  grants=Array.isArray(data)?data:[];loadingGrants=false;
  if(!isUnlocked(byId[selected])){selected="classic";storeSkin("classic");}
  equipSkin(selected,false);
- status("Coleção sincronizada com sua conta.");
+ status("Coleção sincronizada. Conquistas locais ou concessões do ADM liberam skins individualmente.");
+ document.dispatchEvent(new Event("sellerpro:skin-grants-updated"));
  renderCards();renderAdmin();
 }
 async function updateGrant(skinId,target,revoke){
@@ -212,6 +224,10 @@ async function syncProfile(){
 function init(){
  const grid=$("#fxSkinsGrid");if(!grid)return;
  filter="all";renderCards();equipSkin("classic",false);
+ document.addEventListener("sellerpro:achievements-updated",renderCards);
+ document.addEventListener("sellerpro:achievement-unlocked",e=>{
+   renderCards();status("🏆 Conquista concluída! A skin "+(byId[e.detail?.skinId]?.name||"nova")+" foi desbloqueada.");
+ });
  $$("[data-skin-filter]").forEach(b=>b.addEventListener("click",()=>{
    filter=b.dataset.skinFilter;
    $$("[data-skin-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
@@ -219,6 +235,12 @@ function init(){
  }));
  syncProfile();
 }
-window.SellerProSkins={catalog:()=>skins.map(s=>({...s,unlocked:isUnlocked(s)})),active:()=>byId[selected]||byId.classic,equip:id=>equipSkin(id),refresh:refreshGrants};
+window.SellerProSkins={
+  catalog:()=>skins.map(s=>({...s,unlocked:isUnlocked(s),adminUnlocked:isAdminUnlocked(s.id),earned:!!window.SellerProAchievementsV9?.isEarned?.(s.id)})),
+  active:()=>byId[selected]||byId.classic,
+  equip:id=>equipSkin(id),
+  isAdminUnlocked,
+  refresh:refreshGrants
+};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();

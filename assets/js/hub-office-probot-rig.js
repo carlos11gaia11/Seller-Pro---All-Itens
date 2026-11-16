@@ -1,3 +1,4 @@
+import {createPremiumRigDecoration} from "./hub-premium-geometry-v9.js?v=20261116-9";
 /* Probot Office rig: articulated low-poly robot, original shape, walk/sit/dance animations.
  * Skins use only colors and verified local entitlements from SellerProSkins.
  */
@@ -72,16 +73,28 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
     label=mesh(new THREE.PlaneGeometry(2.8,.7),new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,depthWrite:false,side:THREE.DoubleSide}),0,3.32,0,group);
     assets.push(label.material);
   }
+  let premiumRig=null,currentSkinId=null;
   function applySkin(s={}){
     base.color.set(s.shell||"#f4debc");side.color.set(s.shade||"#dfad83");trim.color.set(s.rim||"#92bad1");
     face.color.set(s.face||"#102b43");eye.color.set(s.eyes||"#8cfff1");eye.emissive.copy(eye.color);
     highlight.color.set(s.accent||"#ffae61");highlight.emissive.copy(highlight.color);
-    crown.visible=["golden","hub-legend"].includes(s.id);
-    visor.visible=["astronaut","hologram","diamond","cyber-ninja"].includes(s.id);
-    cape.visible=["samurai","dragon","phoenix","hub-legend"].includes(s.id);
+    if(currentSkinId!==s.id){
+      premiumRig?.dispose();premiumRig=null;
+      head.scale.set(1,1,1);torso.scale.set(1,1,1);
+      legGroups.forEach(l=>l.visible=true);
+      armGroups.forEach(a=>a.scale.set(1,1,1));
+      currentSkinId=s.id;
+      crown.visible=false;visor.visible=false;cape.visible=false;
+      if(s.modelType&&s.modelType!=="classic"){
+        premiumRig=createPremiumRigDecoration(THREE,{
+          figure,headPivot,armGroups,legGroups,head,torso,antenna,base,side,trim,highlight
+        },s);
+      }
+    }
   }
   function animate(t,{walking=false,emote="idle",sitting=false,reduced=false}={}){
     const speed=walking?11:3,run=reduced?0:Math.sin(t*speed),sway=reduced?0:Math.sin(t*1.9);
+    const animateExtra=()=>premiumRig?.animate(t,{reduced});
     cup.visible=emote==="coffee";
     figure.position.y=0;figure.rotation.set(0,0,0);
     headPivot.rotation.set(0,0,0);
@@ -92,7 +105,7 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
       legGroups.forEach((leg,i)=>{leg.rotation.x=-1.24;leg.rotation.z=(i?-.05:.05);});
       armGroups.forEach((arm,i)=>{arm.rotation.x=-.84;arm.rotation.z=(i?.24:-.24);});
       headPivot.rotation.y=.11*sway;figure.rotation.z=.02*sway;
-      return;
+      animateExtra();return;
     }
     if(emote==="dance"){
       figure.rotation.z=reduced?0:Math.sin(t*6.9)*.20;
@@ -101,15 +114,15 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
       headPivot.rotation.z=reduced?0:-Math.sin(t*6.8)*.25;
       armGroups.forEach((arm,i)=>{arm.rotation.z=(i?-.75:.75)+(reduced?0:Math.sin(t*8+i)*.5);arm.rotation.x=Math.sin(t*6+i*2)*.35;});
       legGroups.forEach((leg,i)=>leg.rotation.x=reduced?0:Math.sin(t*8+i*Math.PI)*.67);
-      return;
+      animateExtra();return;
     }
     if(emote==="wave"){
       armGroups[1].rotation.z=-2.3;armGroups[1].rotation.x=reduced?0:Math.sin(t*10)*.37;
-      headPivot.rotation.y=reduced?0:Math.sin(t*2)*.18;return;
+      headPivot.rotation.y=reduced?0:Math.sin(t*2)*.18;animateExtra();return;
     }
     if(emote==="coffee"){
       armGroups[1].rotation.x=-1.50;armGroups[1].rotation.z=-.28;
-      headPivot.rotation.x=reduced?0:-.12+Math.sin(t*1.4)*.05;return;
+      headPivot.rotation.x=reduced?0:-.12+Math.sin(t*1.4)*.05;animateExtra();return;
     }
     if(walking){
       armGroups[0].rotation.x=run*.68;armGroups[1].rotation.x=-run*.68;
@@ -121,10 +134,13 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
       headPivot.rotation.y=reduced?0:sway*.07;
       armGroups[0].rotation.z=-.09+sway*.03;armGroups[1].rotation.z=.09-sway*.03;
     }
+    animateExtra();
   }
   if(scene)scene.add(group);
+  if(skin)applySkin(skin);
   const dispose=()=>{
     if(scene)scene.remove(group);
+    premiumRig?.dispose();
     group.traverse(o=>{o.geometry?.dispose?.();});
     assets.forEach(m=>m.dispose?.());labelTexture?.dispose();
   };

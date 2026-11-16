@@ -163,7 +163,7 @@ function init(){
   function finishShot(success){
     const x=state.box?.x||560,y=state.box?.y||330;
     state.box=null;state.trail=[];
-    if(success){state.score++;feedback("Entrega perfeita! A caixa entrou na carroceria. +1 ponto 🚀","good");launchSound("win");}
+    if(success){state.score++;feedback("Entrega perfeita! A caixa entrou na carroceria. +1 ponto 🚀","good");launchSound("win");document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"truck_hits"}}));}
     else{feedback("Quase! Ajuste ângulo e força e tente acertar a carroceria.","bad");launchSound("damage");}
     explode(x,y,success);
     if(state.score>state.best){state.best=state.score;store.set(gamePrefix+"truckBest",state.best);}
@@ -276,7 +276,7 @@ function init(){
     if(vstate.answered||vstate.index>=vstate.round.length)return;
     vstate.answered=true;
     const q=vstate.round[vstate.index],ok=q.options[index].correct;
-    if(ok){vstate.correct++;launchSound("win");}else{launchSound("damage");}
+    if(ok){vstate.correct++;launchSound("win");document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"quiz_correct"}}));}else{launchSound("damage");}
     $$(".fx-quiz-option").forEach((btn,i)=>{
       btn.disabled=true;btn.classList.toggle("is-correct",Boolean(q.options[i].correct));
       btn.classList.toggle("is-incorrect",i===index&&!ok);

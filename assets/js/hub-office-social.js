@@ -36,7 +36,7 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   skinToggle.type="button";skinToggle.innerHTML='<i class="fa-solid fa-palette"></i> Trocar skin do Probot';
   skinToggle.setAttribute("aria-expanded","false");
   const skinPanel=createUi("aside","fx-office-skin-panel");skinPanel.hidden=true;
-  skinPanel.innerHTML='<div class="fx-office-skin-head"><strong><i class="fa-solid fa-robot"></i> VISUAIS DO PROBOT</strong><button type="button" id="fxOfficeSkinClose" aria-label="Fechar galeria">×</button></div><p>Equipe skins gratuitas ou premium já liberadas na sua conta.</p><div class="fx-office-skin-list" id="fxOfficeSkinList"></div><small>Skins bloqueadas: R$ 4,99 — liberação apenas pelo administrador; sem checkout.</small>';
+  skinPanel.innerHTML='<div class="fx-office-skin-head"><strong><i class="fa-solid fa-robot"></i> 28 SKINS DO PROBOT</strong><button type="button" id="fxOfficeSkinClose" aria-label="Fechar galeria">×</button></div><p>8 gratuitas e 20 modelos 3D especiais, cada um com uma conquista própria.</p><div class="fx-office-skin-list" id="fxOfficeSkinList"></div><small>Skins especiais são liberadas por conquistas locais ou pelo ADM. Preço R$ 4,99 é ilustrativo.</small>';
   const labelSkin=()=>skinToggle.setAttribute("aria-label","Trocar skin do Probot no escritório 3D");
   labelSkin();
   function renderSkins(){
@@ -49,11 +49,14 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
       if(skin.id===current)card.classList.add("is-current");
       const icon=document.createElement("span");icon.textContent=skin.icon||"🤖";
       const name=document.createElement("strong");name.textContent=skin.name;
-      const state=document.createElement("small");state.textContent=skin.id===current?"Equipada":skin.unlocked?"Disponível":"🔒 R$ 4,99";
+      const state=document.createElement("small");
+      const goal=window.SellerProAchievementsV9?.progressFor?.(skin.id);
+      state.textContent=skin.id===current?"Equipada":skin.unlocked?"Disponível":goal?"🔒 "+goal.progress+"/"+goal.total+" • "+goal.title:"🔒 R$ 4,99";
       card.append(icon,name,state);
-      card.disabled=!skin.unlocked;
-      if(!skin.unlocked)card.title="Skin bloqueada — peça ao administrador para liberar";
+      card.disabled=false;
+      if(!skin.unlocked)card.title="Visualizar modelo 3D e sua conquista";
       card.addEventListener("click",()=>{
+        if(!skin.unlocked){window.SellerProShowroomV9?.open?.(skin.id);return;}
         if(window.SellerProSkins?.equip?.(skin.id)){
           const full=window.SellerProSkins?.active?.();
           me.rig.applySkin(full);me.color=full?.accent||me.color;renderSkins();
@@ -114,7 +117,11 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
     if(service?.connected)service.emote();
   };
   document.addEventListener("sellerpro:skin-changed",onSkinChanged);
+  const onAchievementUpdate=()=>{if(!skinPanel.hidden)renderSkins();};
+  document.addEventListener("sellerpro:achievements-updated",onAchievementUpdate);
   function playEmote(emote){
+    if(emote==="dance")document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"office_dances"}}));
+    if(emote==="coffee")document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"coffee"}}));
     localEmote=["wave","dance","coffee","idle"].includes(emote)?emote:"idle";
     if(emoteTimer)clearTimeout(emoteTimer);
     service?.emote?.();
@@ -213,6 +220,7 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   function dispose(){
     void stop();
     document.removeEventListener("sellerpro:skin-changed",onSkinChanged);
+    document.removeEventListener("sellerpro:achievements-updated",onAchievementUpdate);
     [nav,map,online,hint,controls,voiceUi,skinToggle,skinPanel].forEach(x=>x.remove());
     me.rig.dispose();for(const a of peers.values())a.rig.dispose();
     resources.forEach(t=>t.dispose());

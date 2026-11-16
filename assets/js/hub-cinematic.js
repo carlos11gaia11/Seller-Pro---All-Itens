@@ -496,7 +496,7 @@ function resetBattle(){
 function finishBattle(win){
   game.running=false;battleControls(false);$("#fxBattleRestart").hidden=false;
   battleLog(win?"🏆 Vitória épica! Você venceu o Probot! A arena explode em celebração.":"🤖 O Probot venceu desta vez! Ele manda uma dancinha e te desafia para outra rodada.");
-  if(win){unlock("battle");sound("win");if(activeFX())burst(innerWidth*.5,innerHeight*.43,90,["#ffd485","#ff933c","#79fff0"]);}
+  if(win){unlock("battle");document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"battle_wins"}}));sound("win");if(activeFX())burst(innerWidth*.5,innerHeight*.43,90,["#ffd485","#ff933c","#79fff0"]);}
   else sound("damage");
 }
 function battleTurn(action){
@@ -693,7 +693,7 @@ async function openWorld(roomOption){
   const loading=el("div","fx-world-loading");loading.innerHTML='<i class="fa-solid fa-satellite-dish"></i> Abrindo escritório virtual Seller Pro...';
   world.append(loading);
   try{
-    const mod=await import("./hub-world-3d.js?v=20261116-8");
+    const mod=await import("./hub-world-3d.js?v=20261116-9");
     if(!worldOpen){loading.remove();return;}
     worldAPI=await mod.createWorld(world,{stations:worldStations,onSelect:travelStation,getProgress:checklistProgress,onSound:sound});
     loading.remove();
