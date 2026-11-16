@@ -416,7 +416,7 @@ function init(){
     fab.setAttribute("aria-expanded","false");
     if(synth)synth.cancel();
     speaking=false;actor.classList.remove("cc-speaking");
-    fab.focus();
+    (q("#ccOpenAssistantTop")||q("#ccTalkHero")||fab).focus();
   }
   fab.addEventListener("click",function(){chatOpen?closeChat():openChat();});
   q("#ccCloseAssistant").addEventListener("click",closeChat);
