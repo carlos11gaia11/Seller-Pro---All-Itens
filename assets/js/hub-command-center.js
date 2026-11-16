@@ -341,11 +341,27 @@ function init(){
    '<button type="button" class="cc-chat-close" id="ccCloseAssistant" aria-label="Fechar conversa"><i class="fa-solid fa-xmark"></i></button></div>'+
    '<div class="cc-chat-messages" id="ccChatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>'+
    '<div class="cc-chat-suggestions" id="ccQuickChips"></div>'+
-   '<form id="ccChatForm" class="cc-chat-form"><input id="ccChatInput" autocomplete="off" maxlength="350" placeholder="Pergunte algo ao Probot..." aria-label="Sua mensagem para o Probot">'+
+   '<form id="ccChatForm" class="cc-chat-form"><button type="button" id="ccMicButton" class="cc-chat-mic" aria-label="Falar com o Probot usando microfone" title="Falar pelo microfone"><i class="fa-solid fa-microphone"></i></button><input id="ccChatInput" autocomplete="off" maxlength="350" placeholder="Pergunte algo ao Probot..." aria-label="Sua mensagem para o Probot">'+
    '<button type="submit" aria-label="Enviar mensagem"><i class="fa-solid fa-paper-plane"></i></button></form>'+
    '<div class="cc-chat-voice-note"><i class="fa-solid fa-circle-info"></i> O Probot orienta sobre o HUB. Para dúvidas de IA, abra o Seller Helper.</div>';
   document.body.appendChild(assistantPanel);
   chatLog=q("#ccChatMessages");chatInput=q("#ccChatInput");voiceToggle=q("#ccVoiceToggle");quickChips=q("#ccQuickChips");
+  // Voice recognition is optional and starts only when the user clicks the microphone.
+  micBtn=q("#ccMicButton");
+  var Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!Recognizer||!micBtn){if(micBtn)micBtn.hidden=true;}
+  else{
+    var recognition=new Recognizer();
+    recognition.lang="pt-BR";recognition.continuous=false;recognition.interimResults=false;
+    recognition.onstart=function(){micBtn.classList.add("is-listening");micBtn.setAttribute("aria-label","Ouvindo, toque para cancelar");actor.classList.add("cc-listening");say("Estou ouvindo! Pode falar. 🎙️",false);};
+    recognition.onend=function(){micBtn.classList.remove("is-listening");micBtn.setAttribute("aria-label","Falar com o Probot usando microfone");actor.classList.remove("cc-listening");};
+    recognition.onerror=function(event){if(event.error!=="aborted")appendMessage("bot","Não consegui ouvir. Verifique a permissão do microfone ou escreva sua pergunta.");};
+    recognition.onresult=function(event){var words=event.results?.[0]?.[0]?.transcript||"";if(words.trim())submitPrompt(words.trim());};
+    micBtn.addEventListener("click",function(){
+      if(micBtn.classList.contains("is-listening")){recognition.stop();return;}
+      try{recognition.start();}catch(err){appendMessage("bot","O microfone não pôde ser ativado. Você pode escrever para mim.");}
+    });
+  }
 
   function appendMessage(who,text,action){
     var item=document.createElement("div");
