@@ -184,3 +184,7 @@
  .fx-showroom-reward{padding:12px}.fx-showroom-equip{margin:0 12px 12px;width:calc(100% - 24px)}
 }
 @media(prefers-reduced-motion:reduce){.fx-achievement-toast{animation:none!important}.fx-achievements-meter>span,.fx-achievement-progress span,.fx-skin-quest-track span{transition:none!important}}
+
+/* Locked models remain visually expressive; only equipping stays restricted. */
+.fx-skin-card.is-locked .fx-skin-display{filter:saturate(.97)!important}
+@media(max-width:720px){.fx-mini-robot[data-model]:not([data-model="classic"]){transform:none;scale:.80}}
