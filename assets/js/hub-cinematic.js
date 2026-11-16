@@ -263,9 +263,10 @@ function bindNavigation(){
   const bypass=new WeakSet();
   // Capturing allows the portal to finish before legacy navigation handlers run.
   document.addEventListener("click",event=>{
-    if(!event.isTrusted||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.defaultPrevented||busy||worldOpen)return;
     const origin=event.target.closest(".cc-tab,[data-cc-view],.cc-chat-message .cc-text-action,a[href]");
-    if(!origin||bypass.has(origin)){bypass.delete(origin);return;}
+    if(origin&&bypass.has(origin)){bypass.delete(origin);return;}
+    if(!event.isTrusted||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.defaultPrevented||busy||worldOpen)return;
+    if(!origin||origin.closest(".brand"))return;
     if(origin.closest(".fx-settings,.fx-battle,.fx-world,.fx-panel-backdrop"))return;
     if(origin.closest(".cc-assistant-panel")&&!origin.matches(".cc-text-action"))return;
     // Keep external new tabs immediate, to preserve the user's click gesture.
@@ -511,8 +512,9 @@ function battleTurn(action){
   battleDraw();
   if(game.bot<=0){finishBattle(true);return;}
   battleControls(false);
+  const currentBattle=game;
   setTimeout(()=>{
-    if(!game||!game.running||!battle.classList.contains("is-open"))return;
+    if(!game||game!==currentBattle||!game.running||!battle.classList.contains("is-open"))return;
     const dodge=Math.random()<.14;
     const damage=dodge?0:Math.max(1,battleRandom(9,19)-(game.guard?battleRandom(11,17):0));
     game.user=clamp(game.user-damage,0,100);
@@ -642,6 +644,7 @@ const worldStations=[
   {id:"academy",title:"ACADEMY",icon:"fa-graduation-cap",href:"videos.html",detail:"Treinamentos"}
 ];
 function fallbackWorld(){
+  if(world.querySelector(".fx-world-fallback"))return;
   const fb=el("div","fx-world-fallback");
   fb.innerHTML='<div class="fx-fallback-room">'+worldStations.map((s,i)=>'<button type="button" class="fx-fallback-panel" data-station="'+s.id+'" style="--ry:'+(i%2?'-8':'8')+'deg;--depth:'+(i%3*7)+'px"><i class="fa-solid '+s.icon+'"></i><strong>'+html(s.title)+'</strong><small>'+html(s.detail)+'</small></button>').join("")+'</div>';
   world.prepend(fb);
