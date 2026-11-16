@@ -712,6 +712,7 @@ async function openWorld(roomOption){
 }
 function closeWorld(){
   if(!worldOpen)return;
+  worldAuthorized=false;
   worldOpen=false;world.classList.remove("is-open");world.setAttribute("aria-hidden","true");
   document.body.classList.remove("fx-world-active");worldAPI?.stop?.();
   /* Nenhum mascote flutuante sobre a interface. */
