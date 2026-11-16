@@ -3,7 +3,7 @@
  */
 (function(){
 "use strict";
-let THREE=null,rigModule=null,renderer=null,scene=null,camera=null,rig=null,frame=0,skin=null,last=0,yaw=0,action="idle",drag=null;
+let THREE=null,rigModule=null,renderer=null,scene=null,camera=null,rig=null,frame=0,skin=null,last=0,yaw=0,action="idle",drag=null,opener=null;
 const $=(s)=>document.querySelector(s);
 const panel=()=>$("#fxSkinShowroom");
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
@@ -40,6 +40,7 @@ function resize(){
 async function open(id){
   const entry=window.SellerProSkins?.catalog?.()?.find(s=>s.id===id);
   if(!entry)return;
+  opener=document.activeElement;
   skin=entry;halt();yaw=-.22;action="idle";
   const p=panel();p.hidden=false;
   $("#fxShowroomTitle").textContent=entry.name;
@@ -80,13 +81,24 @@ function close(){
   p.hidden=true;document.body.classList.remove("fx-showroom-open");
   halt();skin=null;
   $("#fxShowroomCanvas")?.replaceChildren();
-  $("#fxSkinsScreen")?.querySelector('button[data-preview-skin]')?.focus();
+  if(opener?.isConnected&&typeof opener.focus==="function")opener.focus();
+  opener=null;
 }
 function init(){
   if(!panel())return;
   $("#fxShowroomClose").addEventListener("click",close);
   panel().addEventListener("click",e=>{if(e.target===panel())close();});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel()?.hidden){e.preventDefault();close();}});
+  document.addEventListener("keydown",e=>{
+    if(panel()?.hidden)return;
+    if(e.key==="Escape"){e.preventDefault();close();return;}
+    if(e.key==="Tab"){
+      const focusables=Array.from(panel().querySelectorAll("button:not([hidden]):not([disabled])"));
+      if(!focusables.length)return;
+      const first=focusables[0],last=focusables[focusables.length-1];
+      if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    }
+  });
   const viewport=$("#fxShowroomCanvas");
   viewport.addEventListener("pointerdown",e=>{drag={x:e.clientX,yaw};viewport.setPointerCapture?.(e.pointerId);});
   viewport.addEventListener("pointermove",e=>{if(drag){yaw=drag.yaw+(e.clientX-drag.x)*.012;}});
