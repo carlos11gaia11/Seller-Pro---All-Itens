@@ -225,7 +225,7 @@ function kinetic(){
 function moduleKind(target){
   const link=target.closest("a[href]");
   const href=(link?link.getAttribute("href"):"")||"";
-  const text=(target.closest(".hub-card")?.querySelector("h3")?.textContent||target.textContent||"").toLowerCase();
+  const text=(target.closest(".hub-card")?.querySelector("h3")?.textContent||target.dataset?.fxModule||target.textContent||"").toLowerCase();
   if(/ads|campanha|publicidade/.test(href+" "+text))return {kind:"ads",label:"ADS • Análises e gráficos"};
   if(/ares|chamad|ticket/.test(href+" "+text))return {kind:"ares",label:"ARES • Central de chamados"};
   if(/estoque|fba/.test(href+" "+text))return {kind:"stock",label:"Logística • Estoque"};
@@ -660,7 +660,9 @@ function fallbackWorld(){
 function travelStation(station,target){
   if(!station)return;
   closeWorld();
-  runPortal(target||$("#fxEnterWorld"),()=>{
+  const portalTarget=target||$("#fxEnterWorld");
+  portalTarget.dataset.fxModule=station.id;
+  runPortal(portalTarget,()=>{
     if(station.view){
       const btn=$('.cc-tab[data-cc-view="'+station.view+'"]');if(btn)btn.click();
     }else if(station.href)location.assign(new URL(station.href,location.href).href);
