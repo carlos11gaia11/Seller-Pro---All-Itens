@@ -9,7 +9,7 @@
           "$uid": {
             "$session": {
               ".write": "auth != null && auth.uid === $uid",
-              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt']) && newData.childrenCount === 8",
+              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt'])",
               "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"},
               "x": {".validate": "newData.isNumber() && newData.val() >= -76 && newData.val() <= 76"},
               "z": {".validate": "newData.isNumber() && newData.val() >= -63 && newData.val() <= 63"},
@@ -27,7 +27,7 @@
           ".indexOn": ["ts"],
           "$message": {
             ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid",
-            ".validate": "newData.hasChildren(['uid','name','text','ts']) && newData.childrenCount === 4",
+            ".validate": "newData.hasChildren(['uid','name','text','ts'])",
             "uid": {".validate": "newData.isString() && newData.val() === auth.uid"},
             "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"},
             "text": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 210"},
