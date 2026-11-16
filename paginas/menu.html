@@ -1408,34 +1408,38 @@
           </nav>
         </div>
         <div class="cc-pane" id="cc-home" role="tabpanel" aria-labelledby="ccTabHome">
-        <section class="hero">
+        <section class="hero cc-hero">
           <div class="hero-content">
-            <div class="hero-kicker">Seller Pro • Central de operações</div>
-            <h1>HUB <span>Nova Era</span></h1>
-            <p class="hero-copy">
-              Um centro de comando para sua rotina: encontre ferramentas, materiais, treinamentos e atalhos essenciais da operação Seller Pro em uma experiência mais rápida e intuitiva.
-            </p>
-            <div class="hero-actions">
-              <a class="chip primary ripple-host" href="#acessos"><i class="fa-solid fa-table"></i> Planilhas e Formulários</a>
-              <a class="chip ripple-host" href="agenda.html"><i class="fa-solid fa-calendar-days"></i> Abrir Agenda</a>
-              <a class="chip ripple-host" href="#materiais"><i class="fa-solid fa-folder-open"></i> Materiais e acessos</a>
-              <a class="chip ripple-host" href="ares.html"><i class="fa-solid fa-headset"></i> Abrir ARES</a>
-              <a class="chip ripple-host" href="ads-informacoes.html"><i class="fa-solid fa-chart-line"></i> ADS e informações</a>
-              <a class="chip ripple-host" href="https://portalsellerpro.com.br/" target="_blank" rel="noopener"><i class="fa-solid fa-circle-play"></i> Portal de Treinamento</a>
+            <span class="cc-hero-eyebrow"><i class="fa-solid fa-sparkles"></i> NOVA EXPERIÊNCIA SELLER PRO</span>
+            <h2>Olá, <span id="ccHeroName">time Seller Pro!</span><br><em>Seu dia começa aqui.</em></h2>
+            <p class="hero-copy">Sua operação mais organizada e intuitiva. O Probot pode conversar, mostrar atalhos e acompanhar sua rotina.</p>
+            <div class="cc-hero-actions">
+              <button type="button" class="cc-button-primary" data-cc-view="day"><i class="fa-solid fa-clipboard-check"></i> Minha rotina <i class="fa-solid fa-arrow-right"></i></button>
+              <button type="button" class="cc-button-ghost" data-cc-view="library"><i class="fa-solid fa-box-open"></i> Explorar ferramentas</button>
             </div>
+            <div class="cc-hero-foot"><span class="cc-online-dot"></span> Workspace ativo <span class="cc-hero-separator"></span><span id="ccHeroProgressText">Tudo conectado</span></div>
           </div>
-
-          <div class="hero-side">
-            <div class="hero-side-top">
-              <span>Seller Pro Workspace</span>
-              <span class="status">Online</span>
+          <div class="hero-side cc-bot-showcase">
+            <div class="cc-bot-topline"><span><i class="fa-solid fa-robot"></i> SEU NOVO COMPANHEIRO</span><span class="cc-bot-tag">PROBOT 3.0</span></div>
+            <div class="cc-bot-stage" id="ccBotStage">
+              <span class="cc-bot-ring cc-bot-ring-one"></span><span class="cc-bot-ring cc-bot-ring-two"></span>
+              <span class="cc-bot-particle cc-particle-one">✦</span><span class="cc-bot-particle cc-particle-two">✧</span><span class="cc-bot-particle cc-particle-three">✦</span>
+              <button type="button" class="cc-bot-actor" id="ccBotActor" aria-label="Conversar com o Probot">
+                <span class="cc-bot-antenna"></span>
+                <span class="cc-bot-head"><span class="cc-bot-face">
+                  <span class="cc-eye cc-eye-left"></span><span class="cc-eye cc-eye-right"></span>
+                  <span class="cc-bot-blush cc-blush-left"></span><span class="cc-bot-blush cc-blush-right"></span>
+                  <span class="cc-bot-mouth"></span>
+                </span></span>
+                <span class="cc-bot-neck"></span>
+                <span class="cc-bot-arm cc-arm-left"></span><span class="cc-bot-arm cc-arm-right"></span>
+                <span class="cc-bot-torso"><span class="cc-bot-heart"><i class="fa-solid fa-bolt"></i></span></span>
+                <span class="cc-bot-leg cc-leg-left"></span><span class="cc-bot-leg cc-leg-right"></span>
+                <span class="cc-bot-shadow"></span>
+              </button>
+              <div class="cc-bot-bubble" id="ccBotBubble" aria-live="polite">Oi! Eu sou o Probot. Quer conversar comigo?</div>
             </div>
-            <div class="hero-monogram"><span>SP</span></div>
-            <div class="hero-side-bottom">
-              <span>Operação</span>
-              <span>Treinamento</span>
-              <span>Suporte</span>
-            </div>
+            <div class="cc-bot-footer"><span><span class="cc-bot-status-dot"></span> Pronto para ajudar</span><button type="button" id="ccTalkHero"><i class="fa-solid fa-comment-dots"></i> Conversar <i class="fa-solid fa-arrow-right"></i></button></div>
           </div>
         </section>
 
