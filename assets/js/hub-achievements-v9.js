@@ -49,6 +49,28 @@ function toast(s){
   setTimeout(()=>node.classList.add("is-out"),4600);setTimeout(()=>node.remove(),5200);
   window.SellerProCinematic?.sound?.("win");
 }
+function renderOverview(){
+  const root=$("#fxAchievementsTrack");if(!root)return;
+  root.replaceChildren();
+  const metrics=all.map(s=>({...milestone(s),s}));
+  const earned=all.filter(s=>state?.earned?.[s.id]).length;
+  const total=$("#fxAchievementsTotal");if(total)total.textContent=earned+" / 20";
+  const meter=$("#fxAchievementsMeter");if(meter)meter.style.width=(earned/20*100)+"%";
+  const sorted=metrics.sort((a,b)=>Number(Boolean(state?.earned?.[b.id]))-Number(Boolean(state?.earned?.[a.id]))||b.progress/b.total-a.progress/a.total);
+  sorted.forEach(item=>{
+    const done=Boolean(state?.earned?.[item.s.id]);
+    const row=document.createElement("article");row.className="fx-achievement-item"+(done?" is-unlocked":"");
+    const ico=document.createElement("span");ico.className="fx-achievement-icon";ico.textContent=item.s.icon;
+    const info=document.createElement("div");info.className="fx-achievement-info";
+    const title=document.createElement("strong");title.textContent=item.s.name;
+    const task=document.createElement("small");task.textContent=item.title;info.append(title,task);
+    const right=document.createElement("div");right.className="fx-achievement-counter";
+    const count=document.createElement("strong");count.textContent=done?"✓":item.progress+"/"+item.total;
+    const bar=document.createElement("div");bar.className="fx-achievement-progress";const fill=document.createElement("span");fill.style.width=(item.total?item.progress/item.total*100:0)+"%";bar.append(fill);
+    right.append(count,bar);
+    row.append(ico,info,right);root.append(row);
+  });
+}
 function updateAwards(notify=true){
   read();
   let changed=false;
@@ -63,6 +85,7 @@ function updateAwards(notify=true){
     }
   }
   if(changed){save();document.dispatchEvent(new Event("sellerpro:achievements-updated"));}
+  renderOverview();
   return changed;
 }
 function emit(type,detail={}){
@@ -119,7 +142,7 @@ function start(){
   document.addEventListener("sellerpro:skin-grants-updated",()=>updateAwards(false));
   document.addEventListener("sellerpro:ready",()=>{const prior=key;read();if(prior!==key){emit("login_days",{key:today()});checklistScan();}},{once:true});
   window.addEventListener("focus",()=>{read();emit("login_days",{key:today()});});
-  updateAwards(false);
+  updateAwards(false);renderOverview();
 }
 window.SellerProAchievementsV9={
   emit:(type,detail)=>emit(type,detail||{}),
