@@ -36,7 +36,7 @@ let prefs={...defaultPrefs,...load(K,{})};
 let earned=load(A,{});
 let busy=false;
 let portal=null, settings=null, backdrop=null, battle=null, world=null, companion=null, companionTalk=null;
-let worldAPI=null, worldLoading=false, worldOpen=false, announcerTimer=0, companionTimer=0;
+let worldAPI=null, worldLoading=false, worldOpen=false, worldAuthorized=false, announcerTimer=0, companionTimer=0;
 let ac=null, sparks=[],sparksRaf=0,fxCanvas=null,fxCtx=null,playerX=0,playerY=0;
 let soundEnabled=false;
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -150,9 +150,8 @@ function initShell(){
   const topTarget=$("#ccOpenAssistantTop")||$("#openWhatsNew");
   if(top&&topTarget){
     const bar=el("div","fx-top-actions");
-    bar.innerHTML='<button class="fx-top-button fx-world-cta" id="fxEnterWorld" type="button" title="Entrar no escritório 3D"><i class="fa-solid fa-cube"></i><span>Explorar 3D</span><span class="fx-tiny">NOVO</span></button>'+
-
-      '<button class="fx-top-button" id="fxPersonalize" type="button" title="Personalizar HUB"><i class="fa-solid fa-sliders"></i><span>Personalizar</span></button>';
+    // Escritório 3D é uma área secreta: nenhum botão no topo.
+    bar.innerHTML='<button class="fx-top-button" id="fxPersonalize" type="button" title="Personalizar HUB"><i class="fa-solid fa-sliders"></i><span>Personalizar</span></button>';
     top.insertBefore(bar,topTarget);
   }
   const xp=el("div","fx-xp-line");
@@ -407,7 +406,7 @@ function initPanels(){
    '<section class="fx-group"><h3>03 • Movimento e efeitos</h3>'+
    '<label class="fx-setting-row"><span>Intensidade das animações<small>Adapte à potência do seu aparelho</small></span><select id="fxIntensity"><option value="intense">Cinematográfico</option><option value="low">Leve</option><option value="off">Desligado</option></select></label>'+
 
-   '<label class="fx-setting-row"><span>Entrar no Universo 3D ao abrir o HUB<small>Experiência imersiva como tela inicial</small></span><input id="fxStart3d" type="checkbox"></label>'+
+
    '<label class="fx-setting-row"><span>Partículas e explosões<small>Cliques, portais e vitórias</small></span><input id="fxFxConfetti" type="checkbox" checked></label>'+
    '<label class="fx-setting-row"><span>Brilho do cenário<small>Intensidade das iluminações</small></span><input id="fxGlow" type="range" min="0" max="100" value="70"></label></section>'+
    '<section class="fx-group"><h3>04 • Paisagem sonora</h3><p>Todos os sons são originais, gerados no navegador, e começam somente após sua escolha.</p>'+
@@ -446,7 +445,7 @@ function initPanels(){
   });
   $("#fxIntensity").addEventListener("change",e=>{prefs.intensity=e.target.value;persist();toast("Animações: "+e.target.selectedOptions[0].textContent);});
   /* Mascote flutuante removido: Probot continua no chat e no universo 3D. */
-  $("#fxStart3d").addEventListener("change",e=>{prefs.start3d=e.target.checked;persist();toast(prefs.start3d?"Próxima visita: abertura no Universo 3D":"Início no painel tradicional","fa-cube");});
+  // A opção de entrada automática foi retirada para manter o 3D exclusivo do Probot.
   $("#fxFxConfetti").addEventListener("change",e=>{prefs.particle=e.target.checked;persist();});
   $("#fxGlow").addEventListener("input",e=>{prefs.glow=Number(e.target.value);persist();});
   $("#fxFxSound").addEventListener("change",e=>{prefs.sound=e.target.checked;persist();if(prefs.sound)sound("win");});
@@ -641,7 +640,13 @@ function initWorld(){
   $("#fxWorldClose").addEventListener("click",closeWorld);
   $("#fxWorldRecenter").addEventListener("click",()=>worldAPI?.recenter?.());
   document.addEventListener("keydown",e=>{if(worldOpen&&e.key==="Escape")closeWorld();});
-  $("#fxEnterWorld")?.addEventListener("click",openWorld);
+  // Entrada exclusiva por ações produzidas na conversa do Probot.
+  document.addEventListener("sellerpro:probot-open-world",e=>{
+    const requested=String(e.detail?.room||"hub");
+    const room=["hub","control","stock","ares","meeting","academy","lojas","ads","support"].includes(requested)?requested:"hub";
+    worldAuthorized=true;
+    void openWorld(room);
+  });
   window.addEventListener("sellerpro:world-progress",e=>{
     const v=e.detail.level;
     const names=["","BASE OPERACIONAL","CENTRO DE LOGÍSTICA","ESTAÇÃO ORBITAL","COMANDO LENDÁRIO"];
@@ -671,7 +676,7 @@ function fallbackWorld(){
 function travelStation(station,target){
   if(!station)return;
   closeWorld();
-  const portalTarget=target||$("#fxEnterWorld");
+  const portalTarget=target||$("#ccOpenAssistantTop")||$(".cc-hero-actions button");
   portalTarget.dataset.fxModule=station.id;
   runPortal(portalTarget,()=>{
     if(station.view){
@@ -680,6 +685,7 @@ function travelStation(station,target){
   });
 }
 async function openWorld(roomOption){
+  if(!worldAuthorized)return;
   const destination=typeof roomOption==="string"&&["hub","control","stock","ares","meeting","academy","lojas","ads","support"].includes(roomOption)?roomOption:null;
   if(worldLoading||worldOpen){
     if(destination&&worldAPI)worldAPI.goRoom?.(destination);
@@ -709,7 +715,7 @@ function closeWorld(){
   worldOpen=false;world.classList.remove("is-open");world.setAttribute("aria-hidden","true");
   document.body.classList.remove("fx-world-active");worldAPI?.stop?.();
   /* Nenhum mascote flutuante sobre a interface. */
-  $("#fxEnterWorld")?.focus();
+  ($("#ccOpenAssistantTop")||$("#ccTalkHero")||$("#ccBotActor"))?.focus();
 }
 function start(){
   if(!$(".cc-hero")||!$("#ccBotActor")||!$(".topbar"))return;
@@ -726,21 +732,9 @@ function start(){
     const m={a:"attack",d:"defend",c:"charge"}[e.key.toLowerCase()];if(m){e.preventDefault();battleTurn(m);}
   });
   initWorld();bindNavigation();physics();initKineticEasterEggs();initProgress();initChatExtras();
-  const heroActions=$(".cc-hero-actions");
-  if(heroActions){
-    const enter=el("button","cc-button-primary fx-hero-world");
-    enter.type="button";enter.innerHTML='<i class="fa-solid fa-cube"></i><span>Entrar no universo 3D</span><i class="fa-solid fa-arrow-right"></i>';
-    enter.addEventListener("click",openWorld);
-    heroActions.prepend(enter);
-    const ares3d=el("button","cc-button-ghost fx-ares-3d-entry");
-    ares3d.type="button";ares3d.innerHTML='<i class="fa-solid fa-headset"></i> ARES 3D <small>opcional</small>';
-    ares3d.title="Explorar visualização 3D ilustrativa do ARES, sem alterar o sistema real";
-    ares3d.addEventListener("click",()=>openWorld("ares"));
-    heroActions.append(ares3d);
-  }
-  if(prefs.start3d){
-    document.addEventListener("sellerpro:ready",()=>setTimeout(()=>{if(document.visibilityState==="visible")openWorld();},550),{once:true});
-  }
+  // Sem atalho no hero, barra superior ou abertura automática por preferência anterior.
+  prefs.start3d=false;save(K,prefs);
+  $(".fx-hero-world,.fx-ares-3d-entry,#fxEnterWorld").forEach(button=>button.remove());
   applyPrefs();paintXp();canvasResize();
   window.addEventListener("resize",canvasResize,{passive:true});
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(sparksRaf)cancelAnimationFrame(sparksRaf);sparksRaf=0;sparks=[];fxCtx?.clearRect(0,0,innerWidth,innerHeight);}else if(worldOpen)worldAPI?.start?.();});
