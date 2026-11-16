@@ -7,7 +7,7 @@
 function init(){
   var q=function(s,root){return (root||document).querySelector(s)};
   var qa=function(s,root){return Array.from((root||document).querySelectorAll(s))};
-  var panes={home:q("#cc-home"),library:q("#cc-library"),day:q("#cc-day")};
+  var panes={home:q("#cc-home"),library:q("#cc-library"),day:q("#cc-day"),games:q("#cc-games")};
   var tabs=qa(".cc-tab[data-cc-view]");
   var checklist=q("#dailyChecklist");
   var stage=q("#ccBotStage");
@@ -42,7 +42,7 @@ function init(){
     "Vamos transformar o dia em um ótimo resultado? 🚀"
   ];
   var tipIndex=0;
-  var quickTopics=["Meu checklist","Abrir ARES","Loja Pronta","Onde está ADS?","Dançar!"];
+  var quickTopics=["Buscar ferramentas","Jogar Quiz","Ver ARES 3D","Meu checklist","Abrir ADS"];
 
   function escapeAttr(text){return String(text).replace(/"/g,"&quot;");}
   function motionOK(){return !reduced.matches&&!document.hidden;}
@@ -71,6 +71,7 @@ function init(){
 
   function routeFromHash(hash){
     if(/^#cc-day$/i.test(hash))return "day";
+    if(/^#cc-games$|^#jogos$/i.test(hash))return "games";
     if(/^#cc-library$|^#acessos$|^#materiais$|^#sellerproia$/i.test(hash))return "library";
     return "home";
   }
@@ -92,7 +93,7 @@ function init(){
     qa(".nav-link[href^='#']").forEach(function(link){
       var href=link.getAttribute("href");
       var section=link.dataset.ccGo||routeFromHash(href);
-      link.classList.toggle("active",section===view && (view==="home"?href==="#topo":view==="day"?href==="#cc-day":href==="#acessos"));
+      link.classList.toggle("active",section===view && (view==="home"?href==="#topo":view==="day"?href==="#cc-day":view==="games"?href==="#cc-games":href==="#acessos"));
     });
     if(opts.setHash){
       var hash=opts.hash||("#cc-"+view);
@@ -106,7 +107,7 @@ function init(){
       });
     }
     if(opts.announce){
-      var message=view==="day"?"Aqui está seu checklist! Eu acompanho seu progresso.":view==="library"?"Aqui ficam as ferramentas e os materiais da sua operação.":"Bem-vindo de volta ao painel principal!";
+      var message=view==="day"?"Aqui está seu checklist! Eu acompanho seu progresso.":view==="library"?"Aqui ficam as ferramentas e os materiais da sua operação.":view==="games"?"A diversão está na aba Jogos: desafio do caminhão e quiz Amazon!":"Bem-vindo de volta ao painel principal!";
       say(message,false);
     }
   }
@@ -128,7 +129,7 @@ function init(){
   });
   qa('a[href^="#"]').forEach(function(a){
     var hash=a.getAttribute("href");
-    if(!["#topo","#acessos","#materiais","#sellerproia","#cc-day","#cc-library"].includes(hash))return;
+    if(!["#topo","#acessos","#materiais","#sellerproia","#cc-day","#cc-library","#cc-games"].includes(hash))return;
     a.addEventListener("click",function(event){
       event.preventDefault();
       var view=routeFromHash(hash);
@@ -415,7 +416,7 @@ function init(){
     fab.setAttribute("aria-expanded","false");
     if(synth)synth.cancel();
     speaking=false;actor.classList.remove("cc-speaking");
-    fab.focus();
+    (q("#ccOpenAssistantTop")||q("#ccTalkHero")||fab).focus();
   }
   fab.addEventListener("click",function(){chatOpen?closeChat():openChat();});
   q("#ccCloseAssistant").addEventListener("click",closeChat);
@@ -430,6 +431,7 @@ function init(){
     var t=stripAccent(text);
     if(/\b(danc|brinc|anim|festa|comemor|pula)\w*/.test(t))return {message:"Eba, hora de me mexer! 🕺 Eu danço e depois a gente volta à operação.",mood:"dancing",confetti:true};
     if(/\b(oi|ola|bom dia|boa tarde|boa noite|tudo bem|quem e voce|probot)\b/.test(t))return {message:"Oi! Que bom te encontrar. Sou o Probot: converso, indico caminhos e acompanho sua rotina. O que vamos fazer hoje?",mood:"excited"};
+    if(/\b(jogos?|quiz|perguntas?|caminhao|arremessar|trivia)\b/.test(t))return {message:"A área Jogos tem dois desafios: acertar a caixa no caminhão e responder perguntas sobre operações Amazon.",view:"games",label:"Abrir Jogos"};
     if(/\b(checklist|rotina|tarefas?|pendentes?|concluid|dia)\b/.test(t))return {message:"Seu checklist tem uma aba exclusiva! Lá você encontra tarefas diárias, filtros, progresso e as quatro planilhas.",view:"day",label:"Abrir meu checklist",mood:"excited"};
     if(/\b(planilhas?|seller cont|contrato|primeira venda)\b/.test(t))return {message:"As quatro planilhas da operação estão no checklist diário. Você também pode consultar os materiais na biblioteca.",view:"day",label:"Ver planilhas no checklist"};
     if(/\b(ares|chamad|atendimento|tickets?)\b/.test(t))return {message:"O ARES é o atalho para acompanhar os atendimentos e chamados do suporte. Posso te levar até lá.",href:"ares.html",label:"Abrir ARES"};

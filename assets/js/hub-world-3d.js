@@ -54,7 +54,7 @@ export async function createWorld(root,options={}){
     floor:new THREE.MeshStandardMaterial({color:0x0b1d2c,metalness:.38,roughness:.5}),
     walls:new THREE.MeshStandardMaterial({color:0x081827,metalness:.32,roughness:.69,side:THREE.BackSide})
   };
-  const stationColors={ares:colors.purple,ads:colors.teal,sellers:colors.blue,lojas:colors.orange,day:0x76df9c,stock:0xffac62,academy:0x87acff};
+  const stationColors={ares:colors.purple,ads:colors.teal,sellers:colors.blue,lojas:colors.orange,day:0x76df9c,stock:0xffac62,academy:0x87acff,games:0xffc56a};
   const group=new THREE.Group();
   scene.add(group);
   scene.add(new THREE.AmbientLight(0xb7d8ff,.82));
@@ -275,6 +275,33 @@ export async function createWorld(root,options={}){
   const starGeo=new THREE.BufferGeometry();starGeo.setAttribute("position",new THREE.BufferAttribute(positions,3));
   const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb9e4ff,size:.09,transparent:true,opacity:.68,depthWrite:false}));
   scene.add(stars);
+  // Real connected rooms and corridors; loaded only after entering the optional 3D world.
+  const roomModule=await import("./hub-rooms-3d.js?v=20261116-5");
+  let desiredOrigin=new THREE.Vector3(),origin=new THREE.Vector3(),journey=null;
+  const rooms=roomModule.createRoomSystem(THREE,{scene,group,root,mats,colors,clickTargets,reduced,onNavigate:enterRoom});
+  walls.visible=false; // Expose entrances to the new physical corridors.
+  function enterRoom(roomId){
+    const dest=rooms.go(roomId);
+    const from=origin.clone(),to=dest.origin.clone();
+    const hub=new THREE.Vector3(0,0,0);
+    const fromDist=from.distanceTo(hub),toDist=to.distanceTo(hub);
+    const path=[from];
+    if(fromDist>12&&toDist>12&&from.distanceTo(to)>9)path.push(hub);
+    path.push(to);
+    journey={path,elapsed:0,duration:path.length===3?3.9:2.25,targetYaw:dest.yaw};
+    desiredOrigin.copy(to);
+    desiredDistance=dest.distance;
+    desiredPitch=.02;
+    optsRoomInfo(roomId);
+    options.onSound?.("portal");
+  }
+  function optsRoomInfo(roomId){
+    const label=roomId==="ares"?"ARES 3D é uma simulação. Chamados reais só no ARES original.":roomId==="stock"?"Você está no armazém 3D: corredores, estantes e encomendas.":roomId==="control"?"Sala de controle geral: explore monitores e o núcleo central.":"Central operacional: escolha um corredor ou um módulo.";
+    const hud=root.querySelector(".fx-world-guidance");
+    if(hud){const heading=hud.querySelector("strong");if(heading)heading.textContent=rooms.rooms[roomId]?.title||"Universo Seller Pro";hud.lastChild.textContent=label;}
+    const real=root.querySelector("#fxAresRealLink");
+    if(real)real.hidden=roomId!=="ares";
+  }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
   const dock=document.createElement("nav");dock.className="fx-world-dock";dock.setAttribute("aria-label","Atalhos dos módulos do universo 3D");
   stations.forEach(s=>{
@@ -292,6 +319,7 @@ export async function createWorld(root,options={}){
   }
   function selectStation(s){
     if(!s||travel)return;
+    if(rooms.current!=="hub"){options.onSelect?.(s,canvas);return;}
     const item=stationGroups.find(x=>x.station.id===s.id);
     if(!item)return;
     travel={station:s,remaining:reduced.matches?.15:1.05};
@@ -305,7 +333,7 @@ export async function createWorld(root,options={}){
     isDragging=false;canvas.setPointerCapture?.(e.pointerId);
   }
   function onMove(e){
-    if(!down||travel)return;
+    if(!down||travel||journey)return;
     const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;
     if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>9)isDragging=true;
     if(isDragging){
@@ -318,25 +346,49 @@ export async function createWorld(root,options={}){
     if(!down)return;
     const drag=isDragging;
     down=null;isDragging=false;
-    if(drag||travel)return;
+    if(drag||travel||journey)return;
     const r=canvas.getBoundingClientRect();
     pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     ray.setFromCamera(pointer,camera);
     const hit=ray.intersectObjects(clickTargets,false)[0];
-    if(hit?.object?.userData?.station)selectStation(hit.object.userData.station);
+    if(hit?.object?.userData?.room)enterRoom(hit.object.userData.room);
+    else if(hit?.object?.userData?.station)selectStation(hit.object.userData.station);
   }
   function onWheel(e){
-    e.preventDefault();if(travel)return;
+    e.preventDefault();if(travel||journey)return;
     desiredDistance=THREE.MathUtils.clamp(desiredDistance+e.deltaY*.011,.1,7.4);
   }
   function onKey(e){
-    if(!active||document.activeElement?.matches("input,textarea,select"))return;
+    if(!active||journey||document.activeElement?.matches("input,textarea,select"))return;
     if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d"].includes(e.key))e.preventDefault();
-    const speed=.2;
-    if(e.key==="ArrowRight"||e.key==="d")desiredYaw-=speed;
-    if(e.key==="ArrowLeft"||e.key==="a")desiredYaw+=speed;
-    if(e.key==="ArrowUp"||e.key==="w")desiredDistance=Math.min(7.5,desiredDistance+.6);
-    if(e.key==="ArrowDown"||e.key==="s")desiredDistance=Math.max(0,desiredDistance-.6);
+    const speed=.18;
+    if(e.key==="ArrowRight")desiredYaw-=speed;
+    if(e.key==="ArrowLeft")desiredYaw+=speed;
+    if(e.key==="ArrowUp")desiredPitch=Math.max(-.3,desiredPitch-.04);
+    if(e.key==="ArrowDown")desiredPitch=Math.min(.4,desiredPitch+.04);
+    // WASD now physically walks through the connected 3D spaces.
+    const stride=.75;
+    function inWalkArea(x,z){
+      const hub=x*x+z*z<=22*22;
+      const controlPath=Math.abs(x)<3.45&&z>=-41&&z<=-18.5;
+      const stockPath=Math.abs(z)<3.45&&x>=18.5&&x<=41;
+      const aresPath=Math.abs(z)<3.45&&x>=-41&&x<=-18.5;
+      const controlRoom=Math.abs(x)<8.65&&Math.abs(z+49)<10;
+      const stockRoom=Math.abs(x-49)<10&&Math.abs(z)<8.65;
+      const aresRoom=Math.abs(x+49)<10&&Math.abs(z)<8.65;
+      return hub||controlPath||stockPath||aresPath||controlRoom||stockRoom||aresRoom;
+    }
+    let dx=0,dz=0;
+    if(e.key==="w"){dx+=Math.sin(desiredYaw)*stride;dz+=Math.cos(desiredYaw)*stride;}
+    if(e.key==="s"){dx-=Math.sin(desiredYaw)*stride;dz-=Math.cos(desiredYaw)*stride;}
+    if(e.key==="a"){dx+=Math.sin(desiredYaw-Math.PI/2)*stride;dz+=Math.cos(desiredYaw-Math.PI/2)*stride;}
+    if(e.key==="d"){dx+=Math.sin(desiredYaw+Math.PI/2)*stride;dz+=Math.cos(desiredYaw+Math.PI/2)*stride;}
+    if(dx||dz){
+      const x=desiredOrigin.x,z=desiredOrigin.z;
+      if(inWalkArea(x+dx,z+dz)){desiredOrigin.x=x+dx;desiredOrigin.z=z+dz;}
+      else if(inWalkArea(x+dx,z))desiredOrigin.x=x+dx;
+      else if(inWalkArea(x,z+dz))desiredOrigin.z=z+dz;
+    }
   }
   function size(){
     const w=innerWidth,h=innerHeight;
@@ -379,9 +431,23 @@ export async function createWorld(root,options={}){
     yaw=THREE.MathUtils.lerp(yaw,desiredYaw,f);
     pitch=THREE.MathUtils.lerp(pitch,desiredPitch,f);
     distance=THREE.MathUtils.lerp(distance,desiredDistance,f);
-    desiredCameraPos.set(Math.sin(yaw)*distance,3.15+pitch*3.1,Math.cos(yaw)*distance);
+    if(journey){
+      journey.elapsed+=dt;
+      const ratio=Math.min(1,journey.elapsed/journey.duration);
+      const legs=journey.path.length-1,segment=Math.min(legs-1,Math.floor(ratio*legs));
+      const local=Math.min(1,ratio*legs-segment);
+      const smooth=local*local*(3-2*local);
+      origin.lerpVectors(journey.path[segment],journey.path[segment+1],smooth);
+      const direction=journey.path[segment+1].clone().sub(journey.path[segment]);
+      if(direction.lengthSq()>.1)desiredYaw=Math.atan2(direction.x,direction.z);
+      if(ratio>.88)desiredYaw=journey.targetYaw;
+      if(ratio>=1){journey=null;desiredYaw=rooms.rooms[rooms.current].yaw;origin.copy(desiredOrigin);}
+    }else{
+      origin.lerp(desiredOrigin,f*.78);
+    }
+    desiredCameraPos.set(origin.x+Math.sin(yaw)*distance,3.15+pitch*3.1,origin.z+Math.cos(yaw)*distance);
     camera.position.lerp(desiredCameraPos,f);
-    target.set(Math.sin(yaw)*12,3.05+pitch*6,Math.cos(yaw)*12);
+    target.set(origin.x+Math.sin(yaw)*12,3.05+pitch*6,origin.z+Math.cos(yaw)*12);
     camera.lookAt(target);
     if(!reduced.matches){
       coreCrystal.position.y=2.3+Math.sin(worldTime*1.6)*.2;
@@ -397,9 +463,10 @@ export async function createWorld(root,options={}){
       ticketBits.forEach(item=>{item.mesh.position.y=item.origin+Math.sin(worldTime*1.7+item.index)*.28;item.mesh.rotation.y=Math.sin(worldTime+item.index)*.23;});
       missionDots.forEach((dot,i)=>{dot.position.y=-2.45+Math.sin(worldTime*1.8+i*.65)*.17;dot.rotation.y+=dt*.9;});
       upgradeLevels.forEach(o=>{if(o.deco.visible)o.deco.rotation.y+=dt*.009;});
+      rooms.update(worldTime,dt,snapProgress());
     }
-    // Robotic companion runs ahead of the camera.
-    robotDesired.set(Math.sin(yaw)*Math.max(2.2,distance+2.1)+Math.cos(yaw)*1.16,1.8,Math.cos(yaw)*Math.max(2.2,distance+2.1)-Math.sin(yaw)*1.16);
+    // The 3D companion stays off to the side and never floats over the normal HUB.
+    robotDesired.set(origin.x+Math.sin(yaw)*Math.max(2.2,distance+2.1)+Math.cos(yaw)*3.3,1.8,origin.z+Math.cos(yaw)*Math.max(2.2,distance+2.1)-Math.sin(yaw)*3.3);
     bot.position.lerp(robotDesired,Math.min(1,dt*3.2));
     bot.position.y=1.53+(!reduced.matches?Math.abs(Math.sin(worldTime*4))*.19:0);
     bot.rotation.y=yaw+Math.PI+.23;
@@ -428,7 +495,7 @@ export async function createWorld(root,options={}){
   }
   function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;}
   function recenter(){
-    travel=null;desiredYaw=0;desiredPitch=.03;desiredDistance=.2;
+    travel=null;enterRoom("hub");desiredPitch=.03;
     dock.querySelectorAll("button").forEach(btn=>btn.disabled=false);
   }
   function dispose(){
@@ -445,10 +512,10 @@ export async function createWorld(root,options={}){
         materials.forEach(m=>{if(m.map)m.map.dispose();m.dispose();});
       }
     });
-    renderer.dispose();canvasWrap.remove();dock.remove();
+    rooms.dispose();renderer.dispose();canvasWrap.remove();dock.remove();
   }
   window.addEventListener("pagehide",dispose,{once:true});
   // Clicking panel focuses and flies toward it; keyboard dock remains available.
   start();
-  return {start,stop,recenter,dispose};
+  return {start,stop,recenter,dispose,goRoom:enterRoom,get activeRoom(){return rooms.current;}};
 }

@@ -1283,6 +1283,7 @@
   <!-- Identidade visual imersiva (não altera autenticação ou lógica operacional) -->
   <link rel="stylesheet" href="../assets/css/hub-command-center.css?v=20261116-3">
   <link rel="stylesheet" href="../assets/css/hub-cinematic.css?v=20261116-4">
+  <link rel="stylesheet" href="../assets/css/hub-games-v5.css?v=20261116-5">
 </head>
 
 <body>
@@ -1310,6 +1311,7 @@
       <nav class="nav">
         <a class="nav-link active" href="#topo" data-cc-go="home"><i class="fa-solid fa-house"></i><span>Visão geral</span></a>
         <a class="nav-link" href="#cc-day" data-cc-go="day"><i class="fa-solid fa-clipboard-check"></i><span>Minha rotina</span><span class="cc-nav-pip" id="ccDayNavProgress">0/12</span></a>
+        <a class="nav-link" href="#cc-games" data-cc-go="games"><i class="fa-solid fa-gamepad"></i><span>Jogos e desafios</span><span class="cc-nav-pip">NOVO</span></a>
         <a class="nav-link" href="ares.html"><i class="fa-solid fa-headset"></i><span>ARES</span><span class="badge">SUPORTE</span></a>
         <a class="nav-link" href="lojas-prontas.html"><i class="fa-solid fa-store"></i><span>Lojas prontas</span></a>
         <a class="nav-link" href="lista-treinamento.html"><i class="fa-solid fa-users"></i><span>Sellers</span></a>
@@ -1388,7 +1390,7 @@
           <input id="hubSearch" type="search" placeholder="Buscar ferramentas, formulários, FBA, ADS..." autocomplete="off">
           <span class="search-count" id="searchCount"></span>
         </div>
-        <button type="button" class="cc-top-assistant" id="ccOpenAssistantTop"><i class="fa-solid fa-comment-dots"></i><span>Falar com o Probot</span></button>
+        <button type="button" class="cc-top-assistant" id="ccOpenAssistantTop" aria-label="Conversar com o Probot"><i class="fa-solid fa-comment-dots"></i><span>Falar com o Probot</span></button>
         <button class="top-btn ripple-host" id="openWhatsNew" type="button" title="Ver novidades"><i class="fa-solid fa-sparkles"></i></button>
       </div>
 
@@ -1406,6 +1408,7 @@
             <button class="cc-tab active" data-cc-view="home" role="tab" id="ccTabHome" aria-selected="true" aria-controls="cc-home" type="button"><i class="fa-solid fa-chart-pie"></i> Visão geral</button>
             <button class="cc-tab" data-cc-view="library" role="tab" id="ccTabLibrary" aria-selected="false" aria-controls="cc-library" type="button"><i class="fa-solid fa-border-all"></i> Ferramentas</button>
             <button class="cc-tab" data-cc-view="day" role="tab" id="ccTabDay" aria-selected="false" aria-controls="cc-day" type="button"><i class="fa-solid fa-list-check"></i> Meu checklist <span id="ccTabProgress" class="cc-tab-badge">0/12</span></button>
+            <button class="cc-tab" data-cc-view="games" role="tab" id="ccTabGames" aria-selected="false" aria-controls="cc-games" type="button"><i class="fa-solid fa-gamepad"></i> Jogos <span class="cc-tab-badge">2</span></button>
           </nav>
         </div>
         <div class="cc-pane" id="cc-home" role="tabpanel" aria-labelledby="ccTabHome">
@@ -1750,6 +1753,62 @@
               <div class="cc-day-tip-card"><span class="cc-view-kicker"><i class="fa-solid fa-robot"></i> PROBOT</span><h3>Eu te acompanho!</h3><p>Me chame para receber dicas, encontrar páginas e navegar pelo HUB.</p><button type="button" class="cc-button-ghost" id="ccAskDay"><i class="fa-solid fa-comment-dots"></i> Falar com o Probot</button></div>
             </aside>
           </div>
+        </div>
+
+        <div class="cc-pane fx-games-pane" id="cc-games" role="tabpanel" aria-labelledby="ccTabGames" hidden>
+          <div class="cc-view-heading">
+            <span class="cc-view-kicker"><i class="fa-solid fa-gamepad"></i> SELLER PRO • ÁREA DE JOGOS</span>
+            <h2>Pausa estratégica. <em>Diversão e aprendizado.</em></h2>
+            <p>Desafie sua mira no centro logístico e teste o que sabe sobre operações na Amazon. Pontuações são recreativas e não alteram seus dados de trabalho.</p>
+          </div>
+          <div class="fx-games-launcher" role="group" aria-label="Escolha um jogo">
+            <button type="button" class="fx-game-choice is-selected" id="fxChooseTruck" data-fx-game="truck" aria-pressed="true">
+              <span class="fx-game-choice-icon"><i class="fa-solid fa-truck-fast"></i></span>
+              <span><strong>Desafio do caminhão</strong><small>Arremesse a caixa no caminhão • física e precisão</small></span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" class="fx-game-choice" id="fxChooseQuiz" data-fx-game="quiz" aria-pressed="false">
+              <span class="fx-game-choice-icon"><i class="fa-solid fa-brain"></i></span>
+              <span><strong>Quiz Amazon Seller</strong><small>10 perguntas por rodada • FBA, DBA, ADS e anúncios</small></span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+          <section class="fx-game-screen" id="fxTruckScreen" aria-label="Jogo de arremessar caixas no caminhão">
+            <div class="fx-game-screen-head">
+              <div><span class="cc-view-kicker">MINIGAME • LOGÍSTICA</span><h3>Acertar a caixa no caminhão</h3><p>Ajuste o lançamento e coloque as encomendas na carroceria em movimento. Dez tentativas por rodada.</p></div>
+              <div class="fx-game-scoreboard"><span>ACERTOS <strong id="fxTruckScore">0</strong></span><span>TENTATIVAS <strong id="fxTruckShots">0 / 10</strong></span><span>RECORDE <strong id="fxTruckBest">0</strong></span></div>
+            </div>
+            <div class="fx-truck-stage">
+              <canvas id="fxTruckCanvas" width="900" height="420" tabindex="0" role="img" aria-label="Jogo de lançamento de caixas. Use os controles abaixo para mirar e lançar."></canvas>
+              <div class="fx-truck-instruction"><i class="fa-solid fa-bullseye"></i> Ajuste o ângulo e a força para alcançar o caminhão.</div>
+            </div>
+            <div class="fx-truck-controls">
+              <label>Ângulo <strong id="fxAngleLabel">46°</strong><input id="fxAngle" type="range" min="30" max="70" step="1" value="46"></label>
+              <label>Força <strong id="fxPowerLabel">85%</strong><input id="fxPower" type="range" min="45" max="100" step="1" value="85"></label>
+              <button class="fx-game-main-button" type="button" id="fxLaunchBox"><i class="fa-solid fa-box"></i> Lançar caixa <kbd>Espaço</kbd></button>
+              <button class="fx-game-alt-button" type="button" id="fxTruckReset"><i class="fa-solid fa-rotate-right"></i> Reiniciar</button>
+            </div>
+            <div class="fx-game-feedback" id="fxTruckFeedback" role="status" aria-live="polite">O caminhão está chegando. Prepare sua primeira caixa!</div>
+          </section>
+          <section class="fx-game-screen" id="fxQuizScreen" aria-label="Quiz sobre Amazon Seller" hidden>
+            <div class="fx-game-screen-head">
+              <div><span class="cc-view-kicker">DESAFIO DE CONHECIMENTO</span><h3>Quiz Amazon Seller</h3><p>Questões educativas sobre operação, logística, anúncios e publicidade na Amazon.</p></div>
+              <div class="fx-game-scoreboard"><span>QUESTÃO <strong id="fxQuizQuestionCount">1 / 10</strong></span><span>PONTOS <strong id="fxQuizScore">0</strong></span><span>RECORDE <strong id="fxQuizBest">0</strong></span></div>
+            </div>
+            <div class="fx-quiz-progress" aria-hidden="true"><span id="fxQuizProgress"></span></div>
+            <div class="fx-quiz-body">
+              <div class="fx-quiz-category" id="fxQuizCategory">Operações Amazon</div>
+              <h4 id="fxQuizQuestion">Preparando seu desafio...</h4>
+              <div class="fx-quiz-options" id="fxQuizOptions" role="group" aria-label="Alternativas"></div>
+              <div class="fx-quiz-explain" id="fxQuizExplanation" role="status" aria-live="polite" hidden></div>
+              <button class="fx-game-main-button" type="button" id="fxQuizNext" hidden>Próxima pergunta <i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+            <div class="fx-quiz-footer">
+              <span>Conteúdo educativo. Políticas e requisitos podem mudar; consulte a Seller Central.</span>
+              <button type="button" class="fx-game-alt-button" id="fxQuizReset"><i class="fa-solid fa-rotate-right"></i> Nova rodada</button>
+            </div>
+          </section>
+          <div class="fx-games-disclaimer"><i class="fa-solid fa-circle-info"></i> Jogos criados pela Seller Pro para entretenimento e treinamento, não afiliados aos jogos oficiais da Amazon. <a href="https://venda.amazon.com.br/cresca/fba" target="_blank" rel="noopener noreferrer">Guia FBA</a> • <a href="https://venda.amazon.com.br/cresca/dba" target="_blank" rel="noopener noreferrer">Guia DBA</a> • <a href="https://sell.amazon.com/advertising/sponsored-products" target="_blank" rel="noopener noreferrer">Sponsored Products</a></div>
         </div>
         <footer class="footer">
           <span>Criado pelo Carlos • Hub interno Seller Pro</span>
@@ -2316,7 +2375,7 @@
       let count=0;
 
       cards.forEach(card=>{
-        const match=!term || normalizeText(card.textContent).includes(term);
+        const match=!term || (window.SellerProFuzzyMatch ? window.SellerProFuzzyMatch(card,term) : normalizeText(card.textContent).includes(term));
         card.style.display=match ? "" : "none";
         if(term && match){
           count++;
@@ -2516,5 +2575,7 @@
   <script src="./receptor-chamados.js?v=20260715-4"></script>
   <script src="../assets/js/hub-command-center.js?v=20261116-3"></script>
   <script src="../assets/js/hub-cinematic.js?v=20261116-4"></script>
+  <script src="../assets/js/hub-games-v5.js?v=20261116-5"></script>
+  <script src="../assets/js/hub-search-v5.js?v=20261116-5"></script>
 </body>
 </html>
