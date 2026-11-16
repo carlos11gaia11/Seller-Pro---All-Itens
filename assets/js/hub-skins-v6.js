@@ -99,6 +99,7 @@ function renderCards(){
    card.dataset.skin=s.id;applyPalette(card,s);
    const preview=previewMarkup(s);
    const details=document.createElement("div");details.className="fx-skin-card-info";
+   card.dataset.model=s.modelType||"classic";
    const label=document.createElement("span");label.className="fx-skin-card-kicker";
    label.textContent=(s.free?"GRATUITA":s.rarity.toUpperCase())+" • "+(s.free?"RECOLOR":s.theme);
    const title=document.createElement("h4");title.textContent=s.name;
@@ -121,7 +122,12 @@ function renderCards(){
      if(unlocked){equipSkin(s.id);return;}
      status("🔒 "+s.name+": "+(s.unlockRequirement?.description||"Complete a conquista")+". Também é possível solicitar liberação ao ADM. Não há checkout.");
    });
-   details.append(label,title,desc,button);
+   const previewBtn=document.createElement("button");previewBtn.type="button";previewBtn.className="fx-skin-preview-button";
+   previewBtn.innerHTML='<i class="fa-solid fa-cube"></i> Explorar modelo 3D';
+   previewBtn.setAttribute("data-preview-skin",s.id);
+   previewBtn.setAttribute("aria-label","Visualizar em 3D o modelo "+s.name);
+   previewBtn.addEventListener("click",()=>window.SellerProShowroomV9?.open?.(s.id));
+   details.append(label,title,desc,previewBtn,button);
    card.append(preview,details);grid.append(card);
  });
  $("#fxSkinsOwnedCount").textContent=skins.filter(isUnlocked).length;
