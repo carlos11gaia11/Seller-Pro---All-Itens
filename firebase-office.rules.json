@@ -9,7 +9,7 @@
           "$uid": {
             "$session": {
               ".write": "auth != null && auth.uid === $uid",
-              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt'])",
+              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt','skinId','seat'])",
               "name": {
                 ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"
               },
@@ -36,6 +36,12 @@
               },
               "$other": {
                 ".validate": false
+              },
+              "skinId": {
+                ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z0-9-]{1,39}$/)"
+              },
+              "seat": {
+                ".validate": "newData.isBoolean()"
               }
             }
           }
