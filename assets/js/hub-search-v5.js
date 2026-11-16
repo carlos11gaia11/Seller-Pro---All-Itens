@@ -6,7 +6,7 @@
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-const stop=new Set(["onde","esta","estao","fica","ficam","como","posso","pode","quero","queria","preciso","gostaria","sobre","me","mostre","mostra","buscar","pesquisar","encontrar","abrir","acessar","entrar","ajuda","para","com","qual","quais","que","isso","aqui","este","esse","essa","favor","tem","do","da","de","dos","das","as","os","um","uma","no","na","nos","nas","site","hub","probot","seller","pro","amazon"]);
+const stop=new Set(["onde","esta","estao","fica","ficam","como","posso","pode","quero","queria","preciso","gostaria","sobre","me","mostre","mostra","buscar","pesquisar","encontrar","abrir","acessar","entrar","ajuda","para","com","qual","quais","que","isso","aqui","este","esse","essa","favor","tem","do","da","de","dos","das","as","os","um","uma","no","na","nos","nas","site","hub","probot","seller","pro"]);
 const synonym={
   faturamento:["faturador","fiscal","notas"],
   faturador:["faturamento","nota","nf"],
