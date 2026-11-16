@@ -403,8 +403,28 @@ export async function createWorld(root,options={}){
     down={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY};
     isDragging=false;canvas.setPointerCapture?.(e.pointerId);
   }
+  const officeHover=document.createElement("div");officeHover.className="fx-office-hover";
+  officeHover.hidden=true;root.append(officeHover);let lastHoverAt=0;
   function onMove(e){
-    if(!down||travel||journey)return;
+    if(!down){
+      if(performance.now()-lastHoverAt<85)return;
+      lastHoverAt=performance.now();
+      const r=canvas.getBoundingClientRect();
+      pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+      ray.setFromCamera(pointer,camera);
+      const target=ray.intersectObjects(clickTargets,false)[0]?.object;
+      const data=target?.userData||{};
+      const message=data.officeInteraction?.title||data.station?.title||(data.room?"Visitar "+(rooms.rooms[data.room]?.title||"sala"):"");
+      canvas.style.cursor=message?"pointer":"grab";
+      officeHover.hidden=!message;
+      if(message){
+        officeHover.textContent=message+(data.station?" • clique para abrir":"");
+        officeHover.style.left=e.clientX+"px";officeHover.style.top=e.clientY+"px";
+      }
+      return;
+    }
+    if(travel||journey)return;
+    officeHover.hidden=true;
     const dx=e.clientX-down.lastX,dy=e.clientY-down.lastY;
     if(Math.abs(e.clientX-down.x)+Math.abs(e.clientY-down.y)>9)isDragging=true;
     if(isDragging){
@@ -612,7 +632,7 @@ export async function createWorld(root,options={}){
         materials.forEach(m=>{if(m.map)m.map.dispose();m.dispose();});
       }
     });
-    officeSocial.dispose();officeDeco.dispose();rooms.dispose();workUi.remove();renderer.dispose();canvasWrap.remove();dock.remove();
+    officeSocial.dispose();officeDeco.dispose();rooms.dispose();workUi.remove();officeHover.remove();renderer.dispose();canvasWrap.remove();dock.remove();
   }
   window.addEventListener("pagehide",dispose,{once:true});
   // Clicking panel focuses and flies toward it; keyboard dock remains available.
