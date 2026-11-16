@@ -617,7 +617,7 @@ function initChatExtras(){
   },true);
   // Probot context-aware reactions to tabs.
   $$(".cc-tab").forEach(tab=>tab.addEventListener("click",()=>{
-    const names={home:"Estamos de volta à base!",library:"Os painéis estão vivos. Escolha seu módulo!",day:"Missões carregadas! Bora completar o dia!"};
+    const names={home:"Estamos de volta à base!",library:"Os painéis estão vivos. Escolha seu módulo!",day:"Missões carregadas! Bora completar o dia!",games:"O arcade está aberto! Boa diversão!"};
     sayCompanion(names[tab.dataset.ccView]||"Aonde vamos agora?",3000);
   }));
 }
@@ -646,7 +646,8 @@ const worldStations=[
   {id:"lojas",title:"LOJA PRONTA",icon:"fa-store",href:"lojas-prontas.html",detail:"Evolução dos projetos"},
   {id:"day",title:"MISSÕES DIÁRIAS",icon:"fa-list-check",view:"day",detail:"Checklist e progresso"},
   {id:"stock",title:"FBA / ESTOQUE",icon:"fa-boxes-stacked",href:"estoque.html",detail:"Logística e inventário"},
-  {id:"academy",title:"ACADEMY",icon:"fa-graduation-cap",href:"videos.html",detail:"Treinamentos"}
+  {id:"academy",title:"ACADEMY",icon:"fa-graduation-cap",href:"videos.html",detail:"Treinamentos"},
+  {id:"games",title:"JOGOS / ARCADE",icon:"fa-gamepad",view:"games",detail:"Desafio do caminhão e quiz Amazon"}
 ];
 function fallbackWorld(){
   if(world.querySelector(".fx-world-fallback"))return;
