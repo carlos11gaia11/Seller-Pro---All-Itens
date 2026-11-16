@@ -53,7 +53,8 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
     const tip=mesh(new THREE.ConeGeometry(.16,i===1?.45:.31,7),highlight,x,i===1?.26:.20,0,crown);
   });
   const visor=bx(1.17,.48,.07,trim,0,.29,.51,headPivot);visor.visible=false;
-  const cape=new THREE.Group();cape.position.set(0,1.45,-.32);figure.add(cape);
+  crown.visible=false;
+  const cape=new THREE.Group();cape.position.set(0,1.45,-.32);figure.add(cape);cape.visible=false;
   const fabric=bx(.83,1.12,.07,highlight,0,-.58,-.10,cape);
   const cup=new THREE.Group();armGroups[1].add(cup);cup.position.set(.04,-.56,.15);
   mesh(new THREE.CylinderGeometry(.14,.12,.27,10),white,0,0,.08,cup);
