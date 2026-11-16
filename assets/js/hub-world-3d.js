@@ -459,8 +459,8 @@ export async function createWorld(root,options={}){
     if(!journey&&!travel){
       const keys=officeSocial.mobileKeys;
       let dx=0,dz=0;
-      if(pressed.has("w")||keys.has("w")){dx+=Math.sin(desiredYaw);dz+=Math.cos(desiredYaw);}
-      if(pressed.has("s")||keys.has("s")){dx-=Math.sin(desiredYaw);dz-=Math.cos(desiredYaw);}
+      if(pressed.has("w")||keys.has("w")){dx-=Math.sin(desiredYaw);dz-=Math.cos(desiredYaw);}
+      if(pressed.has("s")||keys.has("s")){dx+=Math.sin(desiredYaw);dz+=Math.cos(desiredYaw);}
       if(pressed.has("a")||keys.has("a")){dx+=Math.sin(desiredYaw-Math.PI/2);dz+=Math.cos(desiredYaw-Math.PI/2);}
       if(pressed.has("d")||keys.has("d")){dx+=Math.sin(desiredYaw+Math.PI/2);dz+=Math.cos(desiredYaw+Math.PI/2);}
       if(dx||dz){walkTarget=null;const length=Math.hypot(dx,dz);const speed=dt*(pressed.has("shift")?15:9.4);
