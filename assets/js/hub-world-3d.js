@@ -36,7 +36,9 @@ export async function createWorld(root,options={}){
     throw error;
   }
   const canvas=renderer.domElement;
-  const colors={orange:0xff9f40,blue:0x5fcaff,teal:0x7cf9df,purple:0xb6a2ff};
+  const userAccent=window.SellerProCinematic?.readPreferences?.()?.accent;
+  const initialAccent=/^#[0-9a-f]{6}$/i.test(userAccent||"")?parseInt(userAccent.slice(1),16):0xff9f40;
+  const colors={orange:initialAccent,blue:0x5fcaff,teal:0x7cf9df,purple:0xb6a2ff};
   const brightMat=(color,intensity=.38)=>new THREE.MeshStandardMaterial({
     color,metalness:.42,roughness:.23,emissive:new THREE.Color(color),emissiveIntensity:intensity
   });
@@ -349,6 +351,12 @@ export async function createWorld(root,options={}){
     if(color&&/^#[0-9a-f]{6}$/i.test(color)){
       centerLight.color.set(color);
       mats.orange.color.set(color);mats.orange.emissive.set(color);
+      stationGroups.filter(s=>["stock","lojas"].includes(s.station.id)).forEach(s=>{
+        const m=s.screen.material;
+        if(m.map)m.map.dispose();
+        m.map=panelTexture(s.station,new THREE.Color(color).getHex());m.needsUpdate=true;
+        s.light.color.set(color);
+      });
     }
   };
   window.addEventListener("sellerpro:fx-theme",themeHandler);
