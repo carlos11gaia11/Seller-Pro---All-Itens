@@ -496,7 +496,7 @@ function resetBattle(){
 function finishBattle(win){
   game.running=false;battleControls(false);$("#fxBattleRestart").hidden=false;
   battleLog(win?"🏆 Vitória épica! Você venceu o Probot! A arena explode em celebração.":"🤖 O Probot venceu desta vez! Ele manda uma dancinha e te desafia para outra rodada.");
-  if(win){unlock("battle");sound("win");if(activeFX())burst(innerWidth*.5,innerHeight*.43,90,["#ffd485","#ff933c","#79fff0"]);}
+  if(win){unlock("battle");document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"battle_wins"}}));sound("win");if(activeFX())burst(innerWidth*.5,innerHeight*.43,90,["#ffd485","#ff933c","#79fff0"]);}
   else sound("damage");
 }
 function battleTurn(action){
