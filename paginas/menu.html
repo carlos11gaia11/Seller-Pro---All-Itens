@@ -1287,6 +1287,7 @@
   <link rel="stylesheet" href="../assets/css/hub-skins-v6.css?v=20261116-6">
   <link rel="stylesheet" href="../assets/css/hub-office-v7.css?v=20261116-7">
   <link rel="stylesheet" href="../assets/css/hub-office-v8.css?v=20261116-8">
+  <link rel="stylesheet" href="../assets/css/hub-skins-v9.css?v=20261116-9">
 </head>
 
 <body>
@@ -1777,7 +1778,7 @@
             </button>
             <button type="button" class="fx-game-choice" id="fxChooseSkins" data-fx-game="skins" aria-pressed="false">
               <span class="fx-game-choice-icon"><i class="fa-solid fa-masks-theater"></i></span>
-              <span><strong>Galeria de 20 skins</strong><small>Personalize o Probot • gratuitas e premium</small></span>
+              <span><strong>Skins e conquistas do Probot</strong><small>20 modelos premium únicos • missões individuais</small></span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
             <button type="button" class="fx-game-choice" id="fxChooseQuiz" data-fx-game="quiz" aria-pressed="false">
@@ -1827,10 +1828,16 @@
             <div id="fxBattleMount"></div>
           </section>
           <section class="fx-game-screen" id="fxSkinsScreen" aria-label="Galeria de skins do Probot" hidden>
-            <div class="fx-game-screen-head"><div><span class="cc-view-kicker"><i class="fa-solid fa-palette"></i> PERSONALIZAÇÃO DO MASCOTE</span><h3>20 visuais. Um Probot só seu.</h3><p>Escolha uma skin gratuita ou desbloqueada. As premium aparecem com cadeado e preço de referência de R$ 4,99.</p></div><div class="fx-game-scoreboard"><span>VISUAIS <strong>20</strong></span><span>LIBERADAS <strong id="fxSkinsOwnedCount">0</strong></span></div></div>
-            <div class="fx-skins-toolbar"><div><strong>Minha coleção</strong><span id="fxSkinSyncStatus" role="status">Consultando liberações da sua conta…</span></div><div class="fx-skins-filters" role="group" aria-label="Filtrar skins"><button type="button" data-skin-filter="all" aria-pressed="true">Todas</button><button type="button" data-skin-filter="owned" aria-pressed="false">Liberadas</button><button type="button" data-skin-filter="premium" aria-pressed="false">Premium</button></div></div>
+            <div class="fx-game-screen-head"><div><span class="cc-view-kicker"><i class="fa-solid fa-palette"></i> PERSONALIZAÇÃO DO MASCOTE</span><h3>28 skins. 20 modelos lendários exclusivos.</h3><p>As oito gratuitas mudam a paleta do Probot clássico. Cada uma das 20 especiais possui um modelo 3D próprio e uma conquista que pode desbloqueá-la individualmente.</p></div><div class="fx-game-scoreboard"><span>VISUAIS <strong>28</strong></span><span>LIBERADAS <strong id="fxSkinsOwnedCount">0</strong></span></div></div>
+            <section class="fx-achievements-overview" aria-label="Jornada de conquistas do HUB">
+              <div class="fx-achievements-overview-head"><div><span class="cc-view-kicker"><i class="fa-solid fa-trophy"></i> JORNADA DO PROBOT</span><h4>Uma conquista. Uma skin especial.</h4><p>Complete missões reais do HUB para liberar os 20 modelos, uma por vez. Ou solicite liberação ao ADM.</p></div><div class="fx-achievements-total"><strong id="fxAchievementsTotal">0 / 20</strong><small>SKINS CONQUISTADAS</small></div></div>
+              <div class="fx-achievements-meter" aria-hidden="true"><span id="fxAchievementsMeter"></span></div>
+              <div class="fx-achievements-list" id="fxAchievementsTrack" aria-live="polite"></div>
+              <p class="fx-achievements-note"><i class="fa-solid fa-shield"></i> Conquistas recreativas: progresso individual salvo neste navegador. Liberações do ADM são separadas e controladas pelo servidor. Não há cobrança ativa.</p>
+            </section>
+            <div class="fx-skins-toolbar"><div><strong>Minha coleção</strong><span id="fxSkinSyncStatus" role="status">Consultando liberações da sua conta…</span></div><div class="fx-skins-filters" role="group" aria-label="Filtrar skins"><button type="button" data-skin-filter="all" aria-pressed="true">Todas</button><button type="button" data-skin-filter="owned" aria-pressed="false">Liberadas</button><button type="button" data-skin-filter="free" aria-pressed="false">Gratuitas</button><button type="button" data-skin-filter="quests" aria-pressed="false">Conquistas</button><button type="button" data-skin-filter="epic" aria-pressed="false">Épicas</button><button type="button" data-skin-filter="legendary" aria-pressed="false">Lendárias</button></div></div>
             <div class="fx-skins-grid" id="fxSkinsGrid" aria-live="polite"></div>
-            <p class="fx-skins-payment-note"><i class="fa-solid fa-circle-info"></i> R$ 4,99 é o preço exibido para skins premium. Não existe checkout integrado nem cobrança nesta versão. Skins bloqueadas só podem ser liberadas por um administrador.</p>
+            <p class="fx-skins-payment-note"><i class="fa-solid fa-circle-info"></i> R$ 4,99 é um valor ilustrativo, sem checkout ou cobrança. As 20 skins especiais também podem ser desbloqueadas cumprindo suas conquistas no HUB. As permissões concedidas pelo ADM continuam protegidas no servidor.</p>
             <section class="fx-skins-admin" id="fxSkinsAdmin" aria-label="Administração de desbloqueios de skins" hidden>
               <div class="fx-skins-admin-head"><i class="fa-solid fa-user-shield"></i><div><strong>Controle ADM • Liberação de Skins</strong><span>Autorize ou revogue skins premium para um colaborador ou para toda a equipe.</span></div></div>
               <div class="fx-skins-admin-tools"><label for="fxSkinTarget">Liberar para<select id="fxSkinTarget"><option value="all">Toda a equipe</option></select></label><label for="fxSkinAdminSearch">Localizar skin<input id="fxSkinAdminSearch" type="search" placeholder="Pesquisar skin…"></label></div>
@@ -1848,6 +1855,17 @@
     </main>
   </div>
 
+
+  <div class="fx-showroom-overlay" id="fxSkinShowroom" role="dialog" aria-modal="true" aria-labelledby="fxShowroomTitle" hidden>
+    <section class="fx-showroom-panel">
+      <div class="fx-showroom-header"><div><span>SELLER PRO • PRÉVIA 3D</span><h2 id="fxShowroomTitle">Visual do Probot</h2><p id="fxShowroomSubtitle">Personalização</p></div><button type="button" id="fxShowroomClose" aria-label="Fechar prévia 3D"><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="fx-showroom-canvas" id="fxShowroomCanvas"><div class="fx-showroom-loading">Preparando modelo 3D...</div></div>
+      <div class="fx-showroom-actions" role="group" aria-label="Animação do modelo"><button type="button" data-showroom-pose="idle" aria-pressed="true">Parado</button><button type="button" data-showroom-pose="walk" aria-pressed="false">Caminhar</button><button type="button" data-showroom-pose="dance" aria-pressed="false">Dançar</button></div>
+      <p class="fx-showroom-status" id="fxShowroomStatus" role="status">Arraste para girar a câmera.</p>
+      <div class="fx-showroom-reward"><span id="fxShowroomRequirement">Requisito</span><strong id="fxShowroomUnlockState">Bloqueada</strong></div>
+      <button type="button" class="fx-showroom-equip" id="fxShowroomEquip" hidden>Equipar skin</button>
+    </section>
+  </div>
 
   <!-- Modal de novidades -->
   <div class="modal-backdrop" id="whatsNewModal">
@@ -2607,6 +2625,9 @@
   <script src="../assets/js/hub-cinematic.js?v=20261116-4"></script>
   <script src="../assets/js/hub-games-v5.js?v=20261116-5"></script>
   <script src="../assets/js/hub-search-v5.js?v=20261116-5"></script>
-  <script src="../assets/js/hub-skins-v6.js?v=20261116-6"></script>
+  <script src="../assets/js/hub-skin-catalog-v9.js?v=20261116-9"></script>
+  <script src="../assets/js/hub-achievements-v9.js?v=20261116-9"></script>
+  <script src="../assets/js/hub-skins-v6.js?v=20261116-9"></script>
+  <script src="../assets/js/hub-skin-showroom-v9.js?v=20261116-9"></script>
 </body>
 </html>
