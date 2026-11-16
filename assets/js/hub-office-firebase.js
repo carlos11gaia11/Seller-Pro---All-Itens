@@ -54,7 +54,7 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
     const p=getPose()||{},skin=getSkin?.()||{};
     return {
       name,
-      x:clamp(Number(p.x)||0,-76,76),z:clamp(Number(p.z)||0,-63,63),
+      x:clamp(Number(p.x)||0,-112,112),z:clamp(Number(p.z)||0,-112,112),
       yaw:((Number(p.yaw)||0)+Math.PI)%(Math.PI*2)-Math.PI,
       room:roomIds.has(p.room)?p.room:"lobby",
       color:/^#[a-f\d]{6}$/i.test(skin.accent||"")?skin.accent:"#ffae55",
@@ -110,7 +110,7 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
         if(people.length>=40)return;
         if(Date.now()-(Number(p.updatedAt)||0)>100000)return;
         people.push({id:uid+"/"+sid,name:clean(p.name,22)||"Visitante",
-          x:clamp(Number(p.x)||0,-76,76),z:clamp(Number(p.z)||0,-63,63),yaw:Number(p.yaw)||0,
+          x:clamp(Number(p.x)||0,-112,112),z:clamp(Number(p.z)||0,-112,112),yaw:Number(p.yaw)||0,
           color:/^#[a-f\d]{6}$/i.test(p.color||"")?p.color:"#89b9ff",
           room:roomIds.has(p.room)?p.room:"lobby",emote:allowedEmotes.has(p.emote)?p.emote:"idle"});
       });
