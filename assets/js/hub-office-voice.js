@@ -8,7 +8,7 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
   let stream=null,db=null,uid="",memberRef=null,signalRef=null,auth=null;
   let sdk=null,membersUnsub=null,signalUnsub=null,active=false,starting=false,muted=false;
   const peers=new Map(),sounds=new Map(),queued=new Map();
-  const names=new Map(),limits={max:5};
+  const names=new Map(),limits={max:5},signalBacklog=[];
   const announce=(text,state="info")=>onStatus({text,state,active,muted});
   async function message(to,kind,body){
     if(!active||!db||!names.has(to))return;
@@ -122,8 +122,10 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
       await d.set(memberRef,{name:String(getName()).slice(0,22)||"Probot",joinedAt:d.serverTimestamp()});
       signalUnsub=d.onChildAdded(signalRef,async snapshot=>{
         const messageValue=snapshot.val();
-        try{await handleSignal(messageValue);}
-        finally{d.remove(snapshot.ref).catch(()=>{});}
+        try{
+          if(messageValue?.from&&!names.has(messageValue.from))signalBacklog.push(messageValue);
+          else await handleSignal(messageValue);
+        }finally{d.remove(snapshot.ref).catch(()=>{});}
       },e=>announce("Regras Firebase não permitem receber sinais de voz.","warning"));
       membersUnsub=d.onValue(d.ref(db,PATH+"/voiceMembers"),snap=>{
         const members=snap.val()||{};
@@ -132,6 +134,10 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
         });
         onRoster(Array.from(names.entries()).map(([id,name])=>({id,name,self:id===uid})));
         for(const id of peers.keys())if(!names.has(id))shutPeer(id);
+        if(signalBacklog.length){
+          const ready=signalBacklog.splice(0);
+          ready.forEach(m=>{if(names.has(m.from))void handleSignal(m);});
+        }
         for(const id of names.keys()){
           if(id===uid||peers.has(id))continue;
           // Lexicographic initiator prevents a WebRTC offer collision.
@@ -152,7 +158,7 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
     announce(muted?"Microfone silenciado.":"Microfone ligado.","online");
   }
   async function leave(){
-    active=false;muted=false;names.clear();onRoster([]);
+    active=false;muted=false;names.clear();signalBacklog.length=0;onRoster([]);
     membersUnsub?.();signalUnsub?.();membersUnsub=null;signalUnsub=null;
     for(const id of Array.from(peers.keys()))shutPeer(id);
     for(const track of stream?.getTracks()||[])track.stop();
