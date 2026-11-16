@@ -8,7 +8,12 @@ function init(){
   var q=function(s,root){return (root||document).querySelector(s)};
   var qa=function(s,root){return Array.from((root||document).querySelectorAll(s))};
   var panes={home:q("#cc-home"),library:q("#cc-library"),day:q("#cc-day"),games:q("#cc-games")};
-  var tabs=qa(".cc-tab[data-cc-view]");
+  var tabs=qa(".cc-tab[data-cc-view]:not([hidden])");
+  var gamesAuthorized=false;
+  document.addEventListener("sellerpro:probot-open-games",function(event){
+    gamesAuthorized=true;
+    go("games",{setHash:true,scroll:true,announce:true});
+  });
   var checklist=q("#dailyChecklist");
   var stage=q("#ccBotStage");
   var actor=q("#ccBotActor");
@@ -42,7 +47,7 @@ function init(){
     "Vamos transformar o dia em um ótimo resultado? 🚀"
   ];
   var tipIndex=0;
-  var quickTopics=["Buscar ferramentas","Jogar Quiz","Ver ARES 3D","Meu checklist","Abrir ADS"];
+  var quickTopics=["Jogos secretos","Batalha","Skins do Probot","Meu checklist","Buscar ferramentas"];
 
   function escapeAttr(text){return String(text).replace(/"/g,"&quot;");}
   function motionOK(){return !reduced.matches&&!document.hidden;}
@@ -71,12 +76,12 @@ function init(){
 
   function routeFromHash(hash){
     if(/^#cc-day$/i.test(hash))return "day";
-    if(/^#cc-games$|^#jogos$/i.test(hash))return "games";
+    if(/^#cc-games$|^#jogos$/i.test(hash))return gamesAuthorized?"games":"home";
     if(/^#cc-library$|^#acessos$|^#materiais$|^#sellerproia$/i.test(hash))return "library";
     return "home";
   }
   function go(view,options){
-    if(!panes[view])return;
+    if(!panes[view]||(view==="games"&&!gamesAuthorized))return;
     var opts=options||{};
     active=view;
     Object.keys(panes).forEach(function(key){
@@ -381,7 +386,12 @@ function init(){
         link.href=action.href;
         if(action.external){link.target="_blank";link.rel="noopener noreferrer";}
       }else if(action.view){
-        link.type="button";link.addEventListener("click",function(){go(action.view,{setHash:true,scroll:true,announce:false});closeChat();});
+        link.type="button";link.addEventListener("click",function(){
+          if(action.view==="games")document.dispatchEvent(new CustomEvent("sellerpro:probot-open-games",{detail:{game:action.game||"truck"}}));
+          else go(action.view,{setHash:true,scroll:true,announce:false});
+          if(action.view==="games")window.SellerProGames?.show?.(action.game||"truck");
+          closeChat();
+        });
       }
       bubbleContent.appendChild(link);
     }
@@ -429,9 +439,11 @@ function init(){
   function stripAccent(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
   function replyFor(text){
     var t=stripAccent(text);
+    if(/\b(skins?|galeria|visuais|aparencia do probot|roupas? do probot)\b/.test(t))return {message:"Preparei uma galeria secreta com 20 skins para você escolher. Algumas são premium e o ADM pode liberá-las.",view:"games",game:"skins",label:"Abrir galeria de skins"};
+    if(/\b(batalha|duelo|combate|lutar|enfrentar)\b/.test(t))return {message:"Aceito o desafio! A arena de batalha está dentro da nossa área secreta de Jogos.",view:"games",game:"battle",label:"Entrar na batalha"};
     if(/\b(danc|brinc|anim|festa|comemor|pula)\w*/.test(t))return {message:"Eba, hora de me mexer! 🕺 Eu danço e depois a gente volta à operação.",mood:"dancing",confetti:true};
     if(/\b(oi|ola|bom dia|boa tarde|boa noite|tudo bem|quem e voce|probot)\b/.test(t))return {message:"Oi! Que bom te encontrar. Sou o Probot: converso, indico caminhos e acompanho sua rotina. O que vamos fazer hoje?",mood:"excited"};
-    if(/\b(jogos?|quiz|perguntas?|caminhao|arremessar|trivia)\b/.test(t))return {message:"A área Jogos tem dois desafios: acertar a caixa no caminhão e responder perguntas sobre operações Amazon.",view:"games",label:"Abrir Jogos"};
+    if(/\b(jogos?|quiz|perguntas?|caminhao|arremessar|trivia)\b/.test(t))return {message:"Tenho uma área secreta com caminhão, quiz, batalha e 20 skins do Probot. Você quer explorar?",view:"games",game:"truck",label:"Abrir jogos secretos"};
     if(/\b(checklist|rotina|tarefas?|pendentes?|concluid|dia)\b/.test(t))return {message:"Seu checklist tem uma aba exclusiva! Lá você encontra tarefas diárias, filtros, progresso e as quatro planilhas.",view:"day",label:"Abrir meu checklist",mood:"excited"};
     if(/\b(planilhas?|seller cont|contrato|primeira venda)\b/.test(t))return {message:"As quatro planilhas da operação estão no checklist diário. Você também pode consultar os materiais na biblioteca.",view:"day",label:"Ver planilhas no checklist"};
     if(/\b(ares|chamad|atendimento|tickets?)\b/.test(t))return {message:"O ARES é o atalho para acompanhar os atendimentos e chamados do suporte. Posso te levar até lá.",href:"ares.html",label:"Abrir ARES"};
@@ -455,7 +467,7 @@ function init(){
     setMood("thinking",900);
     window.setTimeout(function(){
       var reply=replyFor(prompt);
-      appendMessage("bot",reply.message,reply.view?{view:reply.view,label:reply.label}:reply.href?{href:reply.href,label:reply.label,external:reply.external}:null);
+      appendMessage("bot",reply.message,reply.view?{view:reply.view,game:reply.game,label:reply.label}:reply.href?{href:reply.href,label:reply.label,external:reply.external}:null);
       say(reply.message,voiceOn);
       if(reply.mood)setMood(reply.mood,reply.mood==="dancing"?2800:1600);
       if(reply.confetti)confetti(stage,26);
