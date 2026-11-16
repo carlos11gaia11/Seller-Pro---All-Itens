@@ -296,8 +296,8 @@ export async function createWorld(root,options={}){
   const decoModule=await import("./hub-office-decor.js?v=20261116-7");
   const officeDeco=decoModule.decorateOffice(THREE,{scene,group,root,rooms,mats,clickTargets,stations});
   const [socialModule,rigModule,voiceModule]=await Promise.all([
-    import("./hub-office-social.js?v=20261116-8"),
-    import("./hub-office-probot-rig.js?v=20261116-8"),
+    import("./hub-office-social.js?v=20261116-9"),
+    import("./hub-office-probot-rig.js?v=20261116-9"),
     import("./hub-office-voice.js?v=20261116-8")
   ]);
   const officeSocial=socialModule.createOfficeSocial(THREE,{
@@ -365,11 +365,9 @@ export async function createWorld(root,options={}){
       workUi.hidden=false;officeSocial.playEmote("idle");
       officeSocial.hint.textContent="Você sentou na mesa de suporte. Use o computador ou levante.";
     }else if(info.type==="coffee"){
-      document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"coffee"}}));
       standUp();officeSocial.playEmote("coffee");
       officeSocial.hint.textContent="☕ Café servido! O Probot está tomando uma pausa.";
     }else if(info.type==="dance"){
-      document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"office_dances"}}));
       standUp();officeSocial.playEmote("dance");
       officeSocial.hint.textContent="🕺 Probot entrou na pista e começou a dançar!";
     }
