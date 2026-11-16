@@ -310,6 +310,7 @@ export async function createWorld(root,options={}){
   function enterRoom(roomId){
     if(sitting)standUp();
     const dest=rooms.go(roomId);
+    document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"rooms_explored",key:roomId}}));
     const from=origin.clone(),to=dest.origin.clone();
     const hub=new THREE.Vector3(0,0,0);
     const fromDist=from.distanceTo(hub),toDist=to.distanceTo(hub);
@@ -331,7 +332,7 @@ export async function createWorld(root,options={}){
     if(real)real.hidden=roomId!=="ares";
   }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  const pressed=new Set();let walkTarget=null,walkingNow=false,sitting=false,seatStation=null,avatarYaw=0;
+  const pressed=new Set();let walkTarget=null,walkingNow=false,sitting=false,seatStation=null,avatarYaw=0,officeElapsed=0;
   function closestRoom(){
     const list=Object.entries(rooms.rooms).filter(([k,v])=>k!=="hub");
     if(origin.length()<20)return "hub";
@@ -357,15 +358,18 @@ export async function createWorld(root,options={}){
       }
     }
     if(info.type==="sit"){
+      document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"office_sits"}}));
       sitting=true;walkingNow=false;seatStation=info.station;
       desiredDistance=8;desiredPitch=-.07;
       workUi.querySelector("#fxOfficeWorkInfo").textContent="Probot sentado • "+(info.station?.title||"Computador");
       workUi.hidden=false;officeSocial.playEmote("idle");
       officeSocial.hint.textContent="Você sentou na mesa de suporte. Use o computador ou levante.";
     }else if(info.type==="coffee"){
+      document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"coffee"}}));
       standUp();officeSocial.playEmote("coffee");
       officeSocial.hint.textContent="☕ Café servido! O Probot está tomando uma pausa.";
     }else if(info.type==="dance"){
+      document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"office_dances"}}));
       standUp();officeSocial.playEmote("dance");
       officeSocial.hint.textContent="🕺 Probot entrou na pista e começou a dançar!";
     }
@@ -527,6 +531,7 @@ export async function createWorld(root,options={}){
     const fps=mobile.matches?32:60;
     if(ms-lastFrame<1000/fps){raf=requestAnimationFrame(animate);return;}
     const dt=Math.min((ms-lastFrame)/1000,.07)||.016;lastFrame=ms;worldTime+=dt;
+    if(!document.hidden){officeElapsed+=dt;if(officeElapsed>=60){officeElapsed-=60;document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"office_minutes"}}));}}
     const f=reduced.matches?1:1-Math.exp(-dt*5.1);
     // Game-like walking: held WASD keys and touch controls animate continuously.
     if(!journey&&!travel&&!sitting){
@@ -608,6 +613,7 @@ export async function createWorld(root,options={}){
     size();snapProgress();
     lastFrame=performance.now()-16;
     raf=requestAnimationFrame(animate);
+    document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"rooms_explored",key:closestRoom()}}));
     void officeSocial.start();
   }
   function stop(){active=false;walkingNow=false;pressed.clear();walkTarget=null;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;void officeSocial.stop();}
