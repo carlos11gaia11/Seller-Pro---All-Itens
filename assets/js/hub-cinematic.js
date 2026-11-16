@@ -693,7 +693,7 @@ async function openWorld(roomOption){
   const loading=el("div","fx-world-loading");loading.innerHTML='<i class="fa-solid fa-satellite-dish"></i> Abrindo escritório virtual Seller Pro...';
   world.append(loading);
   try{
-    const mod=await import("./hub-world-3d.js?v=20261116-8");
+    const mod=await import("./hub-world-3d.js?v=20261116-9");
     if(!worldOpen){loading.remove();return;}
     worldAPI=await mod.createWorld(world,{stations:worldStations,onSelect:travelStation,getProgress:checklistProgress,onSound:sound});
     loading.remove();
