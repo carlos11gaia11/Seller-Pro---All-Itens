@@ -87,13 +87,15 @@ function getIndex(){
   });
   add("Jogos • Acertar a caixa no caminhão","","Jogos","Caminhão caixa arremessar amazon logística caminhão embarque","games","truck");
   add("Jogos • Perguntas sobre Amazon","","Quiz","FBA FBM DBA ADS Seller Central perguntas respostas conhecimento","games","quiz");
+  add("Batalha contra o Probot","","Jogos","lutar batalha combate duelo atacar defender raio arena jogo","games","battle");
+  add("Galeria de Skins do Probot","","Personalização","skin skins galeria visuais aparência roupas escolher desbloquear coleção premium probot","games","skins");
   add("Checklist diário e planilhas","","Minha rotina","Checklist atividades diárias pendentes concluídas","day");
   add("Explorar universo 3D e corredores","","Universo 3D","Sala de controle geral, estoque e sala ARES ilustrativa","","world");
   add("ARES 3D • Sala de chamados","","Universo 3D","Visualização demonstrativa de chamados em uma sala 3D","","ares3d");
   add("Biblioteca e ferramentas do HUB","","Ferramentas","Pesquisar formulários links manuais materiais recursos","library");
   return out;
 }
-function getResults(query,max=6){
+function getResults(query,max=6,includeSecret=false){
   const text=normalize(query);
   if(text.length<2)return [];
   const words=tokenise(text);if(!words.length)return [];
@@ -102,7 +104,7 @@ function getResults(query,max=6){
     .filter(v=>v.score>=Math.max(1.3,words.length*.7))
     .sort((a,b)=>b.score-a.score||a.label.localeCompare(b.label,"pt-BR"));
   const used=new Set();
-  return ranked.filter(v=>{
+  return ranked.filter(v=>includeSecret||v.view!=="games").filter(v=>{
     const id=v.view?v.view+"-"+v.action:v.href;
     if(used.has(id))return false;used.add(id);return true;
   }).slice(0,max);
@@ -117,12 +119,13 @@ function fuzzyCard(card,term){
 }
 window.SellerProFuzzyMatch=fuzzyCard;
 window.SellerProResourceSearch=getResults;
-function activate(item){
+function activate(item,fromProbot=false){
   if(!item)return;
   if(item.action==="world"){window.SellerProCinematic?.openWorld?.();return;}
   if(item.action==="ares3d"){window.SellerProCinematic?.openWorld?.("ares");return;}
   if(item.view==="games"){
-    window.SellerProGames?.open?.(item.action||"quiz");
+    if(!fromProbot)return;
+    window.SellerProGames?.open?.(item.action||"truck");
     return;
   }
   if(item.view){
@@ -181,8 +184,8 @@ function init(){
     const greetings=/^(oi|ola|bom dia|boa tarde|boa noite|obrigad|danc|como vai|tudo bem|voz|som|audio)/.test(normalized);
     if(greetings)return;
     const explicit3d=/\b(3d|tridimensional)\b/.test(normalized)&&/\b(ares|chamados|tickets|sala)\b/.test(normalized);
-    const results=explicit3d?getResults("ares 3d",4):getResults(query,5);
-    if(!results.length&&!/\b(jogos?|quiz|caminhao|perguntas?)\b/.test(normalized))return;
+    const results=explicit3d?getResults("ares 3d",4,true):getResults(query,5,true);
+    if(!results.length&&!/\b(jogos?|quiz|caminhao|perguntas?|batalha|skins?|galeria)\b/.test(normalized))return;
     e.preventDefault();e.stopImmediatePropagation();
     input.value="";
     const log=$("#ccChatMessages");
@@ -194,7 +197,7 @@ function init(){
       return content;
     };
     message("user",query);
-    const selected=results.length?results:(getResults("jogos quiz",4));
+    const selected=results.length?results:(getResults("jogos",4,true));
     const content=message("bot",selected.length?"Encontrei estes caminhos reais do HUB. Escolha o que você quer abrir:":"Não encontrei um recurso correspondente. Tente FBA, ADS, estoque, checklist ou jogos.");
     if(selected.length){
       const actions=document.createElement("div");actions.className="fx-bot-action-list";
@@ -203,7 +206,7 @@ function init(){
         const name=document.createElement("strong");name.textContent=item.label;
         const category=document.createElement("span");category.textContent=item.category+"  ↗";
         btn.append(name,category);
-        btn.addEventListener("click",()=>{activate(item);$("#ccCloseAssistant")?.click();});
+        btn.addEventListener("click",()=>{activate(item,true);$("#ccCloseAssistant")?.click();});
         actions.append(btn);
       });
       content.append(actions);log.scrollTop=log.scrollHeight;
@@ -213,7 +216,7 @@ function init(){
   // Probot's quick topic chips are rebuilt with relevant actions; existing chat remains intact.
   const quick=$("#ccQuickChips");
   if(quick){
-    const suggestions=["Buscar recursos","Quiz Amazon","Caminhão","ARES 3D","Checklist"];
+    const suggestions=["Jogos secretos","Batalha","Skins do Probot","Quiz Amazon","Caminhão"];
     quick.replaceChildren();
     suggestions.forEach(label=>{
       const b=document.createElement("button");b.type="button";b.textContent=label;
