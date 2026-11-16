@@ -1442,6 +1442,13 @@
             <div class="cc-bot-footer"><span><span class="cc-bot-status-dot"></span> Pronto para ajudar</span><button type="button" id="ccTalkHero"><i class="fa-solid fa-comment-dots"></i> Conversar <i class="fa-solid fa-arrow-right"></i></button></div>
           </div>
         </section>
+        <div class="cc-flow-strip" aria-label="Recursos disponíveis no HUB">
+          <span class="cc-flow-label"><i class="fa-solid fa-bolt"></i> NA OPERAÇÃO</span>
+          <div class="cc-flow-clip"><div class="cc-flow-track">
+            <span>ARES SUPORTE</span><span>LOJA PRONTA</span><span>FBA E ESTOQUE</span><span>ADS</span><span>ACADEMY SUPPORT</span><span>CHECKLIST DIÁRIO</span><span>SELLER HELPER</span><span>AGENDA</span>
+            <span aria-hidden="true">ARES SUPORTE</span><span aria-hidden="true">LOJA PRONTA</span><span aria-hidden="true">FBA E ESTOQUE</span><span aria-hidden="true">ADS</span><span aria-hidden="true">ACADEMY SUPPORT</span><span aria-hidden="true">CHECKLIST DIÁRIO</span><span aria-hidden="true">SELLER HELPER</span><span aria-hidden="true">AGENDA</span>
+          </div></div>
+        </div>
 
         <section class="stats cc-stats" aria-label="Atalhos do centro de comando">
           <button type="button" class="stat cc-stat" data-cc-view="day"><span class="cc-stat-ico orange"><i class="fa-solid fa-list-check"></i></span><span class="cc-stat-body"><strong id="ccStatProgress">0/12</strong><span>Atividades do dia</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></button>
@@ -1757,9 +1764,9 @@
     <section class="welcome-modal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
       <div class="welcome-head">
         <div class="welcome-icon"><i class="fa-solid fa-sparkles"></i></div>
-        <small>HUB Nova Era • Setembro de 2026</small>
-        <h2 id="whatsNewTitle">Novidades da operação Seller Pro</h2>
-        <p>Conheça as planilhas obrigatórias da rotina, novos recursos online, contatos de apoio e a Academy Support.</p>
+        <small>Seller Pro • Novembro de 2026</small>
+        <h2 id="whatsNewTitle">Conheça o novo Centro de Comando</h2>
+        <p>Nova navegação em abas, mascote interativo com voz opcional e checklist dedicado, sem perder os recursos existentes.</p>
       </div>
 
       <div class="change-list">
@@ -1874,12 +1881,10 @@
     function closeWhatsNew(){
       if(dontShowAgain.checked) localStorage.setItem(NEWS_KEY,"hidden");
       whatsNewModal.classList.remove("open");
-      setTimeout(maybeShowDailySheetReminder,260);
+      /* Lembrete das planilhas é opcional, na aba Meu checklist. */
     }
 
-    if(localStorage.getItem(NEWS_KEY)!=="hidden"){
-      setTimeout(openWhatsNew,260);
-    }
+    /* As novidades ficam no botão do topo, sem modal intrusivo automático. */
     $("#openWhatsNew").addEventListener("click",openWhatsNew);
     $("#closeWhatsNew").addEventListener("click",closeWhatsNew);
     whatsNewModal.addEventListener("click",(e)=>{if(e.target===whatsNewModal) closeWhatsNew()});
