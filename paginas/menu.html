@@ -1284,6 +1284,7 @@
   <link rel="stylesheet" href="../assets/css/hub-command-center.css?v=20261116-3">
   <link rel="stylesheet" href="../assets/css/hub-cinematic.css?v=20261116-4">
   <link rel="stylesheet" href="../assets/css/hub-games-v5.css?v=20261116-5">
+  <link rel="stylesheet" href="../assets/css/hub-skins-v6.css?v=20261116-6">
 </head>
 
 <body>
@@ -1311,7 +1312,7 @@
       <nav class="nav">
         <a class="nav-link active" href="#topo" data-cc-go="home"><i class="fa-solid fa-house"></i><span>Visão geral</span></a>
         <a class="nav-link" href="#cc-day" data-cc-go="day"><i class="fa-solid fa-clipboard-check"></i><span>Minha rotina</span><span class="cc-nav-pip" id="ccDayNavProgress">0/12</span></a>
-        <a class="nav-link" href="#cc-games" data-cc-go="games"><i class="fa-solid fa-gamepad"></i><span>Jogos e desafios</span><span class="cc-nav-pip">NOVO</span></a>
+        
         <a class="nav-link" href="ares.html"><i class="fa-solid fa-headset"></i><span>ARES</span><span class="badge">SUPORTE</span></a>
         <a class="nav-link" href="lojas-prontas.html"><i class="fa-solid fa-store"></i><span>Lojas prontas</span></a>
         <a class="nav-link" href="lista-treinamento.html"><i class="fa-solid fa-users"></i><span>Sellers</span></a>
@@ -1408,14 +1409,14 @@
             <button class="cc-tab active" data-cc-view="home" role="tab" id="ccTabHome" aria-selected="true" aria-controls="cc-home" type="button"><i class="fa-solid fa-chart-pie"></i> Visão geral</button>
             <button class="cc-tab" data-cc-view="library" role="tab" id="ccTabLibrary" aria-selected="false" aria-controls="cc-library" type="button"><i class="fa-solid fa-border-all"></i> Ferramentas</button>
             <button class="cc-tab" data-cc-view="day" role="tab" id="ccTabDay" aria-selected="false" aria-controls="cc-day" type="button"><i class="fa-solid fa-list-check"></i> Meu checklist <span id="ccTabProgress" class="cc-tab-badge">0/12</span></button>
-            <button class="cc-tab" data-cc-view="games" role="tab" id="ccTabGames" aria-selected="false" aria-controls="cc-games" type="button"><i class="fa-solid fa-gamepad"></i> Jogos <span class="cc-tab-badge">2</span></button>
+            <button class="cc-tab" data-cc-view="games" role="tab" id="ccTabGames" aria-selected="false" aria-controls="cc-games" type="button" tabindex="-1" hidden><i class="fa-solid fa-gamepad"></i> Jogos</button>
           </nav>
         </div>
         <div class="cc-pane" id="cc-home" role="tabpanel" aria-labelledby="ccTabHome">
         <section class="hero cc-hero">
           <div class="hero-content">
             <span class="cc-hero-eyebrow"><i class="fa-solid fa-sparkles"></i> NOVA EXPERIÊNCIA SELLER PRO</span>
-            <h2>Olá, <span id="ccHeroName">time Seller Pro!</span><br><em>Seu universo começa aqui.</em></h2>
+            <h2>Olá, <span id="ccHeroName">time Seller Pro!</span><br><em class="cc-hero-visible-title">Seu universo começa aqui.</em></h2>
             <p class="hero-copy">Sua operação mais organizada e intuitiva. O Probot pode conversar, mostrar atalhos e acompanhar sua rotina.</p>
             <div class="cc-hero-actions">
               <button type="button" class="cc-button-primary" data-cc-view="day"><i class="fa-solid fa-clipboard-check"></i> Minha rotina <i class="fa-solid fa-arrow-right"></i></button>
@@ -1755,16 +1756,26 @@
           </div>
         </div>
 
-        <div class="cc-pane fx-games-pane" id="cc-games" role="tabpanel" aria-labelledby="ccTabGames" hidden>
+        <div class="cc-pane fx-games-pane" id="cc-games" role="tabpanel" aria-labelledby="ccTabGames" hidden data-probot-only="true">
           <div class="cc-view-heading">
-            <span class="cc-view-kicker"><i class="fa-solid fa-gamepad"></i> SELLER PRO • ÁREA DE JOGOS</span>
+            <span class="cc-view-kicker"><i class="fa-solid fa-gamepad"></i> SELLER PRO • ARCADE SECRETO DO PROBOT</span>
             <h2>Pausa estratégica. <em>Diversão e aprendizado.</em></h2>
-            <p>Desafie sua mira no centro logístico e teste o que sabe sobre operações na Amazon. Pontuações são recreativas e não alteram seus dados de trabalho.</p>
+            <p>Uma área secreta acessível pelo Probot. Jogue, batalhe e personalize seu mascote. Os desafios não alteram os dados de trabalho.</p>
           </div>
           <div class="fx-games-launcher" role="group" aria-label="Escolha um jogo">
             <button type="button" class="fx-game-choice is-selected" id="fxChooseTruck" data-fx-game="truck" aria-pressed="true">
               <span class="fx-game-choice-icon"><i class="fa-solid fa-truck-fast"></i></span>
               <span><strong>Desafio do caminhão</strong><small>Arremesse a caixa no caminhão • física e precisão</small></span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" class="fx-game-choice" id="fxChooseBattle" data-fx-game="battle" aria-pressed="false">
+              <span class="fx-game-choice-icon"><i class="fa-solid fa-shield-halved"></i></span>
+              <span><strong>Batalha contra o Probot</strong><small>Combate amistoso • raio, escudo e energia</small></span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            <button type="button" class="fx-game-choice" id="fxChooseSkins" data-fx-game="skins" aria-pressed="false">
+              <span class="fx-game-choice-icon"><i class="fa-solid fa-masks-theater"></i></span>
+              <span><strong>Galeria de 20 skins</strong><small>Personalize o Probot • gratuitas e premium</small></span>
               <i class="fa-solid fa-chevron-right"></i>
             </button>
             <button type="button" class="fx-game-choice" id="fxChooseQuiz" data-fx-game="quiz" aria-pressed="false">
@@ -1807,6 +1818,23 @@
               <span>Conteúdo educativo. Políticas e requisitos podem mudar; consulte a Seller Central.</span>
               <button type="button" class="fx-game-alt-button" id="fxQuizReset"><i class="fa-solid fa-rotate-right"></i> Nova rodada</button>
             </div>
+          </section>
+
+          <section class="fx-game-screen" id="fxBattleScreen" aria-label="Arena de batalha do Probot" hidden>
+            <div class="fx-game-screen-head"><div><span class="cc-view-kicker"><i class="fa-solid fa-shield"></i> ARCADE • ARENA</span><h3>Desafie o Probot</h3><p>Uma batalha por turnos com ataques, defesa e poderes. Sem impactos na sua operação.</p></div></div>
+            <div id="fxBattleMount"></div>
+          </section>
+          <section class="fx-game-screen" id="fxSkinsScreen" aria-label="Galeria de skins do Probot" hidden>
+            <div class="fx-game-screen-head"><div><span class="cc-view-kicker"><i class="fa-solid fa-palette"></i> PERSONALIZAÇÃO DO MASCOTE</span><h3>20 visuais. Um Probot só seu.</h3><p>Escolha uma skin gratuita ou desbloqueada. As premium aparecem com cadeado e preço de referência de R$ 4,99.</p></div><div class="fx-game-scoreboard"><span>VISUAIS <strong>20</strong></span><span>LIBERADAS <strong id="fxSkinsOwnedCount">0</strong></span></div></div>
+            <div class="fx-skins-toolbar"><div><strong>Minha coleção</strong><span id="fxSkinSyncStatus" role="status">Consultando liberações da sua conta…</span></div><div class="fx-skins-filters" role="group" aria-label="Filtrar skins"><button type="button" data-skin-filter="all" aria-pressed="true">Todas</button><button type="button" data-skin-filter="owned" aria-pressed="false">Liberadas</button><button type="button" data-skin-filter="premium" aria-pressed="false">Premium</button></div></div>
+            <div class="fx-skins-grid" id="fxSkinsGrid" aria-live="polite"></div>
+            <p class="fx-skins-payment-note"><i class="fa-solid fa-circle-info"></i> R$ 4,99 é o preço exibido para skins premium. Não existe checkout integrado nem cobrança nesta versão. Skins bloqueadas só podem ser liberadas por um administrador.</p>
+            <section class="fx-skins-admin" id="fxSkinsAdmin" aria-label="Administração de desbloqueios de skins" hidden>
+              <div class="fx-skins-admin-head"><i class="fa-solid fa-user-shield"></i><div><strong>Controle ADM • Liberação de Skins</strong><span>Autorize ou revogue skins premium para um colaborador ou para toda a equipe.</span></div></div>
+              <div class="fx-skins-admin-tools"><label for="fxSkinTarget">Liberar para<select id="fxSkinTarget"><option value="all">Toda a equipe</option></select></label><label for="fxSkinAdminSearch">Localizar skin<input id="fxSkinAdminSearch" type="search" placeholder="Pesquisar skin…"></label></div>
+              <div id="fxSkinsAdminList" class="fx-skins-admin-list"></div>
+              <span id="fxSkinsAdminStatus" class="fx-skins-admin-status" role="status"></span>
+            </section>
           </section>
           <div class="fx-games-disclaimer"><i class="fa-solid fa-circle-info"></i> Jogos criados pela Seller Pro para entretenimento e treinamento, não afiliados aos jogos oficiais da Amazon. <a href="https://venda.amazon.com.br/cresca/fba" target="_blank" rel="noopener noreferrer">Guia FBA</a> • <a href="https://venda.amazon.com.br/cresca/dba" target="_blank" rel="noopener noreferrer">Guia DBA</a> • <a href="https://sell.amazon.com/advertising/sponsored-products" target="_blank" rel="noopener noreferrer">Sponsored Products</a></div>
         </div>
@@ -2577,5 +2605,6 @@
   <script src="../assets/js/hub-cinematic.js?v=20261116-4"></script>
   <script src="../assets/js/hub-games-v5.js?v=20261116-5"></script>
   <script src="../assets/js/hub-search-v5.js?v=20261116-5"></script>
+  <script src="../assets/js/hub-skins-v6.js?v=20261116-6"></script>
 </body>
 </html>

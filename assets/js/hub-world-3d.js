@@ -210,25 +210,35 @@ export async function createWorld(root,options={}){
     bot.position.set(-2.0+i*.9,-3.1,1.1);
     sellers.add(bot);
   }
-  // 3D companion made of primitives. It follows the camera and reacts to selections.
+  // 3D companion made of primitives. The selected Probot skin tints the robot body, eyes and accent.
+  const botShell=mats.cream.clone(),botEyes=mats.teal.clone(),botHeart=mats.orange.clone();
+  function updateBotSkin(skin){
+    if(!skin)return;
+    botShell.color.set(skin.shell||"#ffdec0");
+    botEyes.color.set(skin.eyes||"#7cf9df");botEyes.emissive.set(skin.eyes||"#7cf9df");
+    botHeart.color.set(skin.accent||"#ff9900");botHeart.emissive.set(skin.accent||"#ff9900");
+  }
+  updateBotSkin(window.SellerProSkins?.active?.());
+  const onSkinChanged=e=>updateBotSkin(e.detail);
+  document.addEventListener("sellerpro:skin-changed",onSkinChanged);
   const bot=new THREE.Group();scene.add(bot);
-  const head=new THREE.Mesh(new THREE.BoxGeometry(1.15,.9,.8),mats.cream);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(1.15,.9,.8),botShell);
   head.position.y=1.12;head.geometry.translate(0,0,0);
   head.material.flatShading=false;bot.add(head);
   const face=new THREE.Mesh(new THREE.BoxGeometry(.98,.66,.06),mats.ink);
   face.position.set(0,1.15,.45);bot.add(face);
-  const leftEye=new THREE.Mesh(new THREE.SphereGeometry(.095,14,10),mats.teal);
+  const leftEye=new THREE.Mesh(new THREE.SphereGeometry(.095,14,10),botEyes);
   const rightEye=leftEye.clone();leftEye.position.set(-.245,1.21,.51);rightEye.position.set(.245,1.21,.51);
   bot.add(leftEye,rightEye);
-  const grin=new THREE.Mesh(new THREE.TorusGeometry(.15,.025,8,18,Math.PI),mats.teal);
+  const grin=new THREE.Mesh(new THREE.TorusGeometry(.15,.025,8,18,Math.PI),botEyes);
   grin.position.set(0,.98,.52);grin.rotation.z=Math.PI;bot.add(grin);
   const antenna=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.29,10),mats.steel);
   antenna.position.set(0,1.72,0);bot.add(antenna);
-  const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,14,10),mats.teal);
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(.11,14,10),botEyes);
   orb.position.set(0,1.91,0);bot.add(orb);
-  const torso=new THREE.Mesh(new THREE.BoxGeometry(.75,.66,.56),mats.cream);
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(.75,.66,.56),botShell);
   torso.position.y=.34;bot.add(torso);
-  const heart=new THREE.Mesh(new THREE.OctahedronGeometry(.14),mats.orange);
+  const heart=new THREE.Mesh(new THREE.OctahedronGeometry(.14),botHeart);
   heart.position.set(0,.39,.34);bot.add(heart);
   const arms=[];
   [-1,1].forEach(sign=>{
@@ -505,6 +515,7 @@ export async function createWorld(root,options={}){
     window.removeEventListener("sellerpro:world-progress",progressUpdate);
     window.removeEventListener("sellerpro:fx-theme",themeHandler);
     document.removeEventListener("keydown",onKey);
+    document.removeEventListener("sellerpro:skin-changed",onSkinChanged);
     scene.traverse(obj=>{
       if(obj.geometry)obj.geometry.dispose();
       if(obj.material){

@@ -296,22 +296,34 @@ function init(){
   });
   $("#fxQuizReset").addEventListener("click",resetQuiz);
   function choose(which){
+    const valid=["truck","quiz","battle","skins"];
+    if(!valid.includes(which))which="truck";
     const truck=which==="truck";
-    $("#fxTruckScreen").hidden=!truck;$("#fxQuizScreen").hidden=truck;
-    $$("[data-fx-game]").forEach(btn=>{const active=btn.dataset.fxGame===which;btn.classList.toggle("is-selected",active);btn.setAttribute("aria-pressed",String(active));});
+    $("#fxTruckScreen").hidden=!truck;
+    $("#fxQuizScreen").hidden=which!=="quiz";
+    $("#fxBattleScreen").hidden=which!=="battle";
+    $("#fxSkinsScreen").hidden=which!=="skins";
+    if(which!=="battle")window.SellerProCinematic?.stopBattle?.();
+    $("[data-fx-game]").forEach(btn=>{const active=btn.dataset.fxGame===which;btn.classList.toggle("is-selected",active);btn.setAttribute("aria-pressed",String(active));});
     if(truck)resume();else{state.active=false;if(state.raf)cancelAnimationFrame(state.raf);state.raf=0;}
-    // Avoid toggling the native quiz state mid-question.
+    if(which==="battle")window.SellerProCinematic?.beginBattleInGames?.();
+    if(which==="skins")window.SellerProSkins?.refresh?.();
   }
   $$("[data-fx-game]").forEach(btn=>btn.addEventListener("click",()=>choose(btn.dataset.fxGame)));
-  const observer=new MutationObserver(()=>resume());
+  const observer=new MutationObserver(()=>{if(pane.hidden)window.SellerProCinematic?.stopBattle?.();resume();});
   observer.observe(pane,{attributes:true,attributeFilter:["hidden"]});
   observer.observe($("#fxTruckScreen"),{attributes:true,attributeFilter:["hidden"]});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&state.raf){cancelAnimationFrame(state.raf);state.raf=0;state.active=false;}else resume();});
   window.addEventListener("resize",()=>{if(!state.active)render();},{passive:true});
-  window.SellerProGames={open:(name)=>{
-    const tab=$("#ccTabGames");tab?.click();
-    if(name==="quiz"||name==="truck")choose(name);
-  },getRecords:()=>({truck:state.best,quiz:vstate.best})};
+  window.SellerProGames={
+    open:(name)=>{
+      const game=["truck","quiz","battle","skins"].includes(name)?name:"truck";
+      document.dispatchEvent(new CustomEvent("sellerpro:probot-open-games",{detail:{game}}));
+      choose(game);
+    },
+    show:choose,
+    getRecords:()=>({truck:state.best,quiz:vstate.best})
+  };
   resetQuiz();updateTruckUI();render();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

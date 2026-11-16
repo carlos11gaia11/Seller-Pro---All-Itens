@@ -1,0 +1,112 @@
+/* HUB 6 — Secret Probot arcade + collectible skins + permanent readable hero */
+#ccTabGames[hidden],a[data-cc-go="games"][hidden]{display:none!important}
+.cc-hero .hero-content{min-width:0;overflow:visible}
+.cc-hero h2{line-height:1.1!important;overflow:visible;text-wrap:balance;word-break:normal}
+.cc-hero h2 .cc-hero-visible-title{
+  display:block!important;
+  margin-top:.12em;
+  max-width:100%;
+  font-style:normal;
+  font-size:clamp(1.95rem,4vw,4.8rem)!important;
+  line-height:1.15;
+  letter-spacing:-.054em;
+  color:#ffbf7b!important;
+  -webkit-text-fill-color:#ffbf7b!important;
+  background:none!important;
+  background-clip:border-box!important;
+  -webkit-background-clip:border-box!important;
+  opacity:1!important;
+  visibility:visible!important;
+  text-shadow:0 7px 36px rgba(255,137,51,.25);
+  animation:spTitleGlow 6s ease-in-out infinite!important;
+  overflow-wrap:break-word;
+}
+@keyframes spTitleGlow{0%,100%{text-shadow:0 7px 28px rgba(255,137,51,.21)}50%{text-shadow:0 7px 36px rgba(255,137,51,.42)}}
+.fx-games-launcher{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#fxChooseBattle .fx-game-choice-icon{color:#c7b4ff;background:rgba(181,140,252,.13)}
+#fxChooseSkins .fx-game-choice-icon{color:#ffce84;background:rgba(255,195,105,.12)}
+#fxBattleScreen{background:none;border:0;box-shadow:none}
+#fxBattleScreen>.fx-game-screen-head{border:1px solid var(--border);border-radius:18px;background:var(--surface);margin-bottom:14px}
+#fxBattleScreen .fx-battle-backdrop{position:static!important;inset:auto!important;width:100%;display:none;z-index:auto;padding:0;background:transparent!important;backdrop-filter:none!important;place-items:stretch;animation:none!important}
+#fxBattleScreen .fx-battle-backdrop.is-open{display:block!important}
+#fxBattleScreen .fx-battle{width:100%;max-height:none;overflow:visible;box-shadow:0 15px 55px rgba(0,0,0,.08)}
+#fxBattleScreen .fx-battle-head h2{font-size:clamp(1.35rem,3vw,2.0rem)}
+#fxBattleScreen .fx-battle-head>div>span{font-size:.58rem}
+#fxBattleScreen .fx-fighter-emoji{font-size:clamp(4rem,8vw,5.5rem)}
+/* 20 premium-styled original toy robot previews drawn in CSS; no art assets to download */
+.fx-skins-toolbar{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:19px 24px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.fx-skins-toolbar>div:first-child{display:grid;gap:6px}
+.fx-skins-toolbar strong{font-size:.84rem;color:var(--text)}
+.fx-skins-toolbar span{font-size:.69rem;color:var(--muted);line-height:1.5}
+.fx-skins-filters{display:flex;gap:5px;padding:4px;border:1px solid var(--border);border-radius:12px;background:var(--bg-2)}
+.fx-skins-filters button{background:none;color:var(--muted);border:0;border-radius:8px;padding:9px 11px;font-size:.69rem;cursor:pointer;font-weight:820}
+.fx-skins-filters button[aria-pressed="true"]{background:var(--surface);color:var(--orange-2);box-shadow:0 2px 12px rgba(0,0,0,.13)}
+.fx-skins-grid{padding:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.fx-skin-card{position:relative;overflow:hidden;background:var(--surface-2);border:1px solid var(--border);border-radius:19px;min-width:0;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.18,.85,.2,1),border-color .3s,box-shadow .3s}
+.fx-skin-card:hover{transform:translateY(-5px);border-color:var(--skin-accent);box-shadow:0 14px 42px rgba(0,0,0,.15)}
+.fx-skin-card.is-active{border-color:var(--skin-accent);box-shadow:inset 0 0 0 1px var(--skin-accent),0 8px 35px rgba(0,0,0,.08)}
+.fx-skin-card.is-locked .fx-skin-display{filter:saturate(.64)}
+.fx-skin-display{height:194px;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 50% 75%,var(--skin-glow),transparent 69%),linear-gradient(155deg,var(--skin-bg),#091625)}
+.fx-skin-display:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 18%,var(--skin-glow) 20%,transparent 24% 55%,var(--skin-glow) 58%,transparent 61% 100%);animation:fxSkinOrbit 13s linear infinite;opacity:.35}
+.fx-skin-display:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:70%;border:1px solid rgba(255,255,255,.075);border-radius:50%;transform:rotateX(55deg);box-shadow:0 0 0 22px rgba(255,255,255,.025),0 0 0 46px rgba(255,255,255,.018)}
+.fx-skin-badge{position:absolute;z-index:8;top:9px;right:9px;border:1px solid rgba(255,255,255,.24);background:rgba(5,15,29,.65);color:#fff5d8;border-radius:9px;padding:6px 8px;font-size:.62rem;font-weight:930;display:flex;gap:5px;align-items:center;backdrop-filter:blur(9px)}
+.fx-skin-badge.is-free{color:#9aecd0}
+.fx-mini-robot{position:relative;z-index:3;width:112px;height:145px;transform:translateY(9px);filter:drop-shadow(0 15px 13px rgba(0,0,0,.3));animation:fxMiniFloat 3.8s ease-in-out infinite}
+.fx-mini-antenna{position:absolute;left:53px;top:0;width:6px;height:27px;background:var(--skin-rim);border-radius:8px}
+.fx-mini-antenna:before{content:"";position:absolute;top:-7px;left:-6px;width:18px;height:18px;border-radius:50%;background:var(--skin-accent);box-shadow:0 0 15px var(--skin-accent)}
+.fx-mini-face{position:absolute;left:7px;top:25px;width:98px;height:78px;border-radius:27px;border:5px solid var(--skin-rim);background:linear-gradient(125deg,var(--skin-shell),var(--skin-shade));box-shadow:inset -7px -6px 10px rgba(0,0,0,.12)}
+.fx-mini-screen{position:absolute;left:9px;right:9px;top:9px;bottom:9px;background:var(--skin-face);border-radius:19px;box-shadow:inset 0 1px 7px rgba(0,0,0,.4)}
+.fx-mini-eye{position:absolute;top:12px;width:12px;height:17px;border-radius:14px;background:var(--skin-eyes);box-shadow:0 0 13px var(--skin-eyes);animation:fxMiniBlink 5.3s infinite}
+.fx-mini-eye.left{left:16px}.fx-mini-eye.right{right:16px}
+.fx-mini-mouth{position:absolute;bottom:10px;left:34px;width:18px;height:9px;border:2px solid var(--skin-eyes);border-top:0;border-radius:0 0 10px 10px}
+.fx-mini-torso{position:absolute;left:29px;top:99px;width:56px;height:37px;border:4px solid var(--skin-rim);border-radius:14px 14px 11px 11px;background:linear-gradient(135deg,var(--skin-shell),var(--skin-shade))}
+.fx-mini-torso:after{content:"";position:absolute;top:9px;left:19px;width:10px;height:12px;border-radius:3px;background:var(--skin-eyes);box-shadow:0 0 9px var(--skin-eyes)}
+.fx-mini-arm{position:absolute;top:105px;width:15px;height:35px;border-radius:11px;background:var(--skin-rim);transform-origin:top}
+.fx-mini-arm.left{left:16px;transform:rotate(14deg)}.fx-mini-arm.right{right:16px;transform:rotate(-14deg)}
+.fx-mini-crown{position:absolute;z-index:5;left:51%;top:-19px;transform:translateX(-50%);font-size:2rem;color:var(--skin-accent);text-shadow:0 0 12px var(--skin-accent)}
+.fx-mini-trail{position:absolute;left:24px;right:24px;bottom:-9px;height:9px;border-radius:50%;background:var(--skin-accent);filter:blur(11px);opacity:.5}
+.fx-skin-card-info{padding:13px 14px 15px;display:flex;flex-direction:column;gap:10px;flex:1}
+.fx-skin-card-kicker{font-size:.6rem;color:var(--skin-accent);font-weight:930;letter-spacing:.11em}
+.fx-skin-card-info h4{font-size:.89rem;font-weight:950;line-height:1.2;color:var(--text);margin:0}
+.fx-skin-card-info p{font-size:.67rem;color:var(--muted);line-height:1.5;margin:0;min-height:2.4em}
+.fx-skin-action{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 7px;border-radius:10px;border:1px solid var(--skin-accent);background:rgba(255,255,255,.035);color:var(--text);font-size:.69rem;font-weight:880;cursor:pointer;min-height:37px}
+.fx-skin-action:hover:not(:disabled){background:color-mix(in srgb,var(--skin-accent) 20%,var(--surface))}
+.fx-skin-action.is-equipped{background:var(--skin-accent);color:#061323;border-color:var(--skin-accent)}
+.fx-skin-action.is-locked{cursor:not-allowed;opacity:.77;border-color:var(--border);color:var(--muted)}
+.fx-skins-payment-note{display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:.68rem;line-height:1.65;padding:0 24px 24px;margin:0}
+.fx-skins-payment-note i{color:var(--orange)}
+.fx-skins-admin{border-top:1px solid var(--border);padding:24px;background:var(--surface)}
+.fx-skins-admin[hidden]{display:none!important}
+.fx-skins-admin-head{display:flex;align-items:center;gap:13px;margin-bottom:19px}
+.fx-skins-admin-head>i{font-size:1.3rem;color:var(--orange);display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:rgba(255,158,52,.1)}
+.fx-skins-admin-head strong{font-size:.92rem}.fx-skins-admin-head span{display:block;color:var(--muted);font-size:.73rem;line-height:1.5;margin-top:4px}
+.fx-skins-admin-tools{display:flex;flex-wrap:wrap;gap:15px;margin-bottom:18px}
+.fx-skins-admin-tools label{display:grid;gap:7px;flex:1 1 210px;color:var(--muted);font-size:.7rem;font-weight:880}
+.fx-skins-admin-tools input,.fx-skins-admin-tools select{border:1px solid var(--border);border-radius:10px;background:var(--surface-2);padding:12px;color:var(--text);width:100%;font-size:.78rem}
+.fx-skins-admin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.fx-skin-admin-item{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px;border-radius:11px;border:1px solid var(--border);background:var(--surface-2)}
+.fx-skin-admin-item>span{display:flex;align-items:center;gap:8px;min-width:0}.fx-skin-admin-item>span i{color:var(--orange)}.fx-skin-admin-item strong{font-size:.73rem;line-height:1.4}
+.fx-skin-admin-item button{flex:none;min-height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--orange);color:var(--text);background:var(--surface);font-size:.66rem;font-weight:880;cursor:pointer}
+.fx-skin-admin-item button[disabled]{opacity:.4;cursor:not-allowed}
+.fx-skin-admin-item button.is-granted{border-color:#70c3a5;color:#8cf1c6}
+.fx-skins-admin-status{display:block;min-height:22px;margin-top:14px;color:var(--orange-2);font-size:.72rem}
+.fx-current-skin-label{font-size:.67rem;color:var(--orange-2);font-weight:830}
+.fx-bot-icon-skinned{filter:drop-shadow(0 0 13px var(--skin-glow,rgba(255,153,0,.4)))}
+/* Active skin palette impacts the existing hero Probot. */
+#ccBotActor.fx-skin-applied{filter:drop-shadow(0 12px 18px var(--skin-glow,rgba(255,153,0,.2)))}
+#ccBotActor.fx-skin-applied .cc-bot-head{background:linear-gradient(140deg,var(--skin-shell),var(--skin-shade));border-color:var(--skin-rim);box-shadow:inset -8px -8px 20px rgba(0,0,0,.09),0 12px 22px rgba(0,0,0,.2)}
+#ccBotActor.fx-skin-applied .cc-bot-face{background:linear-gradient(150deg,var(--skin-face),#071524)}
+#ccBotActor.fx-skin-applied .cc-eye{background:var(--skin-eyes);box-shadow:0 0 17px var(--skin-eyes)}
+#ccBotActor.fx-skin-applied .cc-bot-mouth{border-color:var(--skin-eyes)}
+#ccBotActor.fx-skin-applied .cc-bot-antenna{background:var(--skin-rim)}
+#ccBotActor.fx-skin-applied .cc-bot-antenna:after{background:var(--skin-accent);box-shadow:0 0 18px var(--skin-accent)}
+#ccBotActor.fx-skin-applied .cc-bot-torso{background:linear-gradient(145deg,var(--skin-shell),var(--skin-shade));border-color:var(--skin-rim)}
+#ccBotActor.fx-skin-applied .cc-bot-arm{background:linear-gradient(var(--skin-rim),var(--skin-shade));border-color:var(--skin-rim)}
+#ccBotActor.fx-skin-applied .cc-bot-heart{color:var(--skin-eyes);box-shadow:0 0 15px var(--skin-glow)}
+#ccBotActor.fx-skin-applied .cc-bot-leg{background:var(--skin-rim)}
+.fx-hero-skin-icon{position:absolute;z-index:8;top:-6px;left:6px;font-size:1.75rem;transform:rotate(-10deg);filter:drop-shadow(0 0 8px var(--skin-glow));pointer-events:none}
+@keyframes fxSkinOrbit{to{transform:rotate(360deg)}}@keyframes fxMiniFloat{0%,100%{transform:translateY(8px) rotate(-2deg)}50%{transform:translateY(1px) rotate(3deg)}}@keyframes fxMiniBlink{0%,92%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@media(max-width:1100px){.fx-skins-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){.fx-skins-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:9px}.fx-skin-display{height:159px}.fx-mini-robot{scale:.84}.fx-skin-card-info{padding:10px 11px}.fx-skin-card-info h4{font-size:.78rem}.fx-skin-card-info p{font-size:.61rem}.fx-skins-toolbar{padding:14px}.fx-skins-admin{padding:14px}.fx-skins-admin-list{grid-template-columns:1fr}.fx-skins-payment-note{padding:7px 14px 18px}.cc-hero h2 .cc-hero-visible-title{font-size:clamp(2rem,9vw,3.4rem)!important}}
+@media(max-width:390px){.fx-skins-grid{grid-template-columns:1fr 1fr;gap:7px}.fx-skin-display{height:145px}.fx-skin-action{font-size:.59rem}.fx-game-choice{padding:10px}.fx-game-choice small{font-size:.61rem}.cc-hero h2 .cc-hero-visible-title{font-size:2rem!important}}
+@media(prefers-reduced-motion:reduce){.cc-hero h2 .cc-hero-visible-title,.fx-skin-display:before,.fx-mini-robot,.fx-mini-eye{animation:none!important}}
