@@ -1443,12 +1443,19 @@
           </div>
         </section>
 
-        <section class="stats" aria-label="Resumo do HUB">
-          <div class="stat"><strong>8+</strong><span>categorias e ferramentas internas</span></div>
-          <div class="stat"><strong>Central</strong><span>materiais e recursos organizados</span></div>
-          <div class="stat"><strong>1 clique</strong><span>para chegar às ferramentas principais</span></div>
-          <div class="stat"><strong>Agenda</strong><span>página exclusiva para calendário</span></div>
+        <section class="stats cc-stats" aria-label="Atalhos do centro de comando">
+          <button type="button" class="stat cc-stat" data-cc-view="day"><span class="cc-stat-ico orange"><i class="fa-solid fa-list-check"></i></span><span class="cc-stat-body"><strong id="ccStatProgress">0/12</strong><span>Atividades do dia</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></button>
+          <button type="button" class="stat cc-stat" data-cc-view="library"><span class="cc-stat-ico blue"><i class="fa-solid fa-layer-group"></i></span><span class="cc-stat-body"><strong>11</strong><span>Categorias e recursos</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></button>
+          <a class="stat cc-stat" href="ares.html"><span class="cc-stat-ico violet"><i class="fa-solid fa-headset"></i></span><span class="cc-stat-body"><strong>ARES</strong><span>Central de atendimentos</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></a>
+          <a class="stat cc-stat" href="agenda.html"><span class="cc-stat-ico teal"><i class="fa-solid fa-calendar-check"></i></span><span class="cc-stat-body"><strong>Agenda</strong><span>Organize compromissos</span></span><i class="fa-solid fa-arrow-up-right-from-square cc-stat-arrow"></i></a>
         </section>
+        <div class="cc-home-bottom">
+          <div class="cc-home-module cc-module-feature"><div><span class="cc-module-kicker">PRÓXIMO PASSO</span><h3>O seu dia, no controle.</h3><p>Checklist completo em uma aba própria, com progresso em tempo real e revisão das planilhas.</p><button type="button" class="cc-text-action" data-cc-view="day">Abrir minha rotina <i class="fa-solid fa-arrow-right"></i></button></div><div class="cc-home-ring" id="ccHomeRing" style="--cc-ring:0%"><strong id="ccHomeRingLabel">0%</strong><span>DO DIA</span></div></div>
+          <div class="cc-home-module cc-module-help"><span class="cc-module-kicker">PROBOT ESTÁ AQUI</span><h3>Uma ajuda sempre à mão.</h3><p>Fale comigo para encontrar recursos, abrir ferramentas e acompanhar tarefas.</p><button type="button" class="cc-text-action" id="ccOpenHelper">Conversar com o Probot <i class="fa-solid fa-comment-dots"></i></button></div>
+        </div>
+        </div>
+        <div class="cc-pane" id="cc-library" role="tabpanel" aria-labelledby="ccTabLibrary" hidden>
+          <div class="cc-view-heading"><span class="cc-view-kicker">BIBLIOTECA DO HUB</span><h2>Encontre tudo. <em>Sem perder tempo.</em></h2><p>Abra uma categoria ou use a busca para acessar qualquer recurso.</p></div>
 
 
         <section class="section-head" id="acessos">
@@ -1694,16 +1701,13 @@
           </a>
         </section>
 
-        <footer class="footer">
-          <span>Criado pelo Carlos • Hub interno Seller Pro</span>
-          <a href="#topo">Voltar ao topo <i class="fa-solid fa-arrow-up"></i></a>
-        </footer>
-      </div>
-    </main>
-  </div>
-
-
-  <!-- Checklist diário individual -->
+        </div>
+        <div class="cc-pane" id="cc-day" role="tabpanel" aria-labelledby="ccTabDay" hidden>
+          <div class="cc-view-heading"><span class="cc-view-kicker">MINHA ROTINA</span><h2>Um passo de cada vez. <em>Todos contam.</em></h2><p>Marque as tarefas do seu dia. Seu histórico diário por usuário continua preservado.</p></div>
+          <div class="cc-day-layout">
+            <div class="cc-day-main">
+              <div class="cc-day-filterbar"><strong><i class="fa-solid fa-list-check"></i> Minhas atividades</strong><div role="group" aria-label="Filtrar atividades"><button type="button" class="cc-filter is-active" data-cc-filter="all" aria-pressed="true">Todas</button><button type="button" class="cc-filter" data-cc-filter="pending" aria-pressed="false">Pendentes</button><button type="button" class="cc-filter" data-cc-filter="done" aria-pressed="false">Concluídas</button></div></div>
+              <div class="cc-checklist-slot" id="ccChecklistSlot">  <!-- Checklist diário individual -->
   <aside class="daily-checklist" id="dailyChecklist" aria-label="Checklist diário">
     <div class="daily-checklist-head">
       <div class="daily-checklist-icon"><i class="fa-solid fa-list-check"></i></div>
@@ -1729,6 +1733,24 @@
       </div>
     </div>
   </aside>
+
+</div>
+            </div>
+            <aside class="cc-day-aside">
+              <div class="cc-day-progress-card"><span class="cc-view-kicker">SEU PROGRESSO</span><div class="cc-day-meter" id="ccDayMeter" style="--cc-ring:0%"><strong id="ccDayPercent">0%</strong></div><h3>Você está evoluindo!</h3><p id="ccDayMeterHint">Comece sua rotina marcando a primeira atividade.</p></div>
+              <div class="cc-day-tip-card"><span class="cc-view-kicker"><i class="fa-solid fa-bolt"></i> ROTINA</span><h3>Revisar as planilhas</h3><p>As quatro planilhas estão incluídas no checklist diário, com acesso individual.</p><button type="button" class="cc-button-ghost" id="ccOpenSheetSide"><i class="fa-solid fa-table-list"></i> Conferir planilhas</button></div>
+              <div class="cc-day-tip-card"><span class="cc-view-kicker"><i class="fa-solid fa-robot"></i> PROBOT</span><h3>Eu te acompanho!</h3><p>Me chame para receber dicas, encontrar páginas e navegar pelo HUB.</p><button type="button" class="cc-button-ghost" id="ccAskDay"><i class="fa-solid fa-comment-dots"></i> Falar com o Probot</button></div>
+            </aside>
+          </div>
+        </div>
+        <footer class="footer">
+          <span>Criado pelo Carlos • Hub interno Seller Pro</span>
+          <a href="#topo">Voltar ao topo <i class="fa-solid fa-arrow-up"></i></a>
+        </footer>
+      </div>
+    </main>
+  </div>
+
 
   <!-- Modal de novidades -->
   <div class="modal-backdrop" id="whatsNewModal">
@@ -2119,11 +2141,11 @@
     setInterval(()=>{
       if(dailyChecklistRenderedDate!==localDateKey()){
         renderDailyChecklist();
-        setTimeout(maybeShowDailySheetReminder,350);
+        /* Lembrete acessível manualmente pela aba Meu checklist. */
       }
     },60000);
     renderDailyChecklist();
-    setTimeout(maybeShowDailySheetReminder,900);
+    /* Lembrete acessível manualmente pela aba Meu checklist. */
 
 
     userArea.addEventListener("click",(e)=>{
@@ -2471,7 +2493,7 @@
       renderNotifications();
       loadUser();
       renderDailyChecklist();
-      setTimeout(maybeShowDailySheetReminder,450);
+      /* Lembrete acessível manualmente pela aba Meu checklist. */
     },{once:true});
   </script>
 
