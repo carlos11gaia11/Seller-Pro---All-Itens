@@ -115,6 +115,8 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   };
   document.addEventListener("sellerpro:skin-changed",onSkinChanged);
   function playEmote(emote){
+    if(emote==="dance")document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"office_dances"}}));
+    if(emote==="coffee")document.dispatchEvent(new CustomEvent("sellerpro:activity",{detail:{type:"coffee"}}));
     localEmote=["wave","dance","coffee","idle"].includes(emote)?emote:"idle";
     if(emoteTimer)clearTimeout(emoteTimer);
     service?.emote?.();
