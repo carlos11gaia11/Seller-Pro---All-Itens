@@ -1301,13 +1301,14 @@
         <span class="brand-mark">SP</span>
         <span>
           <strong>Seller Pro</strong>
-          <small>Central de operações</small>
+          <small>Command Center • HUB</small>
         </span>
       </a>
 
       <div class="nav-label">Principal</div>
       <nav class="nav">
-        <a class="nav-link active" href="#topo"><i class="fa-solid fa-house"></i><span>Início</span></a>
+        <a class="nav-link active" href="#topo" data-cc-go="home"><i class="fa-solid fa-house"></i><span>Visão geral</span></a>
+        <a class="nav-link" href="#cc-day" data-cc-go="day"><i class="fa-solid fa-clipboard-check"></i><span>Minha rotina</span><span class="cc-nav-pip" id="ccDayNavProgress">0/12</span></a>
         <a class="nav-link" href="ares.html"><i class="fa-solid fa-headset"></i><span>ARES</span><span class="badge">SUPORTE</span></a>
         <a class="nav-link" href="lojas-prontas.html"><i class="fa-solid fa-store"></i><span>Lojas prontas</span></a>
         <a class="nav-link" href="lista-treinamento.html"><i class="fa-solid fa-users"></i><span>Sellers</span></a>
@@ -1318,7 +1319,7 @@
 
       <div class="nav-label">Hub</div>
       <nav class="nav">
-        <a class="nav-link" href="#acessos"><i class="fa-solid fa-grid-2"></i><span>Acessos rápidos</span></a>
+        <a class="nav-link" href="#acessos" data-cc-go="library"><i class="fa-solid fa-layer-group"></i><span>Biblioteca do HUB</span></a>
         <a class="nav-link" href="videos.html"><i class="fa-solid fa-circle-play"></i><span>Academy Support</span></a>
         <a class="nav-link" href="ads-informacoes.html"><i class="fa-solid fa-chart-line"></i><span>ADS e informações</span></a>
         <a class="nav-link" href="contatos-terceiros.html"><i class="fa-solid fa-address-book"></i><span>Contatos de terceiros</span></a>
@@ -1380,15 +1381,33 @@
 
     <main class="main" id="topo">
       <div class="topbar">
+        <div class="cc-top-identity"><span class="cc-top-emblem"><i class="fa-solid fa-bolt"></i></span><span><strong>Seller Pro</strong><small>Central de comando</small></span></div>
         <div class="search">
           <i class="fa-solid fa-magnifying-glass"></i>
-          <input id="hubSearch" type="search" placeholder="Pesquisar no HUB: FBA, formulário, treinamento..." autocomplete="off">
+          <input id="hubSearch" type="search" placeholder="Buscar ferramentas, formulários, FBA, ADS..." autocomplete="off">
           <span class="search-count" id="searchCount"></span>
         </div>
+        <button type="button" class="cc-top-assistant" id="ccOpenAssistantTop"><i class="fa-solid fa-comment-dots"></i><span>Falar com o Probot</span></button>
         <button class="top-btn ripple-host" id="openWhatsNew" type="button" title="Ver novidades"><i class="fa-solid fa-sparkles"></i></button>
       </div>
 
       <div class="page">
+        <div class="cc-intro">
+          <div class="cc-intro-head">
+            <div class="cc-intro-copy">
+              <span class="cc-breadcrumb"><span class="cc-breadcrumb-pulse"></span> SELLER PRO <i class="fa-solid fa-chevron-right"></i> WORKSPACE</span>
+              <h1>Seu trabalho, <span>em outro nível.</span></h1>
+              <p>Um centro de comando para organizar a operação, acessar ferramentas e tornar cada atendimento mais simples.</p>
+            </div>
+            <div class="cc-date-chip"><i class="fa-regular fa-calendar-days"></i><span><strong id="ccCurrentDate">Hoje</strong><small id="ccCurrentTime">Seu workspace</small></span></div>
+          </div>
+          <nav class="cc-tabbar" role="tablist" aria-label="Áreas do HUB Seller Pro">
+            <button class="cc-tab active" data-cc-view="home" role="tab" id="ccTabHome" aria-selected="true" aria-controls="cc-home" type="button"><i class="fa-solid fa-chart-pie"></i> Visão geral</button>
+            <button class="cc-tab" data-cc-view="library" role="tab" id="ccTabLibrary" aria-selected="false" aria-controls="cc-library" type="button"><i class="fa-solid fa-border-all"></i> Ferramentas</button>
+            <button class="cc-tab" data-cc-view="day" role="tab" id="ccTabDay" aria-selected="false" aria-controls="cc-day" type="button"><i class="fa-solid fa-list-check"></i> Meu checklist <span id="ccTabProgress" class="cc-tab-badge">0/12</span></button>
+          </nav>
+        </div>
+        <div class="cc-pane" id="cc-home" role="tabpanel" aria-labelledby="ccTabHome">
         <section class="hero">
           <div class="hero-content">
             <div class="hero-kicker">Seller Pro • Central de operações</div>
