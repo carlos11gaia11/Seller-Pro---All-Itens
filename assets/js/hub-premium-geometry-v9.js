@@ -6,7 +6,7 @@ export function createPremiumRigDecoration(THREE,rig,skin){
   const type=skin?.modelType||"classic";
   if(type==="classic")return {animate(){},dispose(){}};
   const {figure,headPivot,armGroups,legGroups,head,torso,antenna,base,side,trim,highlight}=rig;
-  const mounts=[],geometries=[],materials=[],animated=[];
+  const mounts=[],parts=[],geometries=[],materials=[],animated=[];
   const matGlow=new THREE.MeshBasicMaterial({color:skin.accent||"#ffa657",transparent:true,opacity:.81,depthWrite:false,side:THREE.DoubleSide});
   const matSteel=new THREE.MeshStandardMaterial({color:skin.rim||"#d8c1a4",metalness:.72,roughness:.26});
   const matDark=new THREE.MeshStandardMaterial({color:skin.face||"#101b2a",metalness:.45,roughness:.48});
@@ -20,7 +20,7 @@ export function createPremiumRigDecoration(THREE,rig,skin){
     geometries.push(geo);
     const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);
     if(rot)m.rotation.set(...rot);
-    parent.add(m);return m;
+    parent.add(m);parts.push(m);return m;
   };
   const box=(parent,x,y,z,w,h,d,m=matSteel,rot)=>add(new THREE.BoxGeometry(w,h,d),m,parent,x,y,z,rot);
   const sph=(parent,x,y,z,r,m=matGlow)=>add(new THREE.IcosahedronGeometry(r,1),m,parent,x,y,z);
@@ -334,6 +334,7 @@ export function createPremiumRigDecoration(THREE,rig,skin){
     for(const step of animated)step(t);
   };
   function dispose(){
+    parts.forEach(m=>m.parent?.remove(m));
     mounts.reverse().forEach(o=>{o.parent?.remove(o);});
     geometries.forEach(x=>x.dispose());
     materials.forEach(x=>x.dispose());
