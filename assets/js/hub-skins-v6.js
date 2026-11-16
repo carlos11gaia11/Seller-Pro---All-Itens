@@ -170,23 +170,64 @@ async function refreshGrants(){
  document.dispatchEvent(new Event("sellerpro:skin-grants-updated"));
  renderCards();renderAdmin();
 }
+async function ensureFreshAdminSession(){
+ // Supabase RLS authorizes using app_metadata in the access JWT, not the
+ // possibly newer user object. A newly promoted ADM may have an old JWT.
+ const before=user?.id;
+ let authResult;
+ try{authResult=await client.auth.refreshSession();}
+ catch(err){
+   notice("Não foi possível renovar a sessão: "+(err?.message||"erro de conexão")+". Saia do HUB e entre novamente.",true);
+   return false;
+ }
+ const session=authResult?.data?.session;
+ const refreshed=authResult?.data?.user||session?.user;
+ if(authResult?.error||!session||!refreshed?.id){
+   notice("Sua sessão expirou ou não pôde ser atualizada. Saia do HUB e entre novamente antes de liberar skins.",true);
+   return false;
+ }
+ if(refreshed.id!==before||!isAdmin(refreshed)){
+   notice("Esta sessão não possui o cargo ADM atualizado. Saia do HUB e entre novamente com a conta administradora.",true);
+   return false;
+ }
+ user=refreshed;
+ return true;
+}
 async function updateGrant(skinId,target,revoke){
- if(!client||!admin||busy)return;
+ if(!client||!admin||busy||!byId[skinId]||byId[skinId].free)return;
  busy=true;renderAdmin();
  const scope=target==="all"?"toda a equipe":($("#fxSkinTarget").selectedOptions[0]?.textContent||"o usuário");
- notice((revoke?"Revogando":"Liberando")+" "+byId[skinId].name+" para "+scope+"…");
- let result;
- if(revoke){
-   let query=client.from("hub_probot_skin_grants").delete().eq("skin_id",skinId);
-   query=target==="all"?query.is("user_id",null):query.eq("user_id",target);
-   result=await query;
- }else{
-   result=await client.from("hub_probot_skin_grants").insert({skin_id:skinId,user_id:target==="all"?null:target,granted_by:user.id});
+ notice("Atualizando permissão ADM e "+(revoke?"revogando ":"liberando ")+byId[skinId].name+"…");
+ try{
+   if(!await ensureFreshAdminSession())return;
+   notice((revoke?"Revogando":"Liberando")+" "+byId[skinId].name+" para "+scope+"…");
+   let result;
+   if(revoke){
+     let query=client.from("hub_probot_skin_grants").delete().eq("skin_id",skinId);
+     query=target==="all"?query.is("user_id",null):query.eq("user_id",target);
+     result=await query;
+   }else{
+     result=await client.from("hub_probot_skin_grants").insert({
+       skin_id:skinId,user_id:target==="all"?null:target,granted_by:user.id
+     });
+   }
+   if(result.error){
+     const denied=result.error.code==="42501"||/row.level.security|permission.denied/i.test(result.error.message||"");
+     const msg=denied
+       ?"O Supabase ainda não reconheceu a permissão ADM neste token. Saia do HUB e entre novamente; se persistir, procure o suporte."
+       :result.error.code==="23505"
+         ?"Esta skin já está liberada para o destinatário selecionado."
+         :"Não foi possível alterar o acesso: "+result.error.message;
+     notice(msg,true);
+     return;
+   }
+   await refreshGrants();
+   notice((revoke?"Skin revogada":"Skin liberada")+" para "+scope+".");
+ }catch(err){
+   notice("Não foi possível alterar o acesso: "+(err?.message||"erro inesperado")+". Verifique a conexão.",true);
+ }finally{
+   busy=false;renderAdmin();
  }
- busy=false;
- if(result.error){notice("Não foi possível alterar o acesso: "+result.error.message,true);}
- else notice((revoke?"Skin revogada":"Skin liberada")+" para "+scope+".");
- await refreshGrants();
 }
 async function loadStaff(){
  if(!admin||!client)return;
