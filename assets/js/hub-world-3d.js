@@ -289,17 +289,26 @@ export async function createWorld(root,options={}){
   const roomModule=await import("./hub-rooms-3d.js?v=20261116-7");
   let desiredOrigin=new THREE.Vector3(),origin=new THREE.Vector3(),journey=null;
   const rooms=roomModule.createRoomSystem(THREE,{scene,group,root,mats,colors,clickTargets,reduced,onNavigate:enterRoom});
+  bot.visible=false; // Own avatar is now the animated, skin-equipped Probot controlled by the support user.
   walls.visible=false;roof.visible=false;central.visible=false;stars.visible=false;
   mats.floor.color.set(0xc9dce4);mats.dark.color.set(0x233b50);
   const sunlight=new THREE.DirectionalLight(0xfff0d7,2.4);sunlight.position.set(-32,60,45);scene.add(sunlight);
   const decoModule=await import("./hub-office-decor.js?v=20261116-7");
   const officeDeco=decoModule.decorateOffice(THREE,{scene,group,root,rooms,mats,clickTargets,stations});
-  const socialModule=await import("./hub-office-social.js?v=20261116-7");
+  const [socialModule,rigModule,voiceModule]=await Promise.all([
+    import("./hub-office-social.js?v=20261116-8"),
+    import("./hub-office-probot-rig.js?v=20261116-8"),
+    import("./hub-office-voice.js?v=20261116-8")
+  ]);
   const officeSocial=socialModule.createOfficeSocial(THREE,{
-    root,scene,rooms,getPose:()=>({x:origin.x,z:origin.z,yaw,room:rooms.current}),
-    getSkin:()=>window.SellerProSkins?.active?.(),goRoom:enterRoom
+    root,scene,rooms,
+    getPose:()=>({x:origin.x,z:origin.z,yaw,room:closestRoom(),walking:walkingNow,sitting}),
+    getSkin:()=>window.SellerProSkins?.active?.(),goRoom:enterRoom,
+    createProbotRig:rigModule.createOfficeProbot,
+    createVoice:voiceModule.createOfficeVoice
   });
   function enterRoom(roomId){
+    if(sitting)standUp();
     const dest=rooms.go(roomId);
     const from=origin.clone(),to=dest.origin.clone();
     const hub=new THREE.Vector3(0,0,0);
@@ -322,7 +331,45 @@ export async function createWorld(root,options={}){
     if(real)real.hidden=roomId!=="ares";
   }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
-  const pressed=new Set();let walkTarget=null;
+  const pressed=new Set();let walkTarget=null,walkingNow=false,sitting=false,seatStation=null;
+  function closestRoom(){
+    const list=Object.entries(rooms.rooms).filter(([k,v])=>k!=="hub");
+    if(origin.length()<20)return "hub";
+    return list.sort((a,b)=>Math.hypot(origin.x-a[1].x,origin.z-a[1].z)-Math.hypot(origin.x-b[1].x,origin.z-b[1].z))[0]?.[0]||"hub";
+  }
+  const workUi=document.createElement("div");workUi.className="fx-office-work-actions";workUi.hidden=true;
+  workUi.innerHTML='<span id="fxOfficeWorkInfo">Probot sentado no computador</span><button type="button" id="fxOfficeWorkOpen"><i class="fa-solid fa-desktop"></i> Usar computador</button><button type="button" id="fxOfficeStand"><i class="fa-solid fa-person-walking"></i> Levantar</button>';
+  root.append(workUi);
+  function standUp(){
+    sitting=false;seatStation=null;workUi.hidden=true;desiredDistance=15;officeSocial.playEmote("idle");
+  }
+  function officeInteract(info){
+    if(!info)return;
+    const anchor=info.type==="sit"?info.desk:info.point;
+    if(anchor&&typeof anchor.getWorldPosition==="function"){
+      const local=info.type==="sit"?new THREE.Vector3(0,0,2.05):new THREE.Vector3(0,0,0);
+      anchor.localToWorld(local);
+      desiredOrigin.set(local.x,0,local.z);
+      walkTarget=null;journey=null;
+    }
+    if(info.type==="sit"){
+      sitting=true;walkingNow=false;seatStation=info.station;
+      desiredDistance=8;desiredPitch=-.07;
+      workUi.querySelector("#fxOfficeWorkInfo").textContent="Probot sentado • "+(info.station?.title||"Computador");
+      workUi.hidden=false;officeSocial.playEmote("idle");
+      officeSocial.hint.textContent="Você sentou na mesa de suporte. Use o computador ou levante.";
+    }else if(info.type==="coffee"){
+      standUp();officeSocial.playEmote("coffee");
+      officeSocial.hint.textContent="☕ Café servido! O Probot está tomando uma pausa.";
+    }else if(info.type==="dance"){
+      standUp();officeSocial.playEmote("dance");
+      officeSocial.hint.textContent="🕺 Probot entrou na pista e começou a dançar!";
+    }
+  }
+  workUi.querySelector("#fxOfficeWorkOpen").addEventListener("click",()=>{
+    if(seatStation)options.onSelect?.(seatStation,canvas);
+  });
+  workUi.querySelector("#fxOfficeStand").addEventListener("click",standUp);
   const dock=document.createElement("nav");dock.className="fx-world-dock";dock.setAttribute("aria-label","Atalhos dos módulos do universo 3D");
   stations.forEach(s=>{
     const button=document.createElement("button");button.type="button";button.textContent=s.title;
@@ -371,12 +418,13 @@ export async function createWorld(root,options={}){
     pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
     ray.setFromCamera(pointer,camera);
     const hit=ray.intersectObjects(clickTargets,false)[0];
-    if(hit?.object?.userData?.room)enterRoom(hit.object.userData.room);
+    if(hit?.object?.userData?.officeInteraction)officeInteract(hit.object.userData.officeInteraction);
+    else if(hit?.object?.userData?.room)enterRoom(hit.object.userData.room);
     else if(hit?.object?.userData?.station)selectStation(hit.object.userData.station);
     else {
       const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
       const ground=new THREE.Vector3();
-      if(ray.ray.intersectPlane(plane,ground))walkTarget={x:ground.x,z:ground.z};
+      if(ray.ray.intersectPlane(plane,ground)){if(sitting)standUp();walkTarget={x:ground.x,z:ground.z};}
     }
   }
   function onWheel(e){
@@ -403,6 +451,7 @@ export async function createWorld(root,options={}){
     if(["w","a","s","d","arrowleft","arrowright","arrowup","arrowdown","shift","e"].includes(key)){
       if(key!=="shift")e.preventDefault();
       pressed.add(key);
+      if(sitting&&["w","a","s","d"].includes(key))standUp();
       if(key==="arrowleft")desiredYaw-=.23;
       if(key==="arrowright")desiredYaw+=.23;
       if(key==="arrowup")desiredPitch=Math.max(-.3,desiredPitch-.07);
@@ -456,13 +505,14 @@ export async function createWorld(root,options={}){
     const dt=Math.min((ms-lastFrame)/1000,.07)||.016;lastFrame=ms;worldTime+=dt;
     const f=reduced.matches?1:1-Math.exp(-dt*5.1);
     // Game-like walking: held WASD keys and touch controls animate continuously.
-    if(!journey&&!travel){
+    if(!journey&&!travel&&!sitting){
       const keys=officeSocial.mobileKeys;
       let dx=0,dz=0;
       if(pressed.has("w")||keys.has("w")){dx-=Math.sin(desiredYaw);dz-=Math.cos(desiredYaw);}
       if(pressed.has("s")||keys.has("s")){dx+=Math.sin(desiredYaw);dz+=Math.cos(desiredYaw);}
       if(pressed.has("a")||keys.has("a")){dx+=Math.sin(desiredYaw-Math.PI/2);dz+=Math.cos(desiredYaw-Math.PI/2);}
       if(pressed.has("d")||keys.has("d")){dx+=Math.sin(desiredYaw+Math.PI/2);dz+=Math.cos(desiredYaw+Math.PI/2);}
+      walkingNow=Boolean(dx||dz||walkTarget);
       if(dx||dz){walkTarget=null;const length=Math.hypot(dx,dz);const speed=dt*(pressed.has("shift")?15:9.4);
         moveTo(desiredOrigin.x+dx/length*speed,desiredOrigin.z+dz/length*speed);
       }else if(walkTarget){
@@ -473,6 +523,8 @@ export async function createWorld(root,options={}){
         }else walkTarget=null;
       }
     }
+    if(journey)walkingNow=true;
+    if(sitting)walkingNow=false;
     // Smooth third-person orbit camera over the office. Browser actions remain clickable.
     yaw=THREE.MathUtils.lerp(yaw,desiredYaw,f);
     pitch=THREE.MathUtils.lerp(pitch,desiredPitch,f);
@@ -513,15 +565,7 @@ export async function createWorld(root,options={}){
       officeDeco.update(worldTime);
     }
     officeSocial.tick(worldTime,dt,camera);
-    // The in-office Probot companion remains to the side of the camera.
-    robotDesired.set(origin.x+Math.sin(yaw)*Math.max(2.2,distance+2.1)+Math.cos(yaw)*3.3,1.8,origin.z+Math.cos(yaw)*Math.max(2.2,distance+2.1)-Math.sin(yaw)*3.3);
-    bot.position.lerp(robotDesired,Math.min(1,dt*3.2));
-    bot.position.y=1.53+(!reduced.matches?Math.abs(Math.sin(worldTime*4))*.19:0);
-    bot.rotation.y=yaw+Math.PI+.23;
-    leftEye.position.x=-.245+Math.sin(worldTime*.7)*.016;
-    rightEye.position.x=.245+Math.sin(worldTime*.7)*.016;
-    arms[0].rotation.z=Math.sin(worldTime*5)*.31;
-    arms[1].rotation.z=-Math.sin(worldTime*5+.9)*.38;
+    // Animated user-controlled Probot is rendered by the social rig, not a follower.
     if(travel){
       travel.remaining-=dt;
       if(travel.remaining<=0){
@@ -542,8 +586,9 @@ export async function createWorld(root,options={}){
     raf=requestAnimationFrame(animate);
     void officeSocial.start();
   }
-  function stop(){active=false;pressed.clear();walkTarget=null;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;void officeSocial.stop();}
+  function stop(){active=false;walkingNow=false;pressed.clear();walkTarget=null;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;void officeSocial.stop();}
   function recenter(){
+    if(sitting)standUp();
     travel=null;enterRoom("hub");desiredPitch=.03;
     dock.querySelectorAll("button").forEach(btn=>btn.disabled=false);
   }
@@ -563,7 +608,7 @@ export async function createWorld(root,options={}){
         materials.forEach(m=>{if(m.map)m.map.dispose();m.dispose();});
       }
     });
-    officeSocial.dispose();officeDeco.dispose();rooms.dispose();renderer.dispose();canvasWrap.remove();dock.remove();
+    officeSocial.dispose();officeDeco.dispose();rooms.dispose();workUi.remove();renderer.dispose();canvasWrap.remove();dock.remove();
   }
   window.addEventListener("pagehide",dispose,{once:true});
   // Clicking panel focuses and flies toward it; keyboard dock remains available.
