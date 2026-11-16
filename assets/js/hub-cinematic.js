@@ -19,7 +19,7 @@ const palettes={
   magma:{name:"Pôr do Sol",accent:"#ff7050",bg:"#220e1b"},
   bright:{name:"Branco Premium",accent:"#ef8b2f",bg:"#edf4fb"}
 };
-const defaultPrefs={palette:"original",accent:"#ff9900",bg:"#081321",intensity:"intense",sound:false,volume:32,companion:true,glow:70,particle:true};
+const defaultPrefs={palette:"original",accent:"#ff9900",bg:"#081321",intensity:"intense",sound:false,volume:32,companion:true,glow:70,particle:true,start3d:false};
 const achievements={
   explorer:{icon:"fa-compass",title:"Explorador",detail:"Visitou o universo 3D",xp:60},
   navigator:{icon:"fa-wand-magic-sparkles",title:"Viagem Estelar",detail:"Usou um portal entre módulos",xp:35},
@@ -135,6 +135,7 @@ function applyPrefs(){
   const ca=$("#fxFxCompanion");if(ca)ca.checked=Boolean(prefs.companion);
   const gl=$("#fxGlow");if(gl)gl.value=String(prefs.glow);
   const co=$("#fxFxConfetti");if(co)co.checked=Boolean(prefs.particle);
+  const st=$("#fxStart3d");if(st)st.checked=Boolean(prefs.start3d);
   const vol=$("#fxVolume");if(vol)vol.value=String(prefs.volume);
   const lvl=$("#fxIntensity");if(lvl)lvl.value=prefs.intensity;
   const accentEl=$("#fxAccent"),bgEl=$("#fxBg");
@@ -403,7 +404,8 @@ function initPanels(){
    '<section class="fx-group"><h3>02 • Personalize as cores</h3><div class="fx-color-fields"><label class="fx-color-field"><input type="color" id="fxAccent" value="#ff9900"><span>Cor principal</span></label><label class="fx-color-field"><input type="color" id="fxBg" value="#081321"><span>Cor de fundo</span></label></div></section>'+
    '<section class="fx-group"><h3>03 • Movimento e efeitos</h3>'+
    '<label class="fx-setting-row"><span>Intensidade das animações<small>Adapte à potência do seu aparelho</small></span><select id="fxIntensity"><option value="intense">Cinematográfico</option><option value="low">Leve</option><option value="off">Desligado</option></select></label>'+
-   '<label class="fx-setting-row"><span>Probot companheiro<small>Anda, voa e conversa pela tela</small></span><input id="fxFxCompanion" type="checkbox" checked></label>'+
+   '<label class="fx-setting-row"><span>Probot companheiro<small>Anda, voa e conversa pela tela</small></span><input id="fxFxCompanion" type="checkbox" checked></label>'+ 
+   '<label class="fx-setting-row"><span>Entrar no Universo 3D ao abrir o HUB<small>Experiência imersiva como tela inicial</small></span><input id="fxStart3d" type="checkbox"></label>'+
    '<label class="fx-setting-row"><span>Partículas e explosões<small>Cliques, portais e vitórias</small></span><input id="fxFxConfetti" type="checkbox" checked></label>'+
    '<label class="fx-setting-row"><span>Brilho do cenário<small>Intensidade das iluminações</small></span><input id="fxGlow" type="range" min="0" max="100" value="70"></label></section>'+
    '<section class="fx-group"><h3>04 • Paisagem sonora</h3><p>Todos os sons são originais, gerados no navegador, e começam somente após sua escolha.</p>'+
@@ -442,6 +444,7 @@ function initPanels(){
   });
   $("#fxIntensity").addEventListener("change",e=>{prefs.intensity=e.target.value;persist();toast("Animações: "+e.target.selectedOptions[0].textContent);});
   $("#fxFxCompanion").addEventListener("change",e=>{prefs.companion=e.target.checked;persist();});
+  $("#fxStart3d").addEventListener("change",e=>{prefs.start3d=e.target.checked;persist();toast(prefs.start3d?"Próxima visita: abertura no Universo 3D":"Início no painel tradicional","fa-cube");});
   $("#fxFxConfetti").addEventListener("change",e=>{prefs.particle=e.target.checked;persist();});
   $("#fxGlow").addEventListener("input",e=>{prefs.glow=Number(e.target.value);persist();});
   $("#fxFxSound").addEventListener("change",e=>{prefs.sound=e.target.checked;persist();if(prefs.sound)sound("win");});
@@ -705,6 +708,16 @@ function start(){
     const m={a:"attack",d:"defend",c:"charge"}[e.key.toLowerCase()];if(m){e.preventDefault();battleTurn(m);}
   });
   initWorld();bindNavigation();physics();initKineticEasterEggs();initProgress();initChatExtras();
+  const heroActions=$(".cc-hero-actions");
+  if(heroActions){
+    const enter=el("button","cc-button-primary fx-hero-world");
+    enter.type="button";enter.innerHTML='<i class="fa-solid fa-cube"></i><span>Entrar no universo 3D</span><i class="fa-solid fa-arrow-right"></i>';
+    enter.addEventListener("click",openWorld);
+    heroActions.prepend(enter);
+  }
+  if(prefs.start3d){
+    document.addEventListener("sellerpro:ready",()=>setTimeout(()=>{if(document.visibilityState==="visible")openWorld();},550),{once:true});
+  }
   applyPrefs();paintXp();canvasResize();
   window.addEventListener("resize",canvasResize,{passive:true});
   document.addEventListener("visibilitychange",()=>{if(document.hidden){if(sparksRaf)cancelAnimationFrame(sparksRaf);sparksRaf=0;sparks=[];fxCtx?.clearRect(0,0,innerWidth,innerHeight);}else if(worldOpen)worldAPI?.start?.();});
