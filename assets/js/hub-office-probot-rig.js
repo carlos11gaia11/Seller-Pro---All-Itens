@@ -46,6 +46,19 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
   });
   // Branded shoulder emblem glows with the active skin.
   const patch=mesh(new THREE.OctahedronGeometry(.10,0),highlight,-.35,1.34,.36);
+  // Cosmetic silhouette variations: crown, visor, hero cape, and coffee mug.
+  const crown=new THREE.Group();headPivot.add(crown);crown.position.set(0,.82,0);
+  bx(.94,.12,.46,highlight,0,0,0,crown);
+  [-.32,0,.32].forEach((x,i)=>{
+    const tip=mesh(new THREE.ConeGeometry(.16,i===1?.45:.31,7),highlight,x,i===1?.26:.20,0,crown);
+  });
+  const visor=bx(1.17,.48,.07,trim,0,.29,.51,headPivot);visor.visible=false;
+  const cape=new THREE.Group();cape.position.set(0,1.45,-.32);figure.add(cape);
+  const fabric=bx(.83,1.12,.07,highlight,0,-.58,-.10,cape);
+  const cup=new THREE.Group();armGroups[1].add(cup);cup.position.set(.04,-.56,.15);
+  mesh(new THREE.CylinderGeometry(.14,.12,.27,10),white,0,0,.08,cup);
+  const handle=mesh(new THREE.TorusGeometry(.095,.025,6,12),trim,.16,.02,.09,cup);
+  handle.rotation.y=Math.PI/2;cup.visible=false;
   let label=null,labelTexture=null;
   if(name){
     const c=document.createElement("canvas");c.width=512;c.height=128;
@@ -62,9 +75,13 @@ export function createOfficeProbot(THREE,{scene,name="Probot",skin=null}={}){
     base.color.set(s.shell||"#f4debc");side.color.set(s.shade||"#dfad83");trim.color.set(s.rim||"#92bad1");
     face.color.set(s.face||"#102b43");eye.color.set(s.eyes||"#8cfff1");eye.emissive.copy(eye.color);
     highlight.color.set(s.accent||"#ffae61");highlight.emissive.copy(highlight.color);
+    crown.visible=["golden","hub-legend"].includes(s.id);
+    visor.visible=["astronaut","hologram","diamond","cyber-ninja"].includes(s.id);
+    cape.visible=["samurai","dragon","phoenix","hub-legend"].includes(s.id);
   }
   function animate(t,{walking=false,emote="idle",sitting=false,reduced=false}={}){
     const speed=walking?11:3,run=reduced?0:Math.sin(t*speed),sway=reduced?0:Math.sin(t*1.9);
+    cup.visible=emote==="coffee";
     figure.position.y=0;figure.rotation.set(0,0,0);
     headPivot.rotation.set(0,0,0);
     armGroups.forEach((arm,i)=>{arm.rotation.set(0,0,0);});
