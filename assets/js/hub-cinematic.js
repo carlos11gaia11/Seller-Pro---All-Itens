@@ -151,7 +151,7 @@ function initShell(){
   if(top&&topTarget){
     const bar=el("div","fx-top-actions");
     bar.innerHTML='<button class="fx-top-button fx-world-cta" id="fxEnterWorld" type="button" title="Explorar ambiente 3D"><i class="fa-solid fa-cube"></i><span>Explorar 3D</span><span class="fx-tiny">NOVO</span></button>'+
-      '<button class="fx-top-button" id="fxBattleLaunch" type="button" title="Batalha contra o Probot"><i class="fa-solid fa-gamepad"></i><span>Batalha</span></button>'+
+
       '<button class="fx-top-button" id="fxPersonalize" type="button" title="Personalizar HUB"><i class="fa-solid fa-sliders"></i><span>Personalizar</span></button>';
     top.insertBefore(bar,topTarget);
   }
@@ -212,7 +212,7 @@ function drawSparks(){
 }
 function kinetic(){
   if(isReduced())return;
-  const nodes=$$(".cc-intro h1 span,.cc-hero h2 em");
+  const nodes=$(".cc-intro h1 span");
   nodes.forEach(node=>{
     if(node.dataset.fxKinetic)return;
     const str=node.textContent;
@@ -457,15 +457,15 @@ function initPanels(){
 }
 function battleMarkup(){
   battle=el("div","fx-battle-backdrop");battle.id="fxBattle";
-  battle.innerHTML='<section class="fx-battle" role="dialog" aria-modal="true" aria-labelledby="fxBattleTitle">'+
-    '<div class="fx-battle-head"><div><span>SELLER PRO ARENA • MODO DIVERTIDO</span><h2 id="fxBattleTitle">Batalha contra o Probot</h2></div><button class="fx-dismiss" id="fxBattleClose" type="button" aria-label="Fechar batalha"><i class="fa-solid fa-xmark"></i></button></div>'+
+  battle.innerHTML='<section class="fx-battle" role="region" aria-labelledby="fxBattleTitle">'+
+    '<div class="fx-battle-head"><div><span>SELLER PRO ARENA • MODO DIVERTIDO</span><h2 id="fxBattleTitle">Batalha contra o Probot</h2></div><button class="fx-dismiss" id="fxBattleClose" type="button" aria-label="Voltar aos jogos"><i class="fa-solid fa-xmark"></i></button></div>'+
     '<div class="fx-battle-arena"><div class="fx-fighter player" id="fxPlayer"><div class="fx-fighter-emoji" aria-hidden="true">🧑‍🚀</div><strong>Você</strong><small>Guardião do HUB</small></div><span class="fx-versus">VS</span><div class="fx-fighter robot" id="fxOpponent"><div class="fx-fighter-emoji" aria-hidden="true">🤖</div><strong>Probot</strong><small>Mestre das missões</small></div></div>'+
     '<div class="fx-bars"><div class="fx-health"><div class="fx-health-row"><strong>VOCÊ</strong><span id="fxHpUserText">100 / 100</span></div><div class="fx-health-meter"><span id="fxHpUser" style="--hp:100%"></span></div></div><div class="fx-health robot"><div class="fx-health-row"><strong>PROBOT</strong><span id="fxHpBotText">100 / 100</span></div><div class="fx-health-meter"><span id="fxHpBot" style="--hp:100%"></span></div></div></div>'+
     '<div class="fx-battle-log" id="fxBattleLog" aria-live="polite">Escolha uma ação! Derrote o Probot com combos e habilidades.</div>'+
     '<div class="fx-battle-controls"><button type="button" data-fx-action="attack"><i class="fa-solid fa-bolt"></i> Raio [A]</button><button type="button" data-fx-action="defend"><i class="fa-solid fa-shield"></i> Escudo [D]</button><button type="button" data-fx-action="charge"><i class="fa-solid fa-fire-flame-curved"></i> Energia [C]</button></div>'+
     '<button type="button" class="fx-battle-retry" id="fxBattleRestart" hidden><i class="fa-solid fa-arrow-rotate-left"></i> Nova batalha</button>'+
     '<div class="fx-battle-footnote">Minijogo recreativo, sem compras e sem impacto nas tarefas. Teclas A, D e C disponíveis.</div></section>';
-  document.body.append(battle);
+  ($("#fxBattleMount")||document.body).append(battle);
 }
 let game=null;
 const battleRandom=(min,max)=>min+Math.floor(Math.random()*(max-min+1));
@@ -532,19 +532,28 @@ function battleTurn(action){
   },650);
 }
 function startBattle(){
+  if(!battle||$("#fxBattleScreen")?.hidden)return;
   if(worldOpen)closeWorld();
   game=null;resetBattle();battle.classList.add("is-open");
   document.body.classList.add("fx-battling");
-  sound("portal");setTimeout(()=>$("#fxBattleClose")?.focus(),30);
+  const activeSkin=window.SellerProSkins?.active?.();
+  const opponent=$("#fxOpponent .fx-fighter-emoji");
+  if(activeSkin&&opponent)opponent.textContent="🤖"+(activeSkin.icon==="🤖"?"":activeSkin.icon);
+  sound("robot");
 }
-function closeBattle(){
+function stopBattle(){
   if(!battle)return;
   battle.classList.remove("is-open");document.body.classList.remove("fx-battling");
-  game=null;$("#fxBattleLaunch")?.focus();
+  game=null;
+}
+function closeBattle(){
+  stopBattle();
+  window.SellerProGames?.show?.("truck");
+  $("#fxChooseTruck")?.focus();
 }
 function initBattle(){
   battleMarkup();
-  $("#fxBattleLaunch")?.addEventListener("click",startBattle);
+  /* Batalha disponível apenas dentro da aba secreta Jogos. */
   $("#fxBattleClose").addEventListener("click",closeBattle);
   $("#fxBattleRestart").addEventListener("click",resetBattle);
   $$("[data-fx-action]",battle).forEach(btn=>btn.addEventListener("click",()=>battleTurn(btn.dataset.fxAction)));
@@ -646,8 +655,7 @@ const worldStations=[
   {id:"lojas",title:"LOJA PRONTA",icon:"fa-store",href:"lojas-prontas.html",detail:"Evolução dos projetos"},
   {id:"day",title:"MISSÕES DIÁRIAS",icon:"fa-list-check",view:"day",detail:"Checklist e progresso"},
   {id:"stock",title:"FBA / ESTOQUE",icon:"fa-boxes-stacked",href:"estoque.html",detail:"Logística e inventário"},
-  {id:"academy",title:"ACADEMY",icon:"fa-graduation-cap",href:"videos.html",detail:"Treinamentos"},
-  {id:"games",title:"JOGOS / ARCADE",icon:"fa-gamepad",view:"games",detail:"Desafio do caminhão e quiz Amazon"}
+  {id:"academy",title:"ACADEMY",icon:"fa-graduation-cap",href:"videos.html",detail:"Treinamentos"}
 ];
 function fallbackWorld(){
   if(world.querySelector(".fx-world-fallback"))return;
@@ -707,7 +715,7 @@ function start(){
   if(!$(".cc-hero")||!$("#ccBotActor")||!$(".topbar"))return;
   initShell();initPanels();battleMarkup(); // Initialize battle view before listeners
   // Wire battle interactions after markup exists; do not recreate the dialog.
-  $("#fxBattleLaunch")?.addEventListener("click",startBattle);
+  /* Batalha disponível apenas dentro da aba secreta Jogos. */
   $("#fxBattleClose")?.addEventListener("click",closeBattle);
   $("#fxBattleRestart")?.addEventListener("click",resetBattle);
   $$("[data-fx-action]",battle).forEach(btn=>btn.addEventListener("click",()=>battleTurn(btn.dataset.fxAction)));
@@ -749,7 +757,7 @@ function start(){
     if(!activeFX()||busy||worldOpen||battle?.classList.contains("is-open")||settings?.classList.contains("is-open")||$("#ccAssistantPanel")?.classList.contains("is-open"))return;
     if(Math.random()<.58)sayCompanion(lines[Math.floor(Math.random()*lines.length)],3100);
   },15000);
-  window.SellerProCinematic={openWorld,openBattle:startBattle,openSettings:()=>$("#fxPersonalize")?.click(),portal:runPortal,unlock,sound,readPreferences:()=>({...prefs})};
+  window.SellerProCinematic={openWorld,openBattle:()=>window.SellerProGames?.open?.("battle"),beginBattleInGames:startBattle,stopBattle,openSettings:()=>$("#fxPersonalize")?.click(),portal:runPortal,unlock,sound,readPreferences:()=>({...prefs})};
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();
