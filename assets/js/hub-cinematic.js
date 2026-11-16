@@ -19,7 +19,7 @@ const palettes={
   magma:{name:"Pôr do Sol",accent:"#ff7050",bg:"#220e1b"},
   bright:{name:"Branco Premium",accent:"#ef8b2f",bg:"#edf4fb"}
 };
-const defaultPrefs={palette:"original",accent:"#ff9900",bg:"#081321",intensity:"intense",sound:false,volume:32,companion:true,glow:70,particle:true,start3d:false};
+const defaultPrefs={palette:"original",accent:"#ff9900",bg:"#081321",intensity:"intense",sound:false,volume:32,companion:false,glow:70,particle:true,start3d:false};
 const achievements={
   explorer:{icon:"fa-compass",title:"Explorador",detail:"Visitou o universo 3D",xp:60},
   navigator:{icon:"fa-wand-magic-sparkles",title:"Viagem Estelar",detail:"Usou um portal entre módulos",xp:35},
@@ -132,7 +132,7 @@ function applyPrefs(){
   document.documentElement.style.setProperty("--fx-glow",String(clamp(prefs.glow/100,0,1)));
   if(companion)companion.classList.toggle("is-hidden",!prefs.companion||worldOpen);
   const s=$("#fxFxSound");if(s)s.checked=Boolean(prefs.sound);
-  const ca=$("#fxFxCompanion");if(ca)ca.checked=Boolean(prefs.companion);
+  prefs.companion=false;
   const gl=$("#fxGlow");if(gl)gl.value=String(prefs.glow);
   const co=$("#fxFxConfetti");if(co)co.checked=Boolean(prefs.particle);
   const st=$("#fxStart3d");if(st)st.checked=Boolean(prefs.start3d);
@@ -175,7 +175,9 @@ function initShell(){
   const layer=el("div","fx-portal");layer.id="fxPortal";layer.setAttribute("aria-hidden","true");
   layer.innerHTML='<div class="fx-portal-grid"></div><div class="fx-portal-vortex"><div class="fx-portal-core"></div></div>'+
     '<div class="fx-portal-flight"><span class="fx-portal-face"></span></div>'+
-    '<div class="fx-portal-text"><small>SELLER PRO • NAVEGAÇÃO</small><strong id="fxPortalTitle">ABRINDO PORTAL...</strong></div>'+
+    '<div class="fx-wipe"><div class="fx-wipe-panel left"></div><div class="fx-wipe-panel right"></div><div class="fx-wipe-scanline"></div></div>'+
+    '<div class="fx-portal-text"><small>SELLER PRO • TRANSIÇÃO DE MÓDULO</small><strong id="fxPortalTitle">ABRINDO MÓDULO...</strong></div>'+
+    '<div class="fx-wipe-label">OPERAÇÃO CONECTADA</div>'+
     '<div class="fx-portal-chart">'+[35,67,52,88,60,97,76].map((v,i)=>'<i style="--h:'+v+'px;--d:'+i*.055+'s"></i>').join("")+'</div>'+
     '<div class="fx-portal-tickets">'+Array.from({length:7},(_,i)=>'<div class="fx-ticket" style="--x:'+(8+i*13)+'%;--y:'+(17+(i*29)%58)+'%;--d:'+(i*.06)+'s;--rot:'+(i%2?'-14':'12')+'deg"><i class="fa-regular fa-file-lines"></i> Ticket #'+(1200+i*73)+'</div>').join("")+'</div>';
   document.body.append(layer);portal=layer;
@@ -242,7 +244,7 @@ function runPortal(target,done){
   $("#fxPortalTitle").textContent=label;
   sound("portal");
   const button=target?.getBoundingClientRect();
-  if(button&&button.width)flyCompanion(button.left+button.width/2,button.top+Math.min(button.height/2,65),true);
+  /* Transição discreta sem elementos cobrindo o HUB. */
   if(activeFX())burst(innerWidth/2,innerHeight/2,55,kind==="ads"?["#6fffea","#f9c45a","#79caff"]:["#ffa841","#8ed5ff","#e4bdff"]);
   setTimeout(()=>{
     try{done();}finally{
@@ -274,7 +276,7 @@ function bindNavigation(){
     if(origin.tagName==="A"){
       const href=origin.getAttribute("href")||"";
       if(origin.target==="_blank"||href.startsWith("http")||href.startsWith("mailto:")||href.startsWith("tel:")||origin.hasAttribute("download"))return;
-      if(href.startsWith("#")&&!["#topo","#acessos","#materiais","#sellerproia","#cc-day","#cc-library","#cc-home"].includes(href))return;
+      if(href.startsWith("#")&&!["#topo","#acessos","#materiais","#sellerproia","#cc-day","#cc-library","#cc-home","#cc-games"].includes(href))return;
     }
     const isView=origin.classList.contains("cc-tab")||origin.hasAttribute("data-cc-view")||origin.matches("a[href^='#']");
     const isInternalLink=origin.tagName==="A" && /\.html(?:[?#].*)?$/i.test(origin.getAttribute("href")||"");
@@ -404,7 +406,7 @@ function initPanels(){
    '<section class="fx-group"><h3>02 • Personalize as cores</h3><div class="fx-color-fields"><label class="fx-color-field"><input type="color" id="fxAccent" value="#ff9900"><span>Cor principal</span></label><label class="fx-color-field"><input type="color" id="fxBg" value="#081321"><span>Cor de fundo</span></label></div></section>'+
    '<section class="fx-group"><h3>03 • Movimento e efeitos</h3>'+
    '<label class="fx-setting-row"><span>Intensidade das animações<small>Adapte à potência do seu aparelho</small></span><select id="fxIntensity"><option value="intense">Cinematográfico</option><option value="low">Leve</option><option value="off">Desligado</option></select></label>'+
-   '<label class="fx-setting-row"><span>Probot companheiro<small>Anda, voa e conversa pela tela</small></span><input id="fxFxCompanion" type="checkbox" checked></label>'+ 
+
    '<label class="fx-setting-row"><span>Entrar no Universo 3D ao abrir o HUB<small>Experiência imersiva como tela inicial</small></span><input id="fxStart3d" type="checkbox"></label>'+
    '<label class="fx-setting-row"><span>Partículas e explosões<small>Cliques, portais e vitórias</small></span><input id="fxFxConfetti" type="checkbox" checked></label>'+
    '<label class="fx-setting-row"><span>Brilho do cenário<small>Intensidade das iluminações</small></span><input id="fxGlow" type="range" min="0" max="100" value="70"></label></section>'+
@@ -443,7 +445,7 @@ function initPanels(){
     prefs.palette="custom";prefs.bg=e.target.value;persist();unlock("custom");
   });
   $("#fxIntensity").addEventListener("change",e=>{prefs.intensity=e.target.value;persist();toast("Animações: "+e.target.selectedOptions[0].textContent);});
-  $("#fxFxCompanion").addEventListener("change",e=>{prefs.companion=e.target.checked;persist();});
+  /* Mascote flutuante removido: Probot continua no chat e no universo 3D. */
   $("#fxStart3d").addEventListener("change",e=>{prefs.start3d=e.target.checked;persist();toast(prefs.start3d?"Próxima visita: abertura no Universo 3D":"Início no painel tradicional","fa-cube");});
   $("#fxFxConfetti").addEventListener("change",e=>{prefs.particle=e.target.checked;persist();});
   $("#fxGlow").addEventListener("input",e=>{prefs.glow=Number(e.target.value);persist();});
@@ -692,12 +694,12 @@ function closeWorld(){
   if(!worldOpen)return;
   worldOpen=false;world.classList.remove("is-open");world.setAttribute("aria-hidden","true");
   document.body.classList.remove("fx-world-active");worldAPI?.stop?.();
-  if(prefs.companion)companion?.classList.remove("is-hidden");
+  /* Nenhum mascote flutuante sobre a interface. */
   $("#fxEnterWorld")?.focus();
 }
 function start(){
   if(!$(".cc-hero")||!$("#ccBotActor")||!$(".topbar"))return;
-  initShell();initCompanion();initPanels();battleMarkup(); // Initialize battle view before listeners
+  initShell();initPanels();battleMarkup(); // Initialize battle view before listeners
   // Wire battle interactions after markup exists; do not recreate the dialog.
   $("#fxBattleLaunch")?.addEventListener("click",startBattle);
   $("#fxBattleClose")?.addEventListener("click",closeBattle);
