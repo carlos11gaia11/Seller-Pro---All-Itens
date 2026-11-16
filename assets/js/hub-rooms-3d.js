@@ -5,14 +5,14 @@ export function createRoomSystem(THREE,opts){
   const {scene,group,root,mats,colors,clickTargets}=opts;
   const roomMap={
     hub:{title:"Recepção Central",x:0,z:0,yaw:0,detail:"Escritório Seller Pro • área compartilhada"},
-    control:{title:"Sala de Controle Geral",x:0,z:-49,yaw:Math.PI,detail:"Monitores interativos • operação"},
-    meeting:{title:"Sala de Reuniões",x:0,z:-98,yaw:Math.PI,detail:"Agenda • reuniões e calls"},
-    academy:{title:"Academy & Treinamento",x:0,z:49,yaw:0,detail:"Cursos • vídeos • formação"},
-    lojas:{title:"Estúdio Loja Pronta",x:0,z:98,yaw:0,detail:"Projetos e implantação de lojas"},
-    stock:{title:"Armazém de Estoque",x:49,z:0,yaw:Math.PI/2,detail:"Estantes, caixas, esteira e docas"},
-    ads:{title:"Laboratório ADS",x:98,z:0,yaw:Math.PI/2,detail:"Gráficos e campanhas patrocinadas"},
-    ares:{title:"Sala ARES 3D",x:-49,z:0,yaw:-Math.PI/2,detail:"Tickets ilustrativos • ARES real preservado"},
-    support:{title:"Escritório dos Suportes",x:-98,z:0,yaw:-Math.PI/2,detail:"Mesas da equipe • sellers"}
+    control:{title:"Sala de Controle Geral",x:0,z:-49,yaw:0,detail:"Monitores interativos • operação"},
+    meeting:{title:"Sala de Reuniões",x:0,z:-98,yaw:0,detail:"Agenda • reuniões e calls"},
+    academy:{title:"Academy & Treinamento",x:0,z:49,yaw:Math.PI,detail:"Cursos • vídeos • formação"},
+    lojas:{title:"Estúdio Loja Pronta",x:0,z:98,yaw:Math.PI,detail:"Projetos e implantação de lojas"},
+    stock:{title:"Armazém de Estoque",x:49,z:0,yaw:-Math.PI/2,detail:"Estantes, caixas, esteira e docas"},
+    ads:{title:"Laboratório ADS",x:98,z:0,yaw:-Math.PI/2,detail:"Gráficos e campanhas patrocinadas"},
+    ares:{title:"Sala ARES 3D",x:-49,z:0,yaw:Math.PI/2,detail:"Tickets ilustrativos • ARES real preservado"},
+    support:{title:"Escritório dos Suportes",x:-98,z:0,yaw:Math.PI/2,detail:"Mesas da equipe • sellers"}
   };
   const visualGroups=[],motion=[],allMaterials=[],createdTextures=[];
   const destinations={
@@ -268,7 +268,7 @@ export function createRoomSystem(THREE,opts){
     bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.room===current)));
     selectedLabel.textContent=room.title+" • "+room.detail;
     notice.textContent=current==="ares"?"ARES 3D é uma simulação. Os chamados reais continuam em ares.html.":"Arraste a câmera, use W/A/S/D ou clique nos painéis para explorar.";
-    return {origin:new THREE.Vector3(room.x,0,room.z),yaw:room.yaw,distance:current==="hub"?4.5:4.5};
+    return {origin:new THREE.Vector3(room.x,0,room.z),yaw:room.yaw,distance:current==="hub"?16:13};
   };
   const update=(t,dt,progress)=>{
     if(progress>=.5)hologram.material.emissiveIntensity=.35+progress*.15;
