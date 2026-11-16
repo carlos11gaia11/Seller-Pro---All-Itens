@@ -120,3 +120,7 @@
 @media(max-width:720px){.fx-room-nav{bottom:142px;width:calc(100vw - 18px);max-width:calc(100vw - 18px);overflow-x:auto;justify-content:flex-start;scrollbar-width:thin;gap:3px;border-radius:12px}.fx-room-nav button{min-height:36px;padding:0 10px;font-size:.62rem;flex:none}.fx-room-notice{bottom:189px;font-size:.58rem;width:calc(100vw - 24px)}.fx-room-caption{top:74px;font-size:.6rem;max-width:90vw}.fx-search-suggest{max-width:calc(100vw - 35px);width:calc(100vw - 35px);left:-8px}.fx-world-actions .fx-world-real-link{min-height:35px;padding:0 8px}.fx-world-hud .fx-world-brand span{font-size:.55rem}.fx-world-actions button{padding:0 9px}.fx-world-actions button i{display:none}}
 @media(max-width:425px){.fx-room-nav button span{font-size:.58rem}.fx-world-actions .fx-world-real-link{font-size:.6rem}.fx-world-actions button{font-size:.58rem}}
 @media(prefers-reduced-motion:reduce){.fx-search-suggest,.fx-search-result,.fx-bot-action,.fx-room-nav button,.fx-room-caption{animation:none!important;transition:none!important}}
+
+/* Unobstructed workspace: Probot is opened from the header or hero, never a floating overlay. */
+.cc-assistant-fab{display:none!important}
+@media(max-width:720px){.cc-top-assistant{display:flex!important;flex:none}.cc-top-assistant i{font-size:1rem}}
