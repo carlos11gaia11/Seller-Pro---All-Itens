@@ -1,0 +1,113 @@
+/* Seller Pro HUB 8 — entrance timing and rich, playable 3D office controls. */
+@keyframes spHeroStageEntrance{
+  0%{clip-path:inset(0 0 100% 0);transform:translateY(22px);filter:blur(8px)}
+  70%{clip-path:inset(0 0 0 0);filter:blur(0)}
+  100%{clip-path:inset(0 0 0 0);transform:translateY(0);filter:blur(0)}
+}
+.cc-hero h2 .cc-hero-visible-title{
+  /* The previous opacity:1!important caused the hero tagline to appear before the HUB. */
+  animation:spHeroStageEntrance .8s cubic-bezier(.18,.9,.23,1) 1.08s both!important;
+  transform-origin:left bottom;
+  clip-path:inset(0 0 100% 0);
+  white-space:normal;
+  contain:paint;
+}
+@media(prefers-reduced-motion:reduce){
+  .cc-hero h2 .cc-hero-visible-title{animation:none!important;clip-path:none!important;filter:none!important;transform:none!important}
+}
+.fx-office-work-actions{
+  position:absolute;z-index:11;left:50%;bottom:154px;transform:translateX(-50%);
+  width:max-content;max-width:calc(100vw - 30px);
+  display:flex;align-items:center;justify-content:center;gap:9px;padding:11px;
+  border-radius:15px;background:rgba(11,31,49,.95);border:1px solid rgba(247,179,97,.42);
+  backdrop-filter:blur(14px);box-shadow:0 18px 50px rgba(5,20,34,.3);color:#f4e4d7
+}
+.fx-office-work-actions[hidden]{display:none!important}
+.fx-office-work-actions span{font-size:.67rem;font-weight:800;max-width:180px;line-height:1.3}
+.fx-office-work-actions button{
+  border:1px solid rgba(255,184,94,.33);background:rgba(247,174,77,.17);color:#f4e8de;
+  border-radius:11px;min-height:38px;padding:0 11px;white-space:nowrap;
+  cursor:pointer;font-weight:870;font-size:.69rem
+}
+.fx-office-work-actions button:hover{background:rgba(247,174,77,.32);border-color:#ffcb8d}
+.fx-office-work-actions button i{color:#ffc986;margin-right:6px}
+.fx-office-skin-toggle{
+  position:absolute;z-index:11;left:22px;top:93px;display:inline-flex;align-items:center;gap:8px;
+  min-height:40px;padding:0 13px;border:1px solid rgba(249,185,110,.48);
+  border-radius:12px;background:rgba(10,31,49,.92);color:#fff1dd;
+  cursor:pointer;font-weight:890;font-size:.69rem;
+  box-shadow:0 8px 28px rgba(0,0,0,.2);backdrop-filter:blur(12px)
+}
+.fx-office-skin-toggle:hover,.fx-office-skin-toggle:focus-visible{background:rgba(255,156,42,.28);outline:2px solid rgba(255,186,95,.3)}
+.fx-office-skin-toggle i{color:#ffbb6b}
+.fx-office-skin-panel{
+  position:absolute;z-index:15;left:22px;top:146px;width:min(380px,calc(100vw - 26px));
+  max-height:min(70vh,570px);overflow-y:auto;background:rgba(6,23,39,.97);
+  color:#f5f8fa;border:1px solid rgba(255,193,116,.34);border-radius:19px;
+  box-shadow:0 18px 60px rgba(0,0,0,.36);padding:14px;backdrop-filter:blur(22px)
+}
+.fx-office-skin-panel[hidden]{display:none!important}
+.fx-office-skin-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fx-office-skin-head strong{font-size:.81rem}
+.fx-office-skin-head strong i{color:#ffb95f;margin-right:6px}
+.fx-office-skin-head button{
+  font-size:1.4rem;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.18);
+  border-radius:9px;width:32px;height:31px;cursor:pointer
+}
+.fx-office-skin-panel p{font-size:.67rem;line-height:1.5;color:#b5cddb;margin:9px 0}
+.fx-office-skin-panel>small{display:block;color:#a8bac8;font-size:.59rem;line-height:1.5;margin-top:11px}
+.fx-office-skin-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.fx-office-skin-card{
+  min-width:0;display:grid;grid-template-columns:31px 1fr;grid-template-rows:auto auto;
+  align-items:center;gap:2px 7px;padding:10px 9px;text-align:left;cursor:pointer;
+  border:1px solid rgba(163,207,224,.19);border-radius:12px;
+  background:linear-gradient(120deg,rgba(255,255,255,.055),transparent);color:#f5f5f4;
+}
+.fx-office-skin-card span{grid-row:1 / 3;font-size:1.35rem;filter:drop-shadow(0 0 7px var(--skin-color))}
+.fx-office-skin-card strong{font-size:.65rem;line-height:1.3}
+.fx-office-skin-card small{font-size:.59rem;color:#a9c1ce}
+.fx-office-skin-card.is-current{border-color:var(--skin-color);background:rgba(255,180,91,.17)}
+.fx-office-skin-card:not(:disabled):hover{border-color:var(--skin-color);transform:translateY(-1px)}
+.fx-office-skin-card:disabled{opacity:.5;cursor:not-allowed}
+.fx-office-voice{
+  position:absolute;z-index:9;left:22px;bottom:203px;width:min(370px,calc(100vw - 30px));
+  border:1px solid rgba(109,185,209,.34);border-radius:16px;
+  padding:13px;background:rgba(6,28,46,.94);color:#f7f8f9;
+  backdrop-filter:blur(16px);box-shadow:0 12px 36px rgba(3,22,42,.22)
+}
+.fx-office-voice-title{display:grid;gap:4px;margin-bottom:10px}
+.fx-office-voice-title strong{font-size:.73rem;letter-spacing:.04em}
+.fx-office-voice-title i{color:#ffbe77;margin-right:5px}
+.fx-office-voice-title>span{font-size:.63rem;color:#a7c8d8;line-height:1.35}
+.fx-office-voice.is-speaking{border-color:rgba(96,244,173,.54)}
+.fx-office-voice.is-speaking .fx-office-voice-title>span{color:#a2f3c3}
+.fx-office-voice-buttons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.fx-office-voice-buttons button{
+  border:1px solid rgba(255,182,98,.31);border-radius:10px;
+  background:rgba(255,177,90,.13);color:#ffeddd;min-height:36px;
+  font-size:.66rem;font-weight:890;padding:0 11px;cursor:pointer
+}
+.fx-office-voice-buttons button:hover{background:rgba(255,177,90,.28)}
+.fx-office-voice-buttons button[hidden]{display:none!important}
+.fx-office-voice-buttons button i{margin-right:5px;color:#ffd18c}
+.fx-office-voice-roster{display:flex;gap:4px;flex-wrap:wrap;margin-top:9px}
+.fx-office-voice-roster span{font-size:.56rem;border-radius:99px;padding:4px 7px;background:rgba(77,168,148,.16);border:1px solid rgba(77,168,148,.24)}
+.fx-office-voice p{margin:9px 0 0;color:#a4becd;font-size:.58rem;line-height:1.4}
+@media(max-width:1090px){
+  .fx-office-voice{width:270px;bottom:159px;left:10px}
+  .fx-office-skin-toggle{left:10px;top:100px}
+  .fx-office-skin-panel{left:10px;top:147px}
+}
+@media(max-width:700px){
+  .fx-office-skin-toggle{top:60px;left:8px;min-height:33px;padding:0 9px;font-size:.6rem}
+  .fx-office-skin-panel{top:99px;left:8px;max-height:56vh}
+  .fx-office-voice{left:8px;bottom:211px;width:min(260px,64vw);padding:9px;border-radius:12px}
+  .fx-office-voice-title strong{font-size:.63rem}.fx-office-voice-title>span{font-size:.56rem}
+  .fx-office-voice-buttons button{min-height:32px;font-size:.58rem;padding:0 8px}
+  .fx-office-voice p{font-size:.51rem}
+  .fx-office-work-actions{bottom:146px;flex-wrap:wrap;gap:5px}
+  .fx-office-work-actions span{flex-basis:100%;text-align:center;max-width:none}
+  .fx-office-work-actions button{min-height:32px;font-size:.61rem}
+}
+@media(max-height:700px){.fx-office-voice{bottom:118px}.fx-office-work-actions{bottom:111px}.fx-office-skin-panel{max-height:62vh}}
+@media(prefers-reduced-motion:reduce){.fx-office-skin-card{transition:none!important}}
