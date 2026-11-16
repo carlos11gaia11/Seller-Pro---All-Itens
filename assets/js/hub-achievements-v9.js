@@ -141,6 +141,13 @@ function start(){
   },true);
   document.addEventListener("sellerpro:skin-grants-updated",()=>updateAwards(false));
   document.addEventListener("sellerpro:ready",()=>{const prior=key;read();if(prior!==key){emit("login_days",{key:today()});checklistScan();}},{once:true});
+  if(window.SellerProApp?.ready?.then){
+    window.SellerProApp.ready.then(()=>{
+      const prior=key;read();
+      if(prior!==key){emit("login_days",{key:today()});checklistScan();}
+      renderOverview();
+    }).catch(()=>{});
+  }
   window.addEventListener("focus",()=>{read();emit("login_days",{key:today()});});
   updateAwards(false);renderOverview();
 }
