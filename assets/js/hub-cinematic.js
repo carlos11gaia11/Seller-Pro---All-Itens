@@ -625,9 +625,9 @@ function initWorld(){
   world=el("div","fx-world");world.id="fxWorld";world.setAttribute("aria-hidden","true");
   const hud=el("div","fx-world-hud");
   hud.innerHTML='<div class="fx-world-top"><div class="fx-world-brand"><i class="fa-solid fa-cubes-stacked"></i><div><strong>Seller Pro • Universo 3D</strong><span>Central de comando e operações</span></div></div>'+
-    '<div class="fx-world-actions"><button id="fxWorldRecenter" type="button"><i class="fa-solid fa-crosshairs"></i> Centralizar</button><button id="fxWorldClose" type="button"><i class="fa-solid fa-arrow-left"></i> Voltar ao HUB</button></div></div>'+
+    '<div class="fx-world-actions"><a id="fxAresRealLink" class="fx-world-real-link" href="ares.html" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir ARES real</a><button id="fxWorldRecenter" type="button"><i class="fa-solid fa-crosshairs"></i> Voltar à Central</button><button id="fxWorldClose" type="button"><i class="fa-solid fa-arrow-left"></i> Sair do 3D</button></div></div>'+
     '<div class="fx-world-marker" aria-hidden="true"></div>'+
-    '<div class="fx-world-bottom"><div class="fx-world-guidance"><strong>Explore o ambiente</strong>Arraste para olhar • Role para aproximar • Clique nos painéis para viajar. No celular: arraste e toque.</div><div class="fx-world-level" id="fxWorldLevel">ESTÁGIO 1 • BASE OPERACIONAL<small>O cenário evolui com seu checklist.</small></div></div>';
+    '<div class="fx-world-bottom"><div class="fx-world-guidance"><strong>Explore o ambiente</strong>Arraste para olhar • WASD para andar • Role para aproximar • Escolha uma sala para viajar pelos corredores.</div><div class="fx-world-level" id="fxWorldLevel">ESTÁGIO 1 • BASE OPERACIONAL<small>O cenário evolui com seu checklist.</small></div></div>';
   world.append(hud);document.body.append(world);
   $("#fxWorldClose").addEventListener("click",closeWorld);
   $("#fxWorldRecenter").addEventListener("click",()=>worldAPI?.recenter?.());
@@ -670,20 +670,25 @@ function travelStation(station,target){
     }else if(station.href)location.assign(new URL(station.href,location.href).href);
   });
 }
-async function openWorld(){
-  if(worldLoading||worldOpen)return;
+async function openWorld(roomOption){
+  const destination=typeof roomOption==="string"&&["hub","control","stock","ares"].includes(roomOption)?roomOption:null;
+  if(worldLoading||worldOpen){
+    if(destination&&worldAPI)worldAPI.goRoom?.(destination);
+    return;
+  }
   worldOpen=true;world.classList.add("is-open");world.setAttribute("aria-hidden","false");
   document.body.classList.add("fx-world-active");companion?.classList.add("is-hidden");
   sound("portal");unlock("explorer");
-  if(worldAPI){worldAPI.start();return;}
+  if(worldAPI){worldAPI.start();if(destination)worldAPI.goRoom?.(destination);return;}
   worldLoading=true;
   const loading=el("div","fx-world-loading");loading.innerHTML='<i class="fa-solid fa-satellite-dish"></i> Construindo o universo Seller Pro...';
   world.append(loading);
   try{
-    const mod=await import("./hub-world-3d.js?v=20261116-1");
+    const mod=await import("./hub-world-3d.js?v=20261116-5");
     if(!worldOpen)return;
     worldAPI=await mod.createWorld(world,{stations:worldStations,onSelect:travelStation,getProgress:checklistProgress,onSound:sound});
     loading.remove();
+    if(worldAPI&&destination)worldAPI.goRoom?.(destination);
     if(!worldAPI){fallbackWorld();toast("Seu dispositivo está no modo 3D simplificado.","fa-cube");}
   }catch(err){
     loading.remove();if(worldOpen)fallbackWorld();
@@ -718,6 +723,11 @@ function start(){
     enter.type="button";enter.innerHTML='<i class="fa-solid fa-cube"></i><span>Entrar no universo 3D</span><i class="fa-solid fa-arrow-right"></i>';
     enter.addEventListener("click",openWorld);
     heroActions.prepend(enter);
+    const ares3d=el("button","cc-button-ghost fx-ares-3d-entry");
+    ares3d.type="button";ares3d.innerHTML='<i class="fa-solid fa-headset"></i> ARES 3D <small>opcional</small>';
+    ares3d.title="Explorar visualização 3D ilustrativa do ARES, sem alterar o sistema real";
+    ares3d.addEventListener("click",()=>openWorld("ares"));
+    heroActions.append(ares3d);
   }
   if(prefs.start3d){
     document.addEventListener("sellerpro:ready",()=>setTimeout(()=>{if(document.visibilityState==="visible")openWorld();},550),{once:true});
@@ -729,6 +739,9 @@ function start(){
     if(e.key==="Escape"&&worldOpen)closeWorld();
     if(e.key==="Escape"&&battle?.classList.contains("is-open"))closeBattle();
   });
+  // No floating companion: keep the normal HUB fully readable.
+  const oldCompanion=document.getElementById("fxCompanion");
+  if(oldCompanion)oldCompanion.remove();
   // Decorative companion presence: funny short random messages, gated to idle moments.
   const lines=["Promoção? Não! Só um robozinho voando. 😎","Tenho o mapa dos módulos na cabeça!","Você piscou. Eu ganhei uma nova animação.","Psst... já viu o universo 3D?","Se me desafiar, vou lutar com raios de eficiência!","A produtividade está carregando... 100%!"];
   setInterval(()=>{
