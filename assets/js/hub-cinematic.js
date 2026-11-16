@@ -150,7 +150,7 @@ function initShell(){
   const topTarget=$("#ccOpenAssistantTop")||$("#openWhatsNew");
   if(top&&topTarget){
     const bar=el("div","fx-top-actions");
-    bar.innerHTML='<button class="fx-top-button fx-world-cta" id="fxEnterWorld" type="button" title="Explorar ambiente 3D"><i class="fa-solid fa-cube"></i><span>Explorar 3D</span><span class="fx-tiny">NOVO</span></button>'+
+    bar.innerHTML='<button class="fx-top-button fx-world-cta" id="fxEnterWorld" type="button" title="Entrar no escritório 3D"><i class="fa-solid fa-cube"></i><span>Explorar 3D</span><span class="fx-tiny">NOVO</span></button>'+
 
       '<button class="fx-top-button" id="fxPersonalize" type="button" title="Personalizar HUB"><i class="fa-solid fa-sliders"></i><span>Personalizar</span></button>';
     top.insertBefore(bar,topTarget);
@@ -633,10 +633,10 @@ function initChatExtras(){
 function initWorld(){
   world=el("div","fx-world");world.id="fxWorld";world.setAttribute("aria-hidden","true");
   const hud=el("div","fx-world-hud");
-  hud.innerHTML='<div class="fx-world-top"><div class="fx-world-brand"><i class="fa-solid fa-cubes-stacked"></i><div><strong>Seller Pro • Universo 3D</strong><span>Central de comando e operações</span></div></div>'+
+  hud.innerHTML='<div class="fx-world-top"><div class="fx-world-brand"><i class="fa-solid fa-cubes-stacked"></i><div><strong>Seller Pro • Escritório Online 3D</strong><span>Salas, equipe e módulos conectados</span></div></div>'+
     '<div class="fx-world-actions"><a id="fxAresRealLink" class="fx-world-real-link" href="ares.html" hidden><i class="fa-solid fa-arrow-up-right-from-square"></i> Abrir ARES real</a><button id="fxWorldRecenter" type="button"><i class="fa-solid fa-crosshairs"></i> Voltar à Central</button><button id="fxWorldClose" type="button"><i class="fa-solid fa-arrow-left"></i> Sair do 3D</button></div></div>'+
     '<div class="fx-world-marker" aria-hidden="true"></div>'+
-    '<div class="fx-world-bottom"><div class="fx-world-guidance"><strong>Explore o ambiente</strong>Arraste para olhar • WASD para andar • Role para aproximar • Escolha uma sala para viajar pelos corredores.</div><div class="fx-world-level" id="fxWorldLevel">ESTÁGIO 1 • BASE OPERACIONAL<small>O cenário evolui com seu checklist.</small></div></div>';
+    '<div class="fx-world-bottom"><div class="fx-world-guidance"><strong>Explore o ambiente</strong>WASD para caminhar • clique nos monitores para abrir módulos • equipe conectada pelo Firebase.</div><div class="fx-world-level" id="fxWorldLevel">ESTÁGIO 1 • BASE OPERACIONAL<small>O cenário evolui com seu checklist.</small></div></div>';
   world.append(hud);document.body.append(world);
   $("#fxWorldClose").addEventListener("click",closeWorld);
   $("#fxWorldRecenter").addEventListener("click",()=>worldAPI?.recenter?.());
@@ -680,7 +680,7 @@ function travelStation(station,target){
   });
 }
 async function openWorld(roomOption){
-  const destination=typeof roomOption==="string"&&["hub","control","stock","ares"].includes(roomOption)?roomOption:null;
+  const destination=typeof roomOption==="string"&&["hub","control","stock","ares","meeting","academy","lojas","ads","support"].includes(roomOption)?roomOption:null;
   if(worldLoading||worldOpen){
     if(destination&&worldAPI)worldAPI.goRoom?.(destination);
     return;
@@ -690,10 +690,10 @@ async function openWorld(roomOption){
   sound("portal");unlock("explorer");
   if(worldAPI){worldAPI.start();if(destination)worldAPI.goRoom?.(destination);return;}
   worldLoading=true;
-  const loading=el("div","fx-world-loading");loading.innerHTML='<i class="fa-solid fa-satellite-dish"></i> Construindo o universo Seller Pro...';
+  const loading=el("div","fx-world-loading");loading.innerHTML='<i class="fa-solid fa-satellite-dish"></i> Abrindo escritório virtual Seller Pro...';
   world.append(loading);
   try{
-    const mod=await import("./hub-world-3d.js?v=20261116-5");
+    const mod=await import("./hub-world-3d.js?v=20261116-7");
     if(!worldOpen){loading.remove();return;}
     worldAPI=await mod.createWorld(world,{stations:worldStations,onSelect:travelStation,getProgress:checklistProgress,onSound:sound});
     loading.remove();

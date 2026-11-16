@@ -4,12 +4,28 @@
 export function createRoomSystem(THREE,opts){
   const {scene,group,root,mats,colors,clickTargets}=opts;
   const roomMap={
-    hub:{title:"Sala de Controle Geral",x:0,z:0,yaw:0,detail:"Centro de comando • módulos"},
-    control:{title:"Sala de Controle Geral",x:0,z:-49,yaw:Math.PI,detail:"Painéis, radar e indicadores ilustrativos"},
-    stock:{title:"Armazém de Estoque",x:49,z:0,yaw:Math.PI/2,detail:"Estantes, caixas e docas"},
-    ares:{title:"Sala ARES 3D",x:-49,z:0,yaw:-Math.PI/2,detail:"Simulação visual • ARES real preservado"}
+    hub:{title:"Recepção Central",x:0,z:0,yaw:0,detail:"Escritório Seller Pro • área compartilhada"},
+    control:{title:"Sala de Controle Geral",x:0,z:-49,yaw:0,detail:"Monitores interativos • operação"},
+    meeting:{title:"Sala de Reuniões",x:0,z:-98,yaw:0,detail:"Agenda • reuniões e calls"},
+    academy:{title:"Academy & Treinamento",x:0,z:49,yaw:Math.PI,detail:"Cursos • vídeos • formação"},
+    lojas:{title:"Estúdio Loja Pronta",x:0,z:98,yaw:Math.PI,detail:"Projetos e implantação de lojas"},
+    stock:{title:"Armazém de Estoque",x:49,z:0,yaw:-Math.PI/2,detail:"Estantes, caixas, esteira e docas"},
+    ads:{title:"Laboratório ADS",x:98,z:0,yaw:-Math.PI/2,detail:"Gráficos e campanhas patrocinadas"},
+    ares:{title:"Sala ARES 3D",x:-49,z:0,yaw:Math.PI/2,detail:"Tickets ilustrativos • ARES real preservado"},
+    support:{title:"Escritório dos Suportes",x:-98,z:0,yaw:Math.PI/2,detail:"Mesas da equipe • sellers"}
   };
   const visualGroups=[],motion=[],allMaterials=[],createdTextures=[];
+  const destinations={
+    control:{id:"home",view:"home",title:"Visão Geral"},
+    meeting:{id:"meeting",href:"agenda.html",title:"Agenda"},
+    academy:{id:"academy",href:"videos.html",title:"Academy"},
+    lojas:{id:"lojas",href:"lojas-prontas.html",title:"Loja Pronta"},
+    stock:{id:"stock",href:"estoque.html",title:"Estoque"},
+    ads:{id:"ads",href:"ads-informacoes.html",title:"ADS"},
+    ares:{id:"ares",href:"ares.html",title:"ARES"},
+    support:{id:"sellers",href:"lista-treinamento.html",title:"Sellers"}
+  };
+  const register=(mesh,destination)=>{if(mesh&&destination){mesh.userData.station=destination;clickTargets.push(mesh);}return mesh;};
   let current="hub";
   const glow=(color,opacity=1)=>new THREE.MeshBasicMaterial({color,transparent:opacity<1,opacity,side:THREE.DoubleSide});
   const box=(w,h,d,mat,x=0,y=0,z=0,parent=group)=>{
@@ -89,18 +105,23 @@ export function createRoomSystem(THREE,opts){
   createCorridor("control",0,-34.5,0,colors.teal);
   createCorridor("stock",34.5,0,-Math.PI/2,colors.orange);
   createCorridor("ares",-34.5,0,Math.PI/2,colors.purple);
+  createCorridor("meeting",0,-83.5,0,colors.purple);
+  createCorridor("academy",0,34.5,Math.PI,colors.blue);
+  createCorridor("lojas",0,83.5,Math.PI,colors.orange);
+  createCorridor("ads",83.5,0,-Math.PI/2,colors.teal);
+  createCorridor("support",-83.5,0,Math.PI/2,colors.blue);
   function buildRoom(id,accent){
     const meta=roomMap[id],room=new THREE.Group();room.position.set(meta.x,0,meta.z);
-    const rotation=id==="stock"?-Math.PI/2:id==="ares"?Math.PI/2:0;
+    const rotation=["stock","ads"].includes(id)?-Math.PI/2:["ares","support"].includes(id)?Math.PI/2:["academy","lojas"].includes(id)?Math.PI:0;
     room.rotation.y=rotation;group.add(room);visualGroups.push(room);
     box(18,.32,21,mats.floor,0,-.08,0,room);
     const floorGrid=new THREE.GridHelper(20,20,0x4c8098,0x1d415a);floorGrid.position.y=.09;room.add(floorGrid);
-    box(18,8,.3,mats.dark,0,4,-10.6,room); // back
-    box(.32,8,21,mats.dark,-9.1,4,0,room);
-    box(.32,8,21,mats.dark,9.1,4,0,room);
-    box(6.0,8,.3,mats.dark,-6.0,4,10.5,room);
-    box(6.0,8,.3,mats.dark,6.0,4,10.5,room); // open center doorway to corridor
-    box(18,.29,21,mats.dark,0,8.2,0,room);
+    box(18,3.3,.3,mats.dark,0,1.65,-10.6,room); // waist-height office partition
+    box(.32,3.3,21,mats.dark,-9.1,1.65,0,room);
+    box(.32,3.3,21,mats.dark,9.1,1.65,0,room);
+    box(6.0,3.3,.3,mats.dark,-6.0,1.65,10.5,room);
+    box(6.0,3.3,.3,mats.dark,6.0,1.65,10.5,room); // open center doorway to corridor
+    // Open roof, as in an isometric office management game, for better room visibility.
     for(let i=-3;i<=3;i++){
       const z=i*2.7;
       box(17,.07,.19,i%2===0?mats.teal:mats.steel,0,7.98,z,room);
@@ -111,9 +132,11 @@ export function createRoomSystem(THREE,opts){
     }
     const light=new THREE.PointLight(accent,23,19,2);light.position.set(0,6.5,-2);room.add(light);
     // Large station banner and a safe link to an actual module, if one exists.
-    const headline=id==="control"?"CENTRO DE COMANDO":id==="stock"?"ARMAZÉM • FBA":"ARES • VISTA 3D";
+    const headlines={control:"CENTRO DE COMANDO",stock:"ARMAZÉM • FBA",ares:"ARES • VISTA 3D",meeting:"AGENDA & REUNIÕES",academy:"ACADEMY",lojas:"LOJA PRONTA",ads:"PUBLICIDADE ADS",support:"NOSSA EQUIPE"};
+    const headline=headlines[id]||"SELLER PRO";
     const kicker=id==="ares"?"SIMULAÇÃO DE CHAMADOS":"SALA DE OPERAÇÕES";
     const screen=createSign(room,headline,kicker,accent,0,5.2,-10.35,12,4.0,id==="ares"?"tickets":"chart");
+    register(screen,destinations[id]);
     if(id==="ares"){
       screen.userData.station={id:"ares",href:"ares.html"};
       clickTargets.push(screen);
@@ -126,7 +149,7 @@ export function createRoomSystem(THREE,opts){
   box(7.2,.17,3.4,mats.dark,0,1.86,0,control);
   for(let i=-1;i<=1;i++){
     const obj=createSign(control,["SUPORTE","LOGÍSTICA","ADS"][i+1],"MONITOR "+(i+2),i===0?colors.purple:i===1?colors.orange:colors.teal,i*4.9,3.7,-6.3,4.35,2.5,"chart");
-    obj.rotation.y=i*.10;
+    obj.rotation.y=i*.10;register(obj,[destinations.support,destinations.stock,destinations.ads][i+1]);
   }
   const hologram=new THREE.Mesh(new THREE.IcosahedronGeometry(.94,2),new THREE.MeshPhysicalMaterial({color:colors.teal,transparent:true,opacity:.51,metalness:.05,roughness:.15,emissive:colors.teal,emissiveIntensity:.30}));
   hologram.position.set(0,3.2,.2);control.add(hologram);
@@ -193,20 +216,25 @@ export function createRoomSystem(THREE,opts){
   const ticketCards=[];
   for(let col=0;col<3;col++){
     const meta=columns[col],x=-5.7+col*5.7;
-    const top=createSign(ares,meta.title,"ARES DEMO",meta.color,x,4.3,-6.1,4.5,2.3,"tickets");
+    const top=createSign(ares,meta.title,"ARES DEMO",meta.color,x,4.3,-6.1,4.5,2.3,"tickets");register(top,destinations.ares);
     for(let row=0;row<3;row++){
       const card=new THREE.Group();
       card.position.set(x,2.08-row*.78,-4.2+col*.08);ares.add(card);
       box(3.85,.61,.12,mats.dark,0,0,0,card);
       const tex=panelTexture("EXEMPLO #"+String(100+col*10+row),"TICKET SIMULADO","SEM DADOS REAIS",meta.color,"none");
       const face=new THREE.Mesh(new THREE.PlaneGeometry(3.68,.55),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));
-      face.position.z=.08;card.add(face);
+      face.position.z=.08;card.add(face);register(face,destinations.ares);
       ticketCards.push({card,y:card.position.y,phase:col*2+row});
     }
   }
   const realAres=createSign(ares,"ABRIR O ARES REAL","SISTEMA ATUAL PRESERVADO",colors.teal,0,1.4,-9.95,8.1,1.4,"none");
   realAres.userData.station={id:"ares",href:"ares.html"};clickTargets.push(realAres);
   motion.push(t=>{ticketCards.forEach(e=>{e.card.position.y=e.y+Math.sin(t*1.2+e.phase)*.08;});});
+  const meeting=buildRoom("meeting",colors.purple);
+  const academy=buildRoom("academy",colors.blue);
+  const lojas=buildRoom("lojas",colors.orange);
+  const adsOffice=buildRoom("ads",colors.teal);
+  const support=buildRoom("support",colors.blue);
   // Independent navigation strip, keyboard accessible and always visible inside the 3D world.
   const bar=document.createElement("nav");bar.className="fx-room-nav";
   bar.setAttribute("aria-label","Visitar salas do universo 3D");
@@ -214,7 +242,12 @@ export function createRoomSystem(THREE,opts){
     ["hub","fa-house","Central"],
     ["control","fa-gauge-high","Controle geral"],
     ["stock","fa-boxes-stacked","Armazém"],
-    ["ares","fa-headset","ARES 3D"]
+    ["ares","fa-headset","ARES 3D"],
+    ["support","fa-users","Equipe"],
+    ["meeting","fa-calendar","Reuniões"],
+    ["ads","fa-chart-line","ADS"],
+    ["academy","fa-graduation-cap","Academy"],
+    ["lojas","fa-store","Loja Pronta"]
   ];
   options.forEach(([id,icon,label])=>{
     const btn=document.createElement("button");btn.type="button";btn.dataset.room=id;
@@ -235,7 +268,7 @@ export function createRoomSystem(THREE,opts){
     bar.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.room===current)));
     selectedLabel.textContent=room.title+" • "+room.detail;
     notice.textContent=current==="ares"?"ARES 3D é uma simulação. Os chamados reais continuam em ares.html.":"Arraste a câmera, use W/A/S/D ou clique nos painéis para explorar.";
-    return {origin:new THREE.Vector3(room.x,0,room.z),yaw:room.yaw,distance:current==="hub"?.2:2.2};
+    return {origin:new THREE.Vector3(room.x,0,room.z),yaw:room.yaw,distance:current==="hub"?16:13};
   };
   const update=(t,dt,progress)=>{
     if(progress>=.5)hologram.material.emissiveIntensity=.35+progress*.15;

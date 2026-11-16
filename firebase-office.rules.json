@@ -1,0 +1,41 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "sellerProOffice": {
+      "v1": {
+        "presence": {
+          ".read": "auth != null",
+          "$uid": {
+            "$session": {
+              ".write": "auth != null && auth.uid === $uid",
+              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt'])",
+              "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"},
+              "x": {".validate": "newData.isNumber() && newData.val() >= -112 && newData.val() <= 112"},
+              "z": {".validate": "newData.isNumber() && newData.val() >= -112 && newData.val() <= 112"},
+              "yaw": {".validate": "newData.isNumber() && newData.val() >= -7 && newData.val() <= 7"},
+              "room": {".validate": "newData.isString() && newData.val().length <= 20"},
+              "color": {".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"},
+              "emote": {".validate": "newData.isString() && newData.val().matches(/^(idle|wave|coffee|dance|celebrate)$/)"},
+              "updatedAt": {".validate": "newData.isNumber() && newData.val() <= now + 15000 && newData.val() >= now - 60000"},
+              "$other": {".validate": false}
+            }
+          }
+        },
+        "messages": {
+          ".read": "auth != null",
+          ".indexOn": ["ts"],
+          "$message": {
+            ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid",
+            ".validate": "newData.hasChildren(['uid','name','text','ts'])",
+            "uid": {".validate": "newData.isString() && newData.val() === auth.uid"},
+            "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"},
+            "text": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 210"},
+            "ts": {".validate": "newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"},
+            "$other": {".validate": false}
+          }
+        }
+      }
+    }
+  }
+}
