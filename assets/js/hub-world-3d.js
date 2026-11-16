@@ -54,7 +54,7 @@ export async function createWorld(root,options={}){
     floor:new THREE.MeshStandardMaterial({color:0x0b1d2c,metalness:.38,roughness:.5}),
     walls:new THREE.MeshStandardMaterial({color:0x081827,metalness:.32,roughness:.69,side:THREE.BackSide})
   };
-  const stationColors={ares:colors.purple,ads:colors.teal,sellers:colors.blue,lojas:colors.orange,day:0x76df9c,stock:0xffac62,academy:0x87acff};
+  const stationColors={ares:colors.purple,ads:colors.teal,sellers:colors.blue,lojas:colors.orange,day:0x76df9c,stock:0xffac62,academy:0x87acff,games:0xffc56a};
   const group=new THREE.Group();
   scene.add(group);
   scene.add(new THREE.AmbientLight(0xb7d8ff,.82));
@@ -368,12 +368,27 @@ export async function createWorld(root,options={}){
     if(e.key==="ArrowDown")desiredPitch=Math.min(.4,desiredPitch+.04);
     // WASD now physically walks through the connected 3D spaces.
     const stride=.75;
-    if(e.key==="w"){desiredOrigin.x+=Math.sin(desiredYaw)*stride;desiredOrigin.z+=Math.cos(desiredYaw)*stride;}
-    if(e.key==="s"){desiredOrigin.x-=Math.sin(desiredYaw)*stride;desiredOrigin.z-=Math.cos(desiredYaw)*stride;}
-    if(e.key==="a"){desiredOrigin.x+=Math.sin(desiredYaw-Math.PI/2)*stride;desiredOrigin.z+=Math.cos(desiredYaw-Math.PI/2)*stride;}
-    if(e.key==="d"){desiredOrigin.x+=Math.sin(desiredYaw+Math.PI/2)*stride;desiredOrigin.z+=Math.cos(desiredYaw+Math.PI/2)*stride;}
-    desiredOrigin.x=THREE.MathUtils.clamp(desiredOrigin.x,-60,60);
-    desiredOrigin.z=THREE.MathUtils.clamp(desiredOrigin.z,-60,60);
+    function inWalkArea(x,z){
+      const hub=x*x+z*z<=22*22;
+      const controlPath=Math.abs(x)<3.45&&z>=-41&&z<=-18.5;
+      const stockPath=Math.abs(z)<3.45&&x>=18.5&&x<=41;
+      const aresPath=Math.abs(z)<3.45&&x>=-41&&x<=-18.5;
+      const controlRoom=Math.abs(x)<8.65&&Math.abs(z+49)<10;
+      const stockRoom=Math.abs(x-49)<10&&Math.abs(z)<8.65;
+      const aresRoom=Math.abs(x+49)<10&&Math.abs(z)<8.65;
+      return hub||controlPath||stockPath||aresPath||controlRoom||stockRoom||aresRoom;
+    }
+    let dx=0,dz=0;
+    if(e.key==="w"){dx+=Math.sin(desiredYaw)*stride;dz+=Math.cos(desiredYaw)*stride;}
+    if(e.key==="s"){dx-=Math.sin(desiredYaw)*stride;dz-=Math.cos(desiredYaw)*stride;}
+    if(e.key==="a"){dx+=Math.sin(desiredYaw-Math.PI/2)*stride;dz+=Math.cos(desiredYaw-Math.PI/2)*stride;}
+    if(e.key==="d"){dx+=Math.sin(desiredYaw+Math.PI/2)*stride;dz+=Math.cos(desiredYaw+Math.PI/2)*stride;}
+    if(dx||dz){
+      const x=desiredOrigin.x,z=desiredOrigin.z;
+      if(inWalkArea(x+dx,z+dz)){desiredOrigin.x=x+dx;desiredOrigin.z=z+dz;}
+      else if(inWalkArea(x+dx,z))desiredOrigin.x=x+dx;
+      else if(inWalkArea(x,z+dz))desiredOrigin.z=z+dz;
+    }
   }
   function size(){
     const w=innerWidth,h=innerHeight;
