@@ -90,8 +90,8 @@ function getIndex(){
   add("Batalha contra o Probot","","Jogos","lutar batalha combate duelo atacar defender raio arena jogo","games","battle");
   add("Galeria de Skins do Probot","","Personalização","skin skins galeria conquistas missoes missões recompensas visuais aparência desbloquear coleção 20 modelos premium probot","games","skins");
   add("Checklist diário e planilhas","","Minha rotina","Checklist atividades diárias pendentes concluídas","day");
-  add("Explorar universo 3D e corredores","","Universo 3D","Sala de controle geral, estoque e sala ARES ilustrativa","","world");
-  add("ARES 3D • Sala de chamados","","Universo 3D","Visualização demonstrativa de chamados em uma sala 3D","","ares3d");
+  add("Entrar no escritório virtual 3D","","Área secreta do Probot","Explorar universo 3D corredores salas suporte escritório online multiplayer avatar Probot mundo virtual ambiente tridimensional entrar acessar","", "world");
+  add("ARES 3D • Sala de chamados","","Área secreta do Probot","Escritório virtual ARES 3D sala de tickets visualização demonstrativa","","ares3d");
   add("Biblioteca e ferramentas do HUB","","Ferramentas","Pesquisar formulários links manuais materiais recursos","library");
   return out;
 }
@@ -104,7 +104,7 @@ function getResults(query,max=6,includeSecret=false){
     .filter(v=>v.score>=Math.max(1.3,words.length*.7))
     .sort((a,b)=>b.score-a.score||a.label.localeCompare(b.label,"pt-BR"));
   const used=new Set();
-  return ranked.filter(v=>includeSecret||v.view!=="games").filter(v=>{
+  return ranked.filter(v=>includeSecret||(v.view!=="games"&&v.action!=="world"&&v.action!=="ares3d")).filter(v=>{
     const id=v.view?v.view+"-"+v.action:v.href;
     if(used.has(id))return false;used.add(id);return true;
   }).slice(0,max);
@@ -121,8 +121,11 @@ window.SellerProFuzzyMatch=fuzzyCard;
 window.SellerProResourceSearch=getResults;
 function activate(item,fromProbot=false){
   if(!item)return;
-  if(item.action==="world"){window.SellerProCinematic?.openWorld?.();return;}
-  if(item.action==="ares3d"){window.SellerProCinematic?.openWorld?.("ares");return;}
+  if(item.action==="world"||item.action==="ares3d"){
+    if(!fromProbot)return;
+    document.dispatchEvent(new CustomEvent("sellerpro:probot-open-world",{detail:{room:item.action==="ares3d"?"ares":"hub"}}));
+    return;
+  }
   if(item.view==="games"){
     if(!fromProbot)return;
     window.SellerProGames?.open?.(item.action||"truck");
@@ -216,7 +219,7 @@ function init(){
   // Probot's quick topic chips are rebuilt with relevant actions; existing chat remains intact.
   const quick=$("#ccQuickChips");
   if(quick){
-    const suggestions=["Jogos secretos","Batalha","Conquistas","Skins do Probot","Quiz Amazon"];
+    const suggestions=["Escritório 3D","Jogos secretos","Conquistas","Skins do Probot","Batalha"];
     quick.replaceChildren();
     suggestions.forEach(label=>{
       const b=document.createElement("button");b.type="button";b.textContent=label;

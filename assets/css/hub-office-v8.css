@@ -111,3 +111,6 @@
 }
 @media(max-height:700px){.fx-office-voice{bottom:118px}.fx-office-work-actions{bottom:111px}.fx-office-skin-panel{max-height:62vh}}
 @media(prefers-reduced-motion:reduce){.fx-office-skin-card{transition:none!important}}
+
+/* HUB 10 — o escritório 3D é secreto: acesso só através do Probot. */
+#fxEnterWorld,.fx-hero-world,.fx-ares-3d-entry{display:none!important}
