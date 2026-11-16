@@ -212,7 +212,7 @@ function drawSparks(){
 }
 function kinetic(){
   if(isReduced())return;
-  const nodes=$(".cc-intro h1 span");
+  const nodes=Array.from(document.querySelectorAll(".cc-intro h1 span"));
   nodes.forEach(node=>{
     if(node.dataset.fxKinetic)return;
     const str=node.textContent;
