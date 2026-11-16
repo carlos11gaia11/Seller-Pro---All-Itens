@@ -6,7 +6,7 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
   const BASE="https://www.gstatic.com/firebasejs/11.10.0/";
   const PATH="sellerProOffice/v1";
   let stream=null,db=null,uid="",memberRef=null,signalRef=null,auth=null;
-  let sdk=null,membersUnsub=null,signalUnsub=null,active=false,starting=false,muted=false;
+  let sdk=null,membersUnsub=null,signalUnsub=null,active=false,starting=false,muted=false,epoch=0;
   const peers=new Map(),sounds=new Map(),queued=new Map();
   const names=new Map(),limits={max:5},signalBacklog=[];
   const announce=(text,state="info")=>onStatus({text,state,active,muted});
@@ -44,7 +44,7 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
         a.dataset.voiceUid=id;a.style.display="none";document.body.append(a);sounds.set(id,a);
       }
       a.srcObject=e.streams[0]||new MediaStream([e.track]);
-      a.play().catch(()=>announce("Toque no botão de voz novamente se o navegador bloquear a reprodução.","warning"));
+      a.play().catch(()=>announce("Áudio remoto bloqueado. Clique em Ouvir colegas para liberar a reprodução.","warning"));
     };
     pc.onconnectionstatechange=()=>{
       if(!active)return;
@@ -99,8 +99,10 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
       announce("Voz requer HTTPS e navegador com suporte a microfone/WebRTC.","warning");return false;
     }
     starting=true;
+    const generation=++epoch;
     try{
       const [a,d]=await Promise.all([import(BASE+"firebase-app.js"),import(BASE+"firebase-database.js")]);
+      if(generation!==epoch)throw Error("Entrada na voz cancelada");
       sdk=d;const firebaseApp=a.getApps().find(x=>x.name==="seller-pro-office-firebase");
       if(!firebaseApp)throw Error("Firebase ainda não está conectado");
       const authSDK=await import(BASE+"firebase-auth.js");
@@ -116,10 +118,16 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
       if(others.length>=limits.max-1)throw Error("Sala de voz cheia (limite experimental de "+limits.max+" pessoas)");
       // Permission requested only in this direct user-initiated action.
       stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+      if(generation!==epoch){
+        stream.getTracks().forEach(track=>track.stop());stream=null;
+        throw Error("Entrada na voz cancelada");
+      }
       active=true;muted=false;
       // Set deletion before publishing membership; never record audio or store streams.
       await d.onDisconnect(memberRef).remove();
+      if(generation!==epoch)throw Error("Entrada na voz cancelada");
       await d.set(memberRef,{name:String(getName()).slice(0,22)||"Probot",joinedAt:d.serverTimestamp()});
+      if(generation!==epoch)throw Error("Entrada na voz cancelada");
       signalUnsub=d.onChildAdded(signalRef,async snapshot=>{
         const messageValue=snapshot.val();
         try{
@@ -158,7 +166,7 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
     announce(muted?"Microfone silenciado.":"Microfone ligado.","online");
   }
   async function leave(){
-    active=false;muted=false;names.clear();signalBacklog.length=0;onRoster([]);
+    epoch++;active=false;muted=false;names.clear();signalBacklog.length=0;onRoster([]);
     membersUnsub?.();signalUnsub?.();membersUnsub=null;signalUnsub=null;
     for(const id of Array.from(peers.keys()))shutPeer(id);
     for(const track of stream?.getTracks()||[])track.stop();
@@ -170,5 +178,9 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
     memberRef=null;signalRef=null;uid="";
     announce("Voz desligada. Microfone liberado.","idle");
   }
-  return {join,leave,setMuted,get active(){return active},get muted(){return muted}};
+  function resumeAudio(){
+    Promise.all(Array.from(sounds.values()).map(audio=>audio.play().catch(()=>{})))
+      .then(()=>announce("Reprodução de colegas solicitada.","online"));
+  }
+  return {join,leave,setMuted,resumeAudio,get active(){return active},get muted(){return muted}};
 }
