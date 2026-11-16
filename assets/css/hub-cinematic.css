@@ -175,3 +175,14 @@ body.fx-intense .cc-hero h2 em{animation-duration:2.9s}
 @keyframes fxLetterPop{from{opacity:0;transform:translateY(17px) rotate(-7deg);filter:blur(6px)}to{opacity:1;transform:translateY(0) rotate(0);filter:blur(0)}}
 @media(max-width:760px){.fx-world-dock{bottom:92px;max-width:calc(100vw - 14px);width:calc(100vw - 18px);border-radius:13px;justify-content:flex-start}.fx-world-dock button{min-height:35px;font-size:.61rem;padding:0 9px}}
 @media(prefers-reduced-motion:reduce){.fx-kinetic-letter{animation:none!important;transform:none!important}.fx-world-dock button{transition:none!important}}
+
+/* Hero launch: clear primary gateway into the explorable universe */
+.fx-hero-world{position:relative;overflow:hidden;isolation:isolate;border:1px solid rgba(255,210,130,.92)!important;box-shadow:0 0 0 1px rgba(255,188,82,.08),0 13px 35px rgba(255,140,24,.22)!important}
+.fx-hero-world:before{content:"";position:absolute;top:-20%;left:-55%;width:45%;height:150%;transform:skewX(-25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.43),transparent);animation:fxLaunchShine 4s ease-in-out infinite;pointer-events:none}
+.fx-hero-world>i:first-child{animation:fxCubeSpin 6s cubic-bezier(.6,.2,.3,.9) infinite}
+.fx-hero-world:hover{transform:translateY(-5px) scale(1.035)!important}
+.fx-hero-world>span{white-space:nowrap}
+@keyframes fxLaunchShine{0%,45%{left:-55%}65%,100%{left:130%}}
+@keyframes fxCubeSpin{0%,75%,100%{transform:rotate(0) scale(1)}86%{transform:rotate(30deg) scale(1.15)}}
+@media(max-width:720px){.fx-hero-world{width:100%;margin-bottom:5px}.fx-hero-world>span{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.fx-hero-world:before,.fx-hero-world>i:first-child{animation:none!important}}
