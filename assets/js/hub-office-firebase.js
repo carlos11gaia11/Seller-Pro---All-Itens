@@ -22,7 +22,7 @@ const NETWORK_PATH="sellerProOffice/v1";
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const clean=(value,max=28)=>String(value||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,max);
 export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},onStatus=()=>{},getPose=()=>({}),getSkin=()=>null}={}){
-  let disposed=false,connected=false,canWrite=false,lastSent=0,lastMessage=0,unsubs=[],ping=null,sessionKey=null,me=null,connWatcher=null;
+  let disposed=false,connected=false,canWrite=false,lastSent=0,lastMessage=0,unsubs=[],ping=null,sessionKey=null,me=null,connWatcher=null,lastPoseKey="";
   let api={sendPosition:()=>{},sendMessage:async()=>false,emote:()=>{},dispose:async()=>{},get connected(){return false;}};
   const status=(message,level="info")=>{if(!disposed)onStatus({message,level,connected});};
   const [appSdk,authSdk,dbSdk]=await Promise.all([
@@ -48,14 +48,14 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
   const ownRef=dbSdk.ref(fb,NETWORK_PATH+"/presence/"+me.uid+"/"+sessionId);
   const connectedRef=dbSdk.ref(fb,".info/connected");
   const chatRoot=dbSdk.ref(fb,NETWORK_PATH+"/messages");
-  const roomIds=new Set(["lobby","support","meeting","ads","ares","warehouse","academy","leadership","finance","studio"]);
+  const roomIds=new Set(["lobby","hub","control","support","meeting","ads","ares","stock","lojas","warehouse","academy","leadership","finance","studio"]);
   const allowedEmotes=new Set(["idle","wave","coffee","dance","celebrate"]);
   const snapshotPose=()=>{
     const p=getPose()||{},skin=getSkin?.()||{};
     return {
       name,
       x:clamp(Number(p.x)||0,-76,76),z:clamp(Number(p.z)||0,-63,63),
-      yaw:clamp(Number(p.yaw)||0,-7,7),
+      yaw:((Number(p.yaw)||0)+Math.PI)%(Math.PI*2)-Math.PI,
       room:roomIds.has(p.room)?p.room:"lobby",
       color:/^#[a-f\d]{6}$/i.test(skin.accent||"")?skin.accent:"#ffae55",
       emote:allowedEmotes.has(p.emote)?p.emote:"idle",
@@ -66,8 +66,11 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
     if(!connected||!canWrite||disposed)return;
     const now=performance.now();
     if(!force&&now-lastSent<330)return;
-    lastSent=now;
-    try{await dbSdk.set(ownRef,snapshotPose());}catch(err){
+    const pose=snapshotPose();
+    const poseKey=[pose.x.toFixed(2),pose.z.toFixed(2),pose.yaw.toFixed(2),pose.room,pose.emote,pose.color].join("|");
+    if(!force&&poseKey===lastPoseKey)return;
+    lastSent=now;lastPoseKey=poseKey;
+    try{await dbSdk.set(ownRef,pose);}catch(err){
       canWrite=false;status("Firebase não permitiu publicar presença. Verifique as regras do Realtime Database.","warning");
     }
   }
@@ -127,7 +130,7 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
   },err=>status("Chat do escritório bloqueado pelas regras do Firebase.","warning")));
   unsubs.push(dbSdk.onValue(connectedRef,async snapshot=>{
     const online=snapshot.val()===true;connected=online;
-    if(!online){canWrite=false;onPeople([]);status("Conectando ao Firebase em tempo real…","info");return;}
+    if(!online){canWrite=false;lastPoseKey="";onPeople([]);status("Conectando ao Firebase em tempo real…","info");return;}
     try{
       // Important: register onDisconnect BEFORE first presence write.
       await dbSdk.onDisconnect(ownRef).remove();
