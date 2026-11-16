@@ -153,7 +153,7 @@ async function refreshGrants(){
    renderCards();renderAdmin();return;
  }
  grants=Array.isArray(data)?data:[];loadingGrants=false;
- if(!isUnlocked(byId[selected]))selected="classic";
+ if(!isUnlocked(byId[selected])){selected="classic";storeSkin("classic");}
  equipSkin(selected,false);
  status("Coleção sincronizada com sua conta.");
  renderCards();renderAdmin();
