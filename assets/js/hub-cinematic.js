@@ -686,7 +686,7 @@ async function openWorld(roomOption){
   world.append(loading);
   try{
     const mod=await import("./hub-world-3d.js?v=20261116-5");
-    if(!worldOpen)return;
+    if(!worldOpen){loading.remove();return;}
     worldAPI=await mod.createWorld(world,{stations:worldStations,onSelect:travelStation,getProgress:checklistProgress,onSound:sound});
     loading.remove();
     if(worldAPI&&destination)worldAPI.goRoom?.(destination);
