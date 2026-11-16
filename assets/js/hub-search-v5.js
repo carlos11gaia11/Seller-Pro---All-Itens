@@ -88,7 +88,7 @@ function getIndex(){
   add("Jogos • Acertar a caixa no caminhão","","Jogos","Caminhão caixa arremessar amazon logística caminhão embarque","games","truck");
   add("Jogos • Perguntas sobre Amazon","","Quiz","FBA FBM DBA ADS Seller Central perguntas respostas conhecimento","games","quiz");
   add("Batalha contra o Probot","","Jogos","lutar batalha combate duelo atacar defender raio arena jogo","games","battle");
-  add("Galeria de Skins do Probot","","Personalização","skin skins galeria visuais aparência roupas escolher desbloquear coleção premium probot","games","skins");
+  add("Galeria de Skins do Probot","","Personalização","skin skins galeria conquistas missoes missões recompensas visuais aparência desbloquear coleção 20 modelos premium probot","games","skins");
   add("Checklist diário e planilhas","","Minha rotina","Checklist atividades diárias pendentes concluídas","day");
   add("Explorar universo 3D e corredores","","Universo 3D","Sala de controle geral, estoque e sala ARES ilustrativa","","world");
   add("ARES 3D • Sala de chamados","","Universo 3D","Visualização demonstrativa de chamados em uma sala 3D","","ares3d");
@@ -216,7 +216,7 @@ function init(){
   // Probot's quick topic chips are rebuilt with relevant actions; existing chat remains intact.
   const quick=$("#ccQuickChips");
   if(quick){
-    const suggestions=["Jogos secretos","Batalha","Skins do Probot","Quiz Amazon","Caminhão"];
+    const suggestions=["Jogos secretos","Batalha","Conquistas","Skins do Probot","Quiz Amazon"];
     quick.replaceChildren();
     suggestions.forEach(label=>{
       const b=document.createElement("button");b.type="button";b.textContent=label;
