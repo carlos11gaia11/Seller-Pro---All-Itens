@@ -156,8 +156,8 @@ export function createOfficeVoice({onStatus=()=>{},onRoster=()=>{},getName=()=>(
       return true;
     }catch(err){
       const problem=err?.name==="NotAllowedError"?"Permissão de microfone negada.":String(err?.message||"Erro de conexão de voz").slice(0,150);
-      announce(problem,"warning");
-      await leave();return false;
+      await leave();
+      announce(problem,"warning");return false;
     }finally{starting=false;}
   }
   function setMuted(mute){
