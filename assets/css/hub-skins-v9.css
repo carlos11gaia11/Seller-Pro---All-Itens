@@ -1,0 +1,186 @@
+/* Seller Pro 9 — collectible skins + achievement quests + themed previews */
+.fx-achievements-overview{padding:22px 24px 18px;border-bottom:1px solid var(--border);background:radial-gradient(ellipse at 5% 5%,rgba(255,163,55,.10),transparent 58%),var(--surface)}
+.fx-achievements-overview-head{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.fx-achievements-overview h4{font-size:clamp(1.06rem,2.3vw,1.35rem);color:var(--text);line-height:1.3;margin:7px 0}
+.fx-achievements-overview p{font-size:.73rem;line-height:1.6;color:var(--muted);margin:0;max-width:650px}
+.fx-achievements-total{padding:12px 16px;background:rgba(255,151,52,.085);border:1px solid rgba(255,160,50,.26);border-radius:13px;display:grid;gap:3px;text-align:right}
+.fx-achievements-total strong{font-size:1.48rem;color:var(--orange-2);font-variant-numeric:tabular-nums}
+.fx-achievements-total small{font-size:.61rem;font-weight:850;color:var(--muted);letter-spacing:.07em}
+.fx-achievements-meter{height:9px;overflow:hidden;border-radius:20px;background:var(--surface-2);margin:17px 0;box-shadow:inset 0 1px 3px rgba(0,0,0,.17)}
+.fx-achievements-meter>span{display:block;height:100%;width:0%;border-radius:20px;background:linear-gradient(90deg,#ffb84f,#ff8428,#ffce7c);transition:width .6s cubic-bezier(.2,.8,.25,1)}
+.fx-achievements-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:415px;overflow-y:auto;scrollbar-width:thin;padding-right:5px}
+.fx-achievement-item{display:flex;align-items:center;gap:11px;min-width:0;padding:11px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2)}
+.fx-achievement-item.is-unlocked{border-color:rgba(122,213,171,.45);background:rgba(112,211,155,.055)}
+.fx-achievement-icon{width:37px;height:37px;flex:none;display:grid;place-items:center;background:rgba(255,148,65,.1);border-radius:10px;font-size:1.25rem}
+.fx-achievement-item.is-unlocked .fx-achievement-icon{background:rgba(88,197,138,.13)}
+.fx-achievement-info{display:grid;gap:4px;min-width:0;flex:1}
+.fx-achievement-info strong{color:var(--text);font-size:.72rem;line-height:1.3}
+.fx-achievement-info small{color:var(--muted);font-size:.64rem;line-height:1.35}
+.fx-achievement-counter{display:grid;justify-items:end;gap:7px;min-width:62px}
+.fx-achievement-counter strong{font-size:.67rem;white-space:nowrap;color:var(--orange-2);font-variant-numeric:tabular-nums}
+.fx-achievement-item.is-unlocked .fx-achievement-counter strong{color:#5cd3a5;font-size:.94rem}
+.fx-achievement-progress{width:65px;height:4px;border-radius:10px;background:rgba(139,168,192,.20);overflow:hidden}
+.fx-achievement-progress span{display:block;height:100%;background:linear-gradient(90deg,#ff9b45,#ffcf86);border-radius:10px;transition:width .45s}
+.fx-achievement-item.is-unlocked .fx-achievement-progress span{background:#69d7a6}
+.fx-achievements-note{display:flex;gap:8px;margin-top:13px!important;font-size:.63rem!important}
+.fx-achievements-note i{color:var(--orange-2);margin-top:2px}
+.fx-skins-toolbar{align-items:center}
+.fx-skins-filters{flex-wrap:wrap}
+.fx-skin-card{position:relative}
+.fx-skin-card[data-model]:not([data-model="classic"]) .fx-skin-display{min-height:215px}
+.fx-skin-preview-button{border:1px solid var(--skin-accent);border-radius:10px;background:transparent;color:var(--text);min-height:34px;padding:7px 9px;font-size:.67rem;font-weight:860;cursor:pointer;transition:transform .18s,background .18s}
+.fx-skin-preview-button:hover,.fx-skin-preview-button:focus-visible{background:color-mix(in srgb,var(--skin-accent) 20%,transparent);transform:translateY(-1px);outline-offset:3px}
+.fx-skin-preview-button i{color:var(--skin-accent);margin-right:5px}
+.fx-skin-quest{display:grid;gap:7px;padding:9px 10px;background:rgba(117,151,178,.055);border:1px solid var(--border);border-radius:10px}
+.fx-skin-mission{color:var(--text);font-size:.65rem;line-height:1.45}
+.fx-skin-quest-row{display:flex;align-items:center;gap:8px}
+.fx-skin-quest-row strong{font-size:.64rem;white-space:nowrap;color:var(--skin-accent);font-variant-numeric:tabular-nums}
+.fx-skin-quest-track{height:6px;flex:1;background:rgba(130,167,195,.17);border-radius:20px;overflow:hidden}
+.fx-skin-quest-track>span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--skin-accent),#ffe7a9);transition:width .5s}
+.fx-skin-card.is-locked .fx-skin-preview-button{opacity:1}
+.fx-skin-card.is-locked .fx-skin-action{border-color:var(--border)}
+.fx-skin-badge{letter-spacing:.02em}
+.fx-achievement-toast{position:fixed;z-index:9999;right:20px;bottom:20px;max-width:340px;display:flex;gap:13px;align-items:center;padding:16px 17px;border:1px solid rgba(255,197,105,.55);border-radius:15px;color:#fff5e8;background:linear-gradient(135deg,#382115,#122c42);box-shadow:0 20px 65px rgba(0,0,0,.3);animation:fxAchievementEnter .45s cubic-bezier(.2,.9,.25,1) both}
+.fx-achievement-toast>span{font-size:2rem}
+.fx-achievement-toast>div{display:grid;gap:5px}.fx-achievement-toast strong{font-size:.74rem;color:#ffce83;letter-spacing:.05em}
+.fx-achievement-toast div span{font-size:.7rem}
+.fx-achievement-toast.is-out{opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s}
+@keyframes fxAchievementEnter{from{opacity:0;transform:translateY(25px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* The 20 premium miniatures have distinct helmets, bodies, silhouettes and props.
+ * Free skins intentionally keep the standard Probot sculpt and change palette only.
+ */
+.fx-mini-robot[data-model]:not([data-model="classic"]){filter:drop-shadow(0 17px 14px rgba(0,0,0,.43));transform-origin:50% 100%}
+.fx-mini-robot[data-model]:not([data-model="classic"]) .fx-mini-crown{display:none}
+.fx-mini-robot[data-model]:not([data-model="classic"]) .fx-mini-face{z-index:4}
+.fx-mini-robot[data-model]:not([data-model="classic"]) .fx-mini-torso{z-index:4}
+.fx-mini-mask,.fx-mini-theme{position:absolute;display:block;inset:0;pointer-events:none}
+.fx-mini-mask{z-index:5}.fx-mini-theme{z-index:2}
+.fx-mini-mask:before,.fx-mini-mask:after,.fx-mini-theme:before,.fx-mini-theme:after{content:"";position:absolute;display:block;box-sizing:border-box}
+.fx-mini-emblem{position:absolute;z-index:8;right:-17px;bottom:5px;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:1.28rem;background:rgba(8,24,42,.84);border:1px solid var(--skin-accent);box-shadow:0 0 15px var(--skin-glow)}
+/* INFERNAL — forked demonic horns, razored shadow wings */
+[data-model="infernal"] .fx-mini-mask:before{top:-7px;left:7px;width:29px;height:41px;background:var(--skin-shell);clip-path:polygon(0 0,100% 35%,90% 100%,37% 80%)}
+[data-model="infernal"] .fx-mini-mask:after{top:-7px;right:7px;width:29px;height:41px;background:var(--skin-shell);clip-path:polygon(100% 0,0 35%,10% 100%,63% 80%)}
+[data-model="infernal"] .fx-mini-theme:before{width:55px;height:87px;top:42px;left:-33px;background:var(--skin-shade);clip-path:polygon(90% 0,0 25%,51% 65%,13% 100%,100% 83%)}
+[data-model="infernal"] .fx-mini-theme:after{width:55px;height:87px;top:42px;right:-33px;background:var(--skin-shade);clip-path:polygon(10% 0,100% 25%,49% 65%,87% 100%,0 83%)}
+[data-model="infernal"] .fx-mini-face{clip-path:polygon(15% 0,85% 0,100% 76%,50% 100%,0 76%)}
+/* SAMURAI — kabuto crest and armored shoulders */
+[data-model="samurai"] .fx-mini-mask:before{left:-7px;top:5px;width:126px;height:53px;background:var(--skin-rim);clip-path:polygon(50% 0,72% 37%,100% 64%,75% 71%,82% 100%,18% 100%,25% 71%,0 64%,28% 37%)}
+[data-model="samurai"] .fx-mini-mask:after{left:39px;top:-20px;width:37px;height:48px;border-left:5px solid var(--skin-accent);border-right:5px solid var(--skin-accent);transform:rotate(-5deg)}
+[data-model="samurai"] .fx-mini-theme:before{left:-23px;top:98px;width:46px;height:32px;background:var(--skin-shell);clip-path:polygon(0 100%,35% 0,100% 0,100% 100%)}
+[data-model="samurai"] .fx-mini-theme:after{right:-23px;top:98px;width:46px;height:32px;background:var(--skin-shell);clip-path:polygon(0 0,65% 0,100% 100%,0 100%)}
+/* BERSERKER — giant spiked pauldrons, thick fists */
+[data-model="berserker"] .fx-mini-face{transform:scaleX(1.18) scaleY(.85)}
+[data-model="berserker"] .fx-mini-torso{transform:scaleX(1.42)}
+[data-model="berserker"] .fx-mini-mask:before{left:-22px;top:84px;width:56px;height:54px;background:var(--skin-rim);clip-path:polygon(10% 100%,0 25%,26% 44%,43% 0,66% 38%,91% 18%,100% 100%)}
+[data-model="berserker"] .fx-mini-mask:after{right:-22px;top:84px;width:56px;height:54px;background:var(--skin-rim);clip-path:polygon(90% 100%,100% 25%,74% 44%,57% 0,34% 38%,9% 18%,0 100%)}
+/* CYBER NINJA — hood, diagonal swords */
+[data-model="cyber-ninja"] .fx-mini-mask:before{left:0;top:3px;width:112px;height:83px;background:var(--skin-shade);clip-path:polygon(50% 0,99% 30%,88% 100%,12% 100%,1% 30%)}
+[data-model="cyber-ninja"] .fx-mini-mask:after{left:17px;top:50px;width:78px;height:19px;background:var(--skin-accent);clip-path:polygon(0 25%,100% 0,90% 100%,10% 95%);opacity:.85}
+[data-model="cyber-ninja"] .fx-mini-theme:before{left:48px;top:-23px;width:12px;height:150px;background:var(--skin-rim);transform:rotate(45deg)}
+[data-model="cyber-ninja"] .fx-mini-theme:after{left:48px;top:-23px;width:12px;height:150px;background:var(--skin-rim);transform:rotate(-45deg)}
+/* DRAGON — mechanical wings and a snout */
+[data-model="dragon"] .fx-mini-mask:before{left:37px;top:40px;width:39px;height:55px;background:var(--skin-shell);clip-path:polygon(0 0,100% 0,100% 100%,30% 100%)}
+[data-model="dragon"] .fx-mini-theme:before{left:-49px;top:10px;width:77px;height:115px;background:var(--skin-shade);clip-path:polygon(100% 0,0 22%,42% 58%,0 100%,100% 82%)}
+[data-model="dragon"] .fx-mini-theme:after{right:-49px;top:10px;width:77px;height:115px;background:var(--skin-shade);clip-path:polygon(0 0,100% 22%,58% 58%,100% 100%,0 82%)}
+/* KING — tall crown, huge ceremonial cape */
+[data-model="king"] .fx-mini-mask:before{left:7px;top:-26px;width:99px;height:59px;background:linear-gradient(var(--skin-accent),var(--skin-shell));clip-path:polygon(0 0,25% 42%,50% 0,75% 42%,100% 0,88% 100%,12% 100%)}
+[data-model="king"] .fx-mini-theme:before{left:-24px;top:81px;width:160px;height:75px;background:var(--skin-shade);clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)}
+/* GHOST — no feet, spectral veil */
+[data-model="ghost"]{opacity:.77;filter:drop-shadow(0 0 21px var(--skin-accent))!important}
+[data-model="ghost"] .fx-mini-face{border-radius:50% 50% 28% 28%;transform:translateY(-9px)}
+[data-model="ghost"] .fx-mini-torso{height:65px;top:89px;border-radius:45% 45% 30% 30%;clip-path:polygon(17% 0,83% 0,100% 100%,0 100%)}
+[data-model="ghost"] .fx-mini-antenna,[data-model="ghost"] .fx-mini-trail{display:none}
+/* TOXIC — dual tanks, chemical tubes */
+[data-model="toxic"] .fx-mini-mask:before{left:15px;top:66px;width:82px;height:32px;border-radius:12px;background:var(--skin-shade);border:4px solid var(--skin-accent)}
+[data-model="toxic"] .fx-mini-theme:before{left:-18px;top:64px;width:30px;height:67px;border-radius:8px;background:linear-gradient(var(--skin-rim),var(--skin-accent));border:3px solid var(--skin-shade)}
+[data-model="toxic"] .fx-mini-theme:after{right:-18px;top:64px;width:30px;height:67px;border-radius:8px;background:linear-gradient(var(--skin-rim),var(--skin-accent));border:3px solid var(--skin-shade)}
+/* GLADIATOR — crested helmet and round shield */
+[data-model="gladiator"] .fx-mini-mask:before{left:39px;top:-24px;width:37px;height:49px;background:var(--skin-accent);clip-path:polygon(0 100%,0 38%,40% 0,100% 0,100% 100%)}
+[data-model="gladiator"] .fx-mini-theme:before{left:-42px;top:75px;width:65px;height:65px;border-radius:50%;border:11px solid var(--skin-accent);background:var(--skin-shade)}
+[data-model="gladiator"] .fx-mini-theme:after{right:-25px;top:0;width:7px;height:150px;background:var(--skin-rim);transform:rotate(10deg)}
+/* HUNTER — asymmetric targeting visor, rifle */
+[data-model="hunter"] .fx-mini-mask:before{left:46px;top:45px;width:48px;height:27px;border-radius:7px;background:var(--skin-accent);box-shadow:15px 0 0 var(--skin-shade)}
+[data-model="hunter"] .fx-mini-theme:before{right:-26px;top:60px;width:16px;height:110px;background:var(--skin-rim);transform:rotate(-16deg);box-shadow:-11px 14px 0 var(--skin-shade)}
+/* HOLOGRAM — fragmented scanline, floating data blocks */
+[data-model="hologram"]{opacity:.81}
+[data-model="hologram"] .fx-mini-face{background:repeating-linear-gradient(0deg,var(--skin-shade) 0 5px,var(--skin-face) 5px 9px)}
+[data-model="hologram"] .fx-mini-theme:before{left:-21px;top:8px;width:155px;height:120px;border:5px solid var(--skin-accent);border-radius:50%;transform:rotate(48deg)}
+[data-model="hologram"] .fx-mini-theme:after{left:24px;top:-13px;width:66px;height:160px;background:repeating-linear-gradient(135deg,transparent 0 11px,var(--skin-accent) 11px 13px,transparent 13px 25px);opacity:.5}
+/* APOCALYPSE — broken asymmetrical armor */
+[data-model="apocalypse"] .fx-mini-mask:before{left:-14px;top:70px;width:49px;height:68px;background:var(--skin-shade);clip-path:polygon(0 0,100% 24%,77% 100%,18% 67%)}
+[data-model="apocalypse"] .fx-mini-theme:after{right:-19px;top:54px;width:51px;height:91px;background:var(--skin-rim);clip-path:polygon(35% 0,100% 25%,60% 47%,88% 95%,0 100%)}
+[data-model="apocalypse"] .fx-mini-antenna{transform:rotate(30deg)}
+/* DARK KNIGHT — black bat-ears, dark caped outline */
+[data-model="dark-knight"] .fx-mini-mask:before{left:0;top:-20px;width:112px;height:63px;background:var(--skin-shade);clip-path:polygon(5% 0,20% 49%,80% 49%,95% 0,99% 100%,1% 100%)}
+[data-model="dark-knight"] .fx-mini-theme:before{left:-28px;top:45px;width:168px;height:130px;background:var(--skin-face);clip-path:polygon(50% 0,100% 50%,75% 100%,25% 100%,0 50%);opacity:.88}
+/* VOLCANIC — jagged rocks, magma vents */
+[data-model="volcanic"] .fx-mini-face{border-radius:12px;clip-path:polygon(8% 0,85% 7%,100% 42%,86% 100%,14% 96%,0 55%)}
+[data-model="volcanic"] .fx-mini-mask:before{left:-28px;top:72px;width:57px;height:64px;background:var(--skin-shade);clip-path:polygon(0 60%,24% 0,57% 23%,100% 100%)}
+[data-model="volcanic"] .fx-mini-mask:after{right:-28px;top:72px;width:57px;height:64px;background:var(--skin-shade);clip-path:polygon(100% 60%,76% 0,43% 23%,0 100%)}
+[data-model="volcanic"] .fx-mini-torso{background:repeating-linear-gradient(120deg,var(--skin-shade) 0 14px,var(--skin-accent) 15px 17px,var(--skin-shell) 18px 25px)}
+/* STORM — electrical antennae and Tesla coils */
+[data-model="storm"] .fx-mini-mask:before{left:5px;top:-28px;width:23px;height:69px;background:var(--skin-rim);border-radius:9px}
+[data-model="storm"] .fx-mini-mask:after{right:5px;top:-28px;width:23px;height:69px;background:var(--skin-rim);border-radius:9px}
+[data-model="storm"] .fx-mini-theme:before{left:-24px;top:21px;width:159px;height:100px;border:4px dashed var(--skin-accent);border-radius:50%;transform:rotate(-29deg)}
+/* BEAST — lupine ears, jaws and claws */
+[data-model="beast"] .fx-mini-mask:before{left:5px;top:-19px;width:38px;height:61px;background:var(--skin-shell);clip-path:polygon(0 0,100% 70%,0 100%)}
+[data-model="beast"] .fx-mini-mask:after{right:5px;top:-19px;width:38px;height:61px;background:var(--skin-shell);clip-path:polygon(100% 0,0 70%,100% 100%)}
+[data-model="beast"] .fx-mini-face{border-radius:25% 25% 5% 5%;height:93px}
+[data-model="beast"] .fx-mini-theme:before{left:23px;top:74px;width:66px;height:34px;background:var(--skin-shade);clip-path:polygon(0 0,100% 0,62% 100%,38% 100%)}
+/* ANUBIS — towering jackal ears, gold ceremonial collar */
+[data-model="anubis"] .fx-mini-mask:before{left:6px;top:-37px;width:31px;height:81px;background:var(--skin-shade);clip-path:polygon(0 0,100% 42%,90% 100%,13% 100%)}
+[data-model="anubis"] .fx-mini-mask:after{right:6px;top:-37px;width:31px;height:81px;background:var(--skin-shade);clip-path:polygon(100% 0,0 42%,10% 100%,87% 100%)}
+[data-model="anubis"] .fx-mini-face{transform:scaleY(1.21);border-radius:11px}
+[data-model="anubis"] .fx-mini-theme:before{left:13px;top:90px;width:86px;height:39px;background:var(--skin-accent);clip-path:polygon(0 0,100% 0,74% 100%,26% 100%)}
+/* PIRATE — tricorne hat and hook */
+[data-model="pirate"] .fx-mini-mask:before{left:-16px;top:1px;width:144px;height:33px;background:var(--skin-face);clip-path:polygon(0 70%,27% 0,73% 0,100% 70%,65% 100%,35% 100%)}
+[data-model="pirate"] .fx-mini-mask:after{left:17px;top:-21px;width:78px;height:31px;background:var(--skin-shade);border-radius:47% 47% 10% 10%}
+[data-model="pirate"] .fx-mini-theme:before{right:-33px;top:105px;width:40px;height:36px;border:9px solid var(--skin-rim);border-top:0;border-left:0;border-radius:0 0 25px 0}
+/* GALACTIC — orbital rings and floating shoulder planets */
+[data-model="galactic"] .fx-mini-theme:before{left:-41px;top:31px;width:195px;height:102px;border:7px solid var(--skin-accent);border-radius:50%;transform:rotate(-31deg);opacity:.65}
+[data-model="galactic"] .fx-mini-theme:after{right:-18px;top:70px;width:45px;height:45px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,var(--skin-shade));box-shadow:-132px -18px 0 -7px var(--skin-rim)}
+[data-model="galactic"] .fx-mini-mask:before{left:24px;top:-12px;width:64px;height:15px;border:4px solid var(--skin-accent);border-radius:50%}
+/* SELLER LEGEND — double energy wings and huge crown */
+[data-model="seller-legend"] .fx-mini-theme:before{left:-63px;top:0;width:90px;height:144px;background:var(--skin-accent);clip-path:polygon(100% 0,10% 25%,55% 50%,0 95%,100% 78%);filter:drop-shadow(0 0 7px var(--skin-accent))}
+[data-model="seller-legend"] .fx-mini-theme:after{right:-63px;top:0;width:90px;height:144px;background:var(--skin-accent);clip-path:polygon(0 0,90% 25%,45% 50%,100% 95%,0 78%);filter:drop-shadow(0 0 7px var(--skin-accent))}
+[data-model="seller-legend"] .fx-mini-mask:before{left:8px;top:-22px;width:97px;height:55px;background:linear-gradient(var(--skin-accent),var(--skin-rim));clip-path:polygon(0 0,25% 44%,50% 0,75% 44%,100% 0,85% 100%,15% 100%)}
+
+/* On-demand Three.js showroom */
+.fx-showroom-overlay{position:fixed;z-index:10050;inset:0;background:rgba(2,12,25,.86);backdrop-filter:blur(18px);display:grid;place-items:center;padding:20px}
+.fx-showroom-overlay[hidden]{display:none!important}
+.fx-showroom-open{overflow:hidden}
+.fx-showroom-panel{width:min(790px,100%);max-height:calc(100dvh - 30px);overflow:auto;background:#0a1e31;border:1px solid rgba(255,178,82,.4);border-radius:23px;color:#f2f7fc;box-shadow:0 35px 110px rgba(0,0,0,.5)}
+.fx-showroom-header{display:flex;justify-content:space-between;gap:14px;padding:20px 22px 14px;align-items:flex-start}
+.fx-showroom-header span{font-weight:900;font-size:.65rem;color:#ffb66d;letter-spacing:.12em}
+.fx-showroom-header h2{font-size:clamp(1.25rem,2.5vw,2.1rem);line-height:1.25;margin:6px 0 3px}
+.fx-showroom-header p{font-size:.74rem;color:#a6c8db;margin:0}
+.fx-showroom-header button{width:39px;height:39px;flex:none;border-radius:11px;background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.15);font-size:1rem;cursor:pointer}
+.fx-showroom-header button:hover{background:rgba(255,155,67,.22)}
+.fx-showroom-canvas{height:clamp(270px,46vh,485px);width:100%;overflow:hidden;touch-action:pan-y;cursor:grab;position:relative;background:radial-gradient(ellipse at 50% 75%,#1d465b,#091f35)}
+.fx-showroom-canvas:active{cursor:grabbing}
+.fx-showroom-three{width:100%;height:100%;display:block}
+.fx-showroom-loading{position:absolute;inset:0;display:grid;place-items:center;color:#b4cad8;font-size:.85rem}
+.fx-showroom-actions{display:flex;gap:8px;justify-content:center;padding:13px 16px 5px}
+.fx-showroom-actions button{padding:9px 19px;min-height:39px;border:1px solid rgba(153,200,226,.23);border-radius:10px;background:rgba(163,196,215,.08);color:#dbe9f5;cursor:pointer;font-size:.7rem;font-weight:850}
+.fx-showroom-actions button[aria-pressed="true"],.fx-showroom-actions button:hover{background:rgba(255,165,69,.19);border-color:rgba(255,174,73,.6);color:#ffe1bb}
+.fx-showroom-status{text-align:center;font-size:.64rem;color:#a3bbc9;padding:0 12px;margin:4px 0 14px}
+.fx-showroom-reward{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;border-top:1px solid rgba(255,255,255,.09);padding:17px 22px}
+.fx-showroom-reward span{color:#d5e6f2;font-size:.75rem}
+.fx-showroom-reward strong{font-size:.73rem;color:#ffca8e}
+.fx-showroom-equip{display:block;width:calc(100% - 44px);margin:0 22px 21px;min-height:43px;border:0;border-radius:10px;background:linear-gradient(110deg,#ffb44e,#ff892e);color:#182538;font-size:.78rem;font-weight:900;cursor:pointer}
+.fx-showroom-equip[hidden]{display:none!important}
+@media(max-width:900px){.fx-achievements-list{grid-template-columns:1fr}.fx-achievement-item{padding:10px}}
+@media(max-width:720px){
+ .fx-achievements-overview{padding:15px 12px}.fx-achievements-overview-head{align-items:flex-start}
+ .fx-achievements-total{padding:8px 12px;text-align:left}
+ .fx-achievements-list{max-height:320px}
+ .fx-skins-filters{max-width:100%;overflow-x:auto;justify-content:flex-start}
+ .fx-skins-filters button{font-size:.6rem;padding:7px}
+ .fx-skin-card[data-model]:not([data-model="classic"]) .fx-skin-display{min-height:165px}
+ .fx-mini-robot[data-model]:not([data-model="classic"]){transform:scale(.79);transform-origin:50% 76%}
+ .fx-showroom-overlay{padding:9px}.fx-showroom-header{padding:16px 13px 12px}
+ .fx-showroom-canvas{height:41vh;min-height:230px}
+ .fx-showroom-reward{padding:12px}.fx-showroom-equip{margin:0 12px 12px;width:calc(100% - 24px)}
+}
+@media(prefers-reduced-motion:reduce){.fx-achievement-toast{animation:none!important}.fx-achievements-meter>span,.fx-achievement-progress span,.fx-skin-quest-track span{transition:none!important}}
