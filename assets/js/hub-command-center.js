@@ -47,7 +47,7 @@ function init(){
     "Vamos transformar o dia em um ótimo resultado? 🚀"
   ];
   var tipIndex=0;
-  var quickTopics=["Jogos secretos","Batalha","Skins do Probot","Meu checklist","Buscar ferramentas"];
+  var quickTopics=["Jogos secretos","Batalha","Conquistas","Skins do Probot","Meu checklist"];
 
   function escapeAttr(text){return String(text).replace(/"/g,"&quot;");}
   function motionOK(){return !reduced.matches&&!document.hidden;}
@@ -439,7 +439,7 @@ function init(){
   function stripAccent(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
   function replyFor(text){
     var t=stripAccent(text);
-    if(/\b(skins?|galeria|visuais|aparencia do probot|roupas? do probot)\b/.test(t))return {message:"Preparei uma galeria secreta com 20 skins para você escolher. Algumas são premium e o ADM pode liberá-las.",view:"games",game:"skins",label:"Abrir galeria de skins"};
+    if(/\b(skins?|galeria|visuais|aparencia do probot|roupas? do probot|conquist|miss[oã]es?|recompensas?)\w*/.test(t))return {message:"A coleção do Probot tem 8 skins gratuitas, 20 modelos especiais e 20 conquistas. Cada missão libera uma skin. Veja seu progresso!",view:"games",game:"skins",label:"Abrir skins e conquistas"};
     if(/\b(batalha|duelo|combate|lutar|enfrentar)\b/.test(t))return {message:"Aceito o desafio! A arena de batalha está dentro da nossa área secreta de Jogos.",view:"games",game:"battle",label:"Entrar na batalha"};
     if(/\b(danc|brinc|anim|festa|comemor|pula)\w*/.test(t))return {message:"Eba, hora de me mexer! 🕺 Eu danço e depois a gente volta à operação.",mood:"dancing",confetti:true};
     if(/\b(oi|ola|bom dia|boa tarde|boa noite|tudo bem|quem e voce|probot)\b/.test(t))return {message:"Oi! Que bom te encontrar. Sou o Probot: converso, indico caminhos e acompanho sua rotina. O que vamos fazer hoje?",mood:"excited"};
