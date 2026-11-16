@@ -31,7 +31,7 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   online.innerHTML='<div class="fx-office-online-head"><div><strong><i class="fa-solid fa-users"></i> EQUIPE NO ESCRITÓRIO</strong><small id="fxOfficeStatus">Conectando ao Firebase…</small></div><span id="fxOfficeCount">Modo individual</span><button type="button" id="fxOfficeMinimize" aria-label="Minimizar chat"><i class="fa-solid fa-chevron-down"></i></button></div><div class="fx-office-people" id="fxOfficePeople"></div><div class="fx-office-chatlog" id="fxOfficeChatLog" role="log" aria-label="Mensagens do escritório"></div><form class="fx-office-message" id="fxOfficeMessageForm"><label for="fxOfficeMessageInput" class="fx-office-sr">Mensagem para a equipe</label><input id="fxOfficeMessageInput" maxlength="210" placeholder="Converse com os suportes…" autocomplete="off" disabled><button id="fxOfficeSend" type="submit" disabled aria-label="Enviar mensagem"><i class="fa-solid fa-paper-plane"></i></button></form><div class="fx-office-emotes"><button type="button" data-office-emote="wave">👋 Acenar</button><button type="button" data-office-emote="dance">🕺 Dançar</button><button type="button" data-office-emote="coffee">☕ Café</button></div><div class="fx-office-privacy">Acesso experimental via Firebase anônimo. Nomes não verificados; não compartilhe dados de sellers.</div>';
   // Explicit microphone controls: voice never starts on page load.
   const voiceUi=createUi("section","fx-office-voice");
-  voiceUi.innerHTML='<div class="fx-office-voice-title"><strong><i class="fa-solid fa-headset"></i> CHAT DE VOZ</strong><span id="fxOfficeVoiceStatus" role="status">Microfone desligado • áudio não gravado</span></div><div class="fx-office-voice-buttons"><button type="button" id="fxVoiceJoin"><i class="fa-solid fa-microphone"></i> Entrar na voz</button><button type="button" id="fxVoiceMute" hidden><i class="fa-solid fa-microphone-slash"></i> Silenciar</button><button type="button" id="fxVoiceLeave" hidden><i class="fa-solid fa-phone-slash"></i> Sair</button></div><div id="fxOfficeVoiceRoster" class="fx-office-voice-roster" aria-live="polite"></div><p>Áudio WebRTC ponto a ponto. Precisa de permissão do microfone, Firebase e HTTPS. Até 5 pessoas; STUN pode falhar sem TURN.</p>';
+  voiceUi.innerHTML='<div class="fx-office-voice-title"><strong><i class="fa-solid fa-headset"></i> CHAT DE VOZ</strong><span id="fxOfficeVoiceStatus" role="status">Microfone desligado • áudio não gravado</span></div><div class="fx-office-voice-buttons"><button type="button" id="fxVoiceJoin"><i class="fa-solid fa-microphone"></i> Entrar na voz</button><button type="button" id="fxVoiceMute" hidden><i class="fa-solid fa-microphone-slash"></i> Silenciar</button><button type="button" id="fxVoiceListen" hidden><i class="fa-solid fa-volume-high"></i> Ouvir colegas</button><button type="button" id="fxVoiceLeave" hidden><i class="fa-solid fa-phone-slash"></i> Sair</button></div><div id="fxOfficeVoiceRoster" class="fx-office-voice-roster" aria-live="polite"></div><p>Áudio WebRTC ponto a ponto. Precisa de permissão do microfone, Firebase e HTTPS. Até 5 pessoas; STUN pode falhar sem TURN.</p>';
   const skinToggle=createUi("button","fx-office-skin-toggle");
   skinToggle.type="button";skinToggle.innerHTML='<i class="fa-solid fa-palette"></i> Trocar skin do Probot';
   skinToggle.setAttribute("aria-expanded","false");
@@ -72,6 +72,7 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
       voiceUi.querySelector("#fxVoiceJoin").hidden=mic;
       voiceUi.querySelector("#fxVoiceMute").hidden=!mic;
       voiceUi.querySelector("#fxVoiceLeave").hidden=!mic;
+      voiceUi.querySelector("#fxVoiceListen").hidden=!mic;
       voiceUi.querySelector("#fxVoiceMute").innerHTML=muted?'<i class="fa-solid fa-microphone"></i> Ativar microfone':'<i class="fa-solid fa-microphone-slash"></i> Silenciar';
     },
     onRoster:roster=>{
@@ -84,6 +85,7 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
     void voice.join();
   });
   voiceUi.querySelector("#fxVoiceMute").addEventListener("click",()=>voice.setMuted(!voice.muted));
+  voiceUi.querySelector("#fxVoiceListen").addEventListener("click",()=>voice.resumeAudio());
   voiceUi.querySelector("#fxVoiceLeave").addEventListener("click",()=>{void voice.leave();});
   const hint=createUi("div","fx-office-hint");
   hint.textContent="W A S D: caminhar • Clique em qualquer monitor para abrir o módulo";
