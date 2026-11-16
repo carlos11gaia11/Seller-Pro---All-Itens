@@ -310,7 +310,7 @@ function init(){
     if(which==="skins")window.SellerProSkins?.refresh?.();
   }
   $$("[data-fx-game]").forEach(btn=>btn.addEventListener("click",()=>choose(btn.dataset.fxGame)));
-  const observer=new MutationObserver(()=>resume());
+  const observer=new MutationObserver(()=>{if(pane.hidden)window.SellerProCinematic?.stopBattle?.();resume();});
   observer.observe(pane,{attributes:true,attributeFilter:["hidden"]});
   observer.observe($("#fxTruckScreen"),{attributes:true,attributeFilter:["hidden"]});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&state.raf){cancelAnimationFrame(state.raf);state.raf=0;state.active=false;}else resume();});
