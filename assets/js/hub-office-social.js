@@ -1,10 +1,10 @@
 /* Seller Pro 3D Office social layer: multiplayer avatars, live chat, room map.
    Office presence and chat are Firebase RTDB only. No Supabase database reads. */
-export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoom}){
+export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoom,createProbotRig,createVoice}){
   const $=(s,r=root)=>r.querySelector(s);
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const peers=new Map(),resources=[];
-  let service=null,active=false,connecting=false,localEmote="idle";
+  const peers=new Map(),resources=[];const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let service=null,active=false,connecting=false,localEmote="idle",emoteTimer=0;
   const worldIds=["hub","control","meeting","academy","lojas","stock","ads","ares","support"];
   const extra={
     "hub":["fa-house","Recepção"],"control":["fa-gauge-high","Controle Geral"],
@@ -29,6 +29,64 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   }
   const online=createUi("aside","fx-office-online");
   online.innerHTML='<div class="fx-office-online-head"><div><strong><i class="fa-solid fa-users"></i> EQUIPE NO ESCRITÓRIO</strong><small id="fxOfficeStatus">Conectando ao Firebase…</small></div><span id="fxOfficeCount">Modo individual</span><button type="button" id="fxOfficeMinimize" aria-label="Minimizar chat"><i class="fa-solid fa-chevron-down"></i></button></div><div class="fx-office-people" id="fxOfficePeople"></div><div class="fx-office-chatlog" id="fxOfficeChatLog" role="log" aria-label="Mensagens do escritório"></div><form class="fx-office-message" id="fxOfficeMessageForm"><label for="fxOfficeMessageInput" class="fx-office-sr">Mensagem para a equipe</label><input id="fxOfficeMessageInput" maxlength="210" placeholder="Converse com os suportes…" autocomplete="off" disabled><button id="fxOfficeSend" type="submit" disabled aria-label="Enviar mensagem"><i class="fa-solid fa-paper-plane"></i></button></form><div class="fx-office-emotes"><button type="button" data-office-emote="wave">👋 Acenar</button><button type="button" data-office-emote="dance">🕺 Dançar</button><button type="button" data-office-emote="coffee">☕ Café</button></div><div class="fx-office-privacy">Acesso experimental via Firebase anônimo. Nomes não verificados; não compartilhe dados de sellers.</div>';
+  // Explicit microphone controls: voice never starts on page load.
+  const voiceUi=createUi("section","fx-office-voice");
+  voiceUi.innerHTML='<div class="fx-office-voice-title"><strong><i class="fa-solid fa-headset"></i> CHAT DE VOZ</strong><span id="fxOfficeVoiceStatus" role="status">Microfone desligado • áudio não gravado</span></div><div class="fx-office-voice-buttons"><button type="button" id="fxVoiceJoin"><i class="fa-solid fa-microphone"></i> Entrar na voz</button><button type="button" id="fxVoiceMute" hidden><i class="fa-solid fa-microphone-slash"></i> Silenciar</button><button type="button" id="fxVoiceListen" hidden><i class="fa-solid fa-volume-high"></i> Ouvir colegas</button><button type="button" id="fxVoiceLeave" hidden><i class="fa-solid fa-phone-slash"></i> Sair</button></div><div id="fxOfficeVoiceRoster" class="fx-office-voice-roster" aria-live="polite"></div><p>Áudio WebRTC ponto a ponto. Precisa de permissão do microfone, Firebase e HTTPS. Até 5 pessoas; STUN pode falhar sem TURN.</p>';
+  const skinToggle=createUi("button","fx-office-skin-toggle");
+  skinToggle.type="button";skinToggle.innerHTML='<i class="fa-solid fa-palette"></i> Trocar skin do Probot';
+  skinToggle.setAttribute("aria-expanded","false");
+  const skinPanel=createUi("aside","fx-office-skin-panel");skinPanel.hidden=true;
+  skinPanel.innerHTML='<div class="fx-office-skin-head"><strong><i class="fa-solid fa-robot"></i> VISUAIS DO PROBOT</strong><button type="button" id="fxOfficeSkinClose" aria-label="Fechar galeria">×</button></div><p>Equipe skins gratuitas ou premium já liberadas na sua conta.</p><div class="fx-office-skin-list" id="fxOfficeSkinList"></div><small>Skins bloqueadas: R$ 4,99 — liberação apenas pelo administrador; sem checkout.</small>';
+  const labelSkin=()=>skinToggle.setAttribute("aria-label","Trocar skin do Probot no escritório 3D");
+  labelSkin();
+  function renderSkins(){
+    const list=skinPanel.querySelector("#fxOfficeSkinList");list.replaceChildren();
+    const catalog=window.SellerProSkins?.catalog?.()||[];
+    const current=window.SellerProSkins?.active?.()?.id;
+    catalog.forEach(skin=>{
+      const card=document.createElement("button");card.type="button";card.className="fx-office-skin-card";
+      card.style.setProperty("--skin-color",skin.accent||"#ffa95b");
+      if(skin.id===current)card.classList.add("is-current");
+      const icon=document.createElement("span");icon.textContent=skin.icon||"🤖";
+      const name=document.createElement("strong");name.textContent=skin.name;
+      const state=document.createElement("small");state.textContent=skin.id===current?"Equipada":skin.unlocked?"Disponível":"🔒 R$ 4,99";
+      card.append(icon,name,state);
+      card.disabled=!skin.unlocked;
+      if(!skin.unlocked)card.title="Skin bloqueada — peça ao administrador para liberar";
+      card.addEventListener("click",()=>{
+        if(window.SellerProSkins?.equip?.(skin.id)){
+          const full=window.SellerProSkins?.active?.();
+          me.rig.applySkin(full);me.color=full?.accent||me.color;renderSkins();
+          skinPanel.hidden=true;skinToggle.setAttribute("aria-expanded","false");
+          if(service?.connected)service.emote();
+        }
+      });list.append(card);
+    });
+  }
+  skinToggle.addEventListener("click",()=>{skinPanel.hidden=!skinPanel.hidden;skinToggle.setAttribute("aria-expanded",String(!skinPanel.hidden));if(!skinPanel.hidden)renderSkins();});
+  skinPanel.querySelector("#fxOfficeSkinClose").addEventListener("click",()=>{skinPanel.hidden=true;skinToggle.setAttribute("aria-expanded","false");skinToggle.focus();});
+  const voice=createVoice({getName:currentName,
+    onStatus:({text,active:mic,muted,state})=>{
+      const status=voiceUi.querySelector("#fxOfficeVoiceStatus");status.textContent=text;
+      voiceUi.classList.toggle("is-speaking",mic&&state!=="warning");
+      voiceUi.querySelector("#fxVoiceJoin").hidden=mic;
+      voiceUi.querySelector("#fxVoiceMute").hidden=!mic;
+      voiceUi.querySelector("#fxVoiceLeave").hidden=!mic;
+      voiceUi.querySelector("#fxVoiceListen").hidden=!mic;
+      voiceUi.querySelector("#fxVoiceMute").innerHTML=muted?'<i class="fa-solid fa-microphone"></i> Ativar microfone':'<i class="fa-solid fa-microphone-slash"></i> Silenciar';
+    },
+    onRoster:roster=>{
+      const target=voiceUi.querySelector("#fxOfficeVoiceRoster");target.replaceChildren();
+      roster.forEach(x=>{const chip=document.createElement("span");chip.textContent="🎧 "+x.name+(x.self?" (você)":"");target.append(chip);});
+    }
+  });
+  voiceUi.querySelector("#fxVoiceJoin").addEventListener("click",()=>{
+    if(!service?.connected){voiceUi.querySelector("#fxOfficeVoiceStatus").textContent="Conecte ao Firebase antes de iniciar a voz.";return;}
+    void voice.join();
+  });
+  voiceUi.querySelector("#fxVoiceMute").addEventListener("click",()=>voice.setMuted(!voice.muted));
+  voiceUi.querySelector("#fxVoiceListen").addEventListener("click",()=>voice.resumeAudio());
+  voiceUi.querySelector("#fxVoiceLeave").addEventListener("click",()=>{void voice.leave();});
   const hint=createUi("div","fx-office-hint");
   hint.textContent="W A S D: caminhar • Clique em qualquer monitor para abrir o módulo";
   const controls=createUi("div","fx-office-controls");
@@ -43,31 +101,25 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
     const closed=online.classList.toggle("is-minimized");
     online.querySelector("#fxOfficeMinimize").setAttribute("aria-label",closed?"Abrir chat":"Minimizar chat");
   });
-  const mat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.62,metalness:.12});
   function avatar(name,color){
-    const shell=mat(color),face=mat(0xffdebd),dark=mat(0x18364a);
-    const group=new THREE.Group();
-    const cyl=(r1,r2,h,material,x,y,z)=>{
-      const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,10),material);m.position.set(x,y,z);group.add(m);return m;
-    };
-    const sph=(r,material,x,y,z)=>{
-      const m=new THREE.Mesh(new THREE.SphereGeometry(r,10,8),material);m.position.set(x,y,z);group.add(m);return m;
-    };
-    cyl(.44,.50,.87,shell,0,1.2,0);sph(.41,face,0,2.00,0);
-    for(const sign of [-1,1]){
-      cyl(.15,.15,.76,shell,sign*.54,1.21,0);
-      cyl(.18,.18,.72,dark,sign*.21,.43,0);
-      sph(.075,dark,sign*.17,2.07,.36);
-    }
-    const cvs=document.createElement("canvas");cvs.width=512;cvs.height=128;const ctx=cvs.getContext("2d");
-    ctx.fillStyle="rgba(13,33,52,.9)";ctx.beginPath();ctx.roundRect(4,4,504,120,30);ctx.fill();
-    ctx.fillStyle="#ffffff";ctx.font="bold 37px system-ui";ctx.textAlign="center";ctx.fillText(name.slice(0,22),256,79,475);
-    const tex=new THREE.CanvasTexture(cvs);tex.colorSpace=THREE.SRGBColorSpace;resources.push(tex);
-    const label=new THREE.Mesh(new THREE.PlaneGeometry(2.8,.7),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
-    label.position.y=3.02;group.add(label);scene.add(group);
-    return {group,label,shell,name,color,target:new THREE.Vector3(),emote:"idle",phase:Math.random()*6.28,goYaw:0};
+    const rig=createProbotRig(THREE,{scene,name,skin:{shell:color,shade:"#d8a887",rim:"#add5e5",face:"#09243b",eyes:"#88fff2",accent:color}});
+    const group=rig.group;
+    return {group,label:rig.label,rig,name,color,target:new THREE.Vector3(),emote:"idle",phase:Math.random()*6.28,goYaw:0,seat:false};
   }
   const me=avatar(currentName(),getSkin?.()?.accent||"#ffae63");
+  me.rig.applySkin(getSkin?.()||{});
+  const onSkinChanged=()=>{
+    me.rig.applySkin(getSkin?.()||{});
+    renderSkins();
+    if(service?.connected)service.emote();
+  };
+  document.addEventListener("sellerpro:skin-changed",onSkinChanged);
+  function playEmote(emote){
+    localEmote=["wave","dance","coffee","idle"].includes(emote)?emote:"idle";
+    if(emoteTimer)clearTimeout(emoteTimer);
+    service?.emote?.();
+    if(localEmote!=="idle")emoteTimer=setTimeout(()=>{localEmote="idle";service?.emote?.();},localEmote==="dance"?5500:3600);
+  }
   function setStatus({message,connected,level}){
     if(!active)return;
     $("#fxOfficeStatus").textContent=message;
@@ -84,12 +136,14 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
     people.slice(0,28).forEach(p=>{
       ids.add(p.id);let av=peers.get(p.id);
       if(!av){av=avatar(p.name,p.color);av.group.position.set(p.x,0,p.z);peers.set(p.id,av);}
-      av.target.set(p.x,0,p.z);av.emote=p.emote||"idle";av.goYaw=p.yaw||0;
+      const palette=window.SellerProSkins?.catalog?.().find(s=>s.id===p.skinId);
+      if(palette)av.rig.applySkin(palette);
+      av.target.set(p.x,0,p.z);av.emote=p.emote||"idle";av.seat=!!p.seat;av.goYaw=p.yaw||0;
       const button=document.createElement("button");button.type="button";button.className="fx-office-person";
       button.textContent=p.name;button.title="Visitar "+(rooms.rooms[p.room]?.title||"o escritório");
       button.addEventListener("click",()=>goRoom(rooms.rooms[p.room]?p.room:"hub"));list.append(button);
     });
-    for(const [id,av] of peers){if(!ids.has(id)){scene.remove(av.group);peers.delete(id);}}
+    for(const [id,av] of peers){if(!ids.has(id)){av.rig.dispose();peers.delete(id);}}
     $("#fxOfficeCount").textContent=(people.length+1)+" online";
   }
   function updateMessages(messages){
@@ -108,10 +162,7 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
     const ok=await service.sendMessage(input.value);
     if(ok)input.value="";
   });
-  online.querySelectorAll("[data-office-emote]").forEach(b=>b.addEventListener("click",()=>{
-    localEmote=b.dataset.officeEmote;service?.emote?.();
-    setTimeout(()=>{localEmote="idle";service?.emote?.();},2700);
-  }));
+  online.querySelectorAll("[data-office-emote]").forEach(b=>b.addEventListener("click",()=>playEmote(b.dataset.officeEmote)));
   async function start(){
     if(active)return;active=true;
     me.group.visible=true;
@@ -134,25 +185,25 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   }
   async function stop(){
     if(!active&&!service)return;
-    active=false;mobileKeys.clear();me.group.visible=false;
+    active=false;mobileKeys.clear();me.group.visible=false;void voice.leave();if(emoteTimer)clearTimeout(emoteTimer);
     const live=service;service=null;
     if(live)await live.dispose();
-    for(const av of peers.values())scene.remove(av.group);
+    for(const av of peers.values())av.rig.dispose();
     peers.clear();$("#fxOfficeCount").textContent="Modo individual";
     $("#fxOfficeMessageInput").disabled=true;$("#fxOfficeSend").disabled=true;
   }
   function tick(t,dt,camera){
-    const p=getPose();me.group.position.set(p.x||0,.1,p.z||0);me.group.rotation.y=p.yaw||0;
-    if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-      if(localEmote==="dance")me.group.rotation.y+=Math.sin(t*6)*.4;
-      if(localEmote==="wave")me.group.position.y+=Math.sin(t*7)*.07;
-    }
-    me.label.quaternion.copy(camera.quaternion);
+    const p=getPose()||{};
+    me.group.position.set(p.x||0,.1,p.z||0);
+    me.group.rotation.y=p.yaw||0;
+    me.rig.animate(t,{walking:!!p.walking,sitting:!!p.sitting,emote:localEmote,reduced:reduced.matches});
+    me.label?.quaternion.copy(camera.quaternion);
     for(const av of peers.values()){
-      av.group.position.lerp(av.target,Math.min(1,dt*5.4));
+      const distance=av.group.position.distanceTo(av.target);
+      av.group.position.lerp(av.target,Math.min(1,dt*5.5));
       av.group.rotation.y+=(av.goYaw-av.group.rotation.y)*Math.min(1,dt*6);
-      if(av.emote==="dance")av.group.rotation.y+=dt*3;
-      av.label.quaternion.copy(camera.quaternion);
+      av.rig.animate(t+av.phase,{walking:distance>.06,sitting:av.seat,emote:av.emote,reduced:reduced.matches});
+      av.label?.quaternion.copy(camera.quaternion);
     }
     if(active)service?.sendPosition?.();
     const room=rooms.rooms[p.room]||rooms.rooms.hub;
@@ -161,9 +212,10 @@ export function createOfficeSocial(THREE,{root,scene,rooms,getPose,getSkin,goRoo
   }
   function dispose(){
     void stop();
-    [nav,map,online,hint,controls].forEach(x=>x.remove());
-    scene.remove(me.group);for(const a of peers.values())scene.remove(a.group);
+    document.removeEventListener("sellerpro:skin-changed",onSkinChanged);
+    [nav,map,online,hint,controls,voiceUi,skinToggle,skinPanel].forEach(x=>x.remove());
+    me.rig.dispose();for(const a of peers.values())a.rig.dispose();
     resources.forEach(t=>t.dispose());
   }
-  return {start,stop,tick,dispose,mobileKeys,hint,get hasPeers(){return peers.size>0;}};
+  return {start,stop,tick,dispose,mobileKeys,hint,playEmote,get hasPeers(){return peers.size>0;}};
 }

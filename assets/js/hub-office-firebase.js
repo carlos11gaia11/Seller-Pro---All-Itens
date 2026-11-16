@@ -59,6 +59,8 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
       room:roomIds.has(p.room)?p.room:"lobby",
       color:/^#[a-f\d]{6}$/i.test(skin.accent||"")?skin.accent:"#ffae55",
       emote:allowedEmotes.has(p.emote)?p.emote:"idle",
+      skinId:/^[a-z][a-z0-9-]{1,39}$/.test(skin.id||"")?skin.id:"classic",
+      seat:Boolean(p.sitting),
       updatedAt:dbSdk.serverTimestamp()
     };
   };
@@ -67,7 +69,7 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
     const now=performance.now();
     if(!force&&now-lastSent<330)return;
     const pose=snapshotPose();
-    const poseKey=[pose.x.toFixed(2),pose.z.toFixed(2),pose.yaw.toFixed(2),pose.room,pose.emote,pose.color].join("|");
+    const poseKey=[pose.x.toFixed(2),pose.z.toFixed(2),pose.yaw.toFixed(2),pose.room,pose.emote,pose.color,pose.skinId,pose.seat].join("|");
     if(!force&&poseKey===lastPoseKey)return;
     lastSent=now;lastPoseKey=poseKey;
     try{await dbSdk.set(ownRef,pose);}catch(err){
@@ -112,7 +114,7 @@ export async function connectOfficeRealtime({onPeople=()=>{},onMessages=()=>{},o
         people.push({id:uid+"/"+sid,name:clean(p.name,22)||"Visitante",
           x:clamp(Number(p.x)||0,-112,112),z:clamp(Number(p.z)||0,-112,112),yaw:Number(p.yaw)||0,
           color:/^#[a-f\d]{6}$/i.test(p.color||"")?p.color:"#89b9ff",
-          room:roomIds.has(p.room)?p.room:"lobby",emote:allowedEmotes.has(p.emote)?p.emote:"idle"});
+          room:roomIds.has(p.room)?p.room:"lobby",emote:allowedEmotes.has(p.emote)?p.emote:"idle",skinId:/^[a-z][a-z0-9-]{1,39}$/.test(p.skinId||"")?p.skinId:"classic",seat:p.seat===true});
       });
     });
     onPeople(people);

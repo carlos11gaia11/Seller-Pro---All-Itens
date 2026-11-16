@@ -59,9 +59,14 @@ export function decorateOffice(THREE,{group,rooms,mats,clickTargets,stations,roo
       box(d,.13,1.22,.15,chairBase,dx,.67,dz);
     monitor(d,0,2.23,-.6,id,wide?3.6:2.25,accent);
     box(d,1.12,.055,.44,chairBase,0,1.47,.33);
-    box(d,.85,.15,.8,chair,0,.74,2.05);
-    box(d,.95,1.12,.13,chair,0,1.38,2.4);
+    const seat=box(d,.96,.19,.92,chair,0,.74,2.05);
+    seat.userData.officeInteraction={type:"sit",title:"Sentar e usar o computador",station:action(id),desk:d};
+    clickTargets.push(seat);
+    const back=box(d,.95,1.12,.13,chair,0,1.38,2.4);
+    back.userData.officeInteraction=seat.userData.officeInteraction;clickTargets.push(back);
     cup(d,w/2-.63,.28);
+    const keyboard=box(d,1.12,.055,.44,screenBase,0,1.47,.64);
+    keyboard.userData.officeInteraction={type:"sit",title:"Sentar para trabalhar",station:action(id),desk:d};clickTargets.push(keyboard);
   }
   const desks=[
     ["control","home",[-5,5]],
@@ -80,13 +85,65 @@ export function decorateOffice(THREE,{group,rooms,mats,clickTargets,stations,roo
     wrap.rotation.y=["stock","ads"].includes(id)?-Math.PI/2:["ares","support"].includes(id)?Math.PI/2:["academy","lojas"].includes(id)?Math.PI:0;
     group.add(wrap);
     const accent="#"+new THREE.Color({control:0xffa455,meeting:0xbab1f5,academy:0x69bfe9,lojas:0xffa455,stock:0xffbd67,ads:0x70e1ce,ares:0xb9a2ff,support:0x7bbce4}[id]).getHexString();
-    xs.forEach((x,i)=>desk(wrap,x,1.9+(i%2)*.3,route,accent,false));
+    if(id==="support"){
+      // A real support bullpen: six workstations, accessible chairs and computers.
+      for(const zz of [-3.6,3.6])for(const xx of [-5.1,0,5.1])desk(wrap,xx,zz,route,accent,false);
+    }else xs.forEach((x,i)=>desk(wrap,x,1.9+(i%2)*.3,route,accent,false));
     potPlant(wrap,-7.2,7.4);potPlant(wrap,7.2,7.4);
     // Soft white conference-room flooring and glass side windows.
     box(wrap,17,.055,19,floor,0,.08,0);
     for(const x of [-8.85,8.85])box(wrap,.045,3.6,9.1,glass,x,3.9,-3.1);
     // Desk geometry remains above the floor tiles.
   });
+  // Coffee counter + animated espresso machine in the support room.
+  // Cups, machine screen and dance floor are actual clickable objects, not props-only.
+  const supportRoom=rooms.rooms.support;
+  if(supportRoom){
+    const cafe=new THREE.Group();
+    cafe.position.set(supportRoom.x,0,supportRoom.z);
+    cafe.rotation.y=Math.PI/2;
+    group.add(cafe);
+    const counter=box(cafe,6.8,1.54,2.1,wall,0,.80,-7.5);
+    box(cafe,7.05,.19,2.28,birch,0,1.62,-7.5);
+    const coffeeMachine=new THREE.Group();coffeeMachine.position.set(-1.5,1.80,-7.5);cafe.add(coffeeMachine);
+    box(coffeeMachine,1.5,1.45,.96,screenBase,0,.63,0);
+    box(coffeeMachine,1.06,.65,.09,glass,0,.96,.55);
+    box(coffeeMachine,.65,.08,.59,chairBase,0,.13,.64);
+    const coffeeButton=box(coffeeMachine,.70,.31,.12,gold,0,1.38,.55);
+    coffeeButton.userData.officeInteraction={type:"coffee",title:"Pegar café no escritório",point:coffeeMachine};
+    clickTargets.push(coffeeButton);
+    const coffeeCup=new THREE.Group();coffeeCup.position.set(1.17,1.75,-7.0);cafe.add(coffeeCup);
+    const cupBody=new THREE.Mesh(new THREE.CylinderGeometry(.25,.20,.44,12),pot);
+    coffeeCup.add(cupBody);
+    cupBody.userData.officeInteraction={type:"coffee",title:"Tomar um café com a equipe",point:coffeeCup};
+    clickTargets.push(cupBody);
+    const steam=[];
+    for(let i=0;i<5;i++){
+      const puff=new THREE.Mesh(new THREE.SphereGeometry(.11+i*.02,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.33,depthWrite:false}));
+      puff.position.set(-1.5+i*.11,3.7,-7.35);cafe.add(puff);steam.push({puff,phase:i*1.7});
+    }
+    animations.push(t=>{steam.forEach(({puff,phase})=>{
+      puff.position.y=3.0+((t*.38+phase)%1.4);
+      puff.position.x=-1.5+Math.sin(t*1.9+phase)*.17;
+      puff.scale.setScalar(.6+((t*.38+phase)%1.4)*.6);
+    });});
+    const coffeeSign=monitor(cafe,2.0,3.1,-8.26,"support",3.0,"#ffb978");
+    // Coffee sign opens relevant training/sellers module; action buttons dispense café.
+    const dance=new THREE.Group();dance.position.set(6.3,.09,7.2);cafe.add(dance);
+    const tiles=[];
+    for(let ix=-2;ix<=2;ix++)for(let iz=-2;iz<=2;iz++){
+      const tile=box(dance,.66,.055,.66,(ix+iz)%2===0?gold:glass,ix*.72,.09,iz*.72);
+      tile.userData.officeInteraction={type:"dance",title:"Entrar na pista de dança",point:dance};
+      clickTargets.push(tile);tiles.push(tile);
+    }
+    const disco=new THREE.Mesh(new THREE.IcosahedronGeometry(.38,1),glass);disco.position.set(0,3.3,0);dance.add(disco);
+    animations.push(t=>{disco.rotation.y=t*1.2;tiles.forEach((tile,i)=>{tile.scale.y=.5+(Math.sin(t*3.4+i*.7)+1)*.25;});});
+    const danceSign=box(dance,2.7,.86,.18,screenBase,0,1.4,-1.9);
+    danceSign.userData.officeInteraction={type:"dance",title:"Dançar no escritório",point:dance};
+    clickTargets.push(danceSign);
+    const danceLed=box(dance,2.2,.17,.2,gold,0,1.92,-1.9);
+    danceLed.userData.officeInteraction=danceSign.userData.officeInteraction;clickTargets.push(danceLed);
+  }
   // Central office reception island replacing the orbital platform.
   const reception=new THREE.Group();group.add(reception);
   box(reception,11.8,.16,3.2,birch,0,1.55,0);

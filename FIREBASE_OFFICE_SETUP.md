@@ -61,3 +61,44 @@ em modo individual e informa que o Firebase ainda não está conectado.
 O ARES real e o armazenamento dos chamados no Supabase não foram alterados.
 O Gustavo já tem cargo de administrador. O link do formulário de indicações
 foi corrigido para https://crm-sellerpro.vercel.app/indicacoes.
+
+## HUB 8 — chat de voz, Probot e escritório interativo
+
+A versão 8 substitui o avatar humano pela figura Probot 3D. As skins já autorizadas
+pela conta podem ser equipadas diretamente dentro do escritório, com prévia,
+cadeado para premium e acessórios visuais em algumas skins. O avatar anima
+caminhada, dança, aceno, cadeira no computador e café.
+
+Na sala dos Suportes é possível clicar em cadeiras para **sentar** e usar o
+computador; no balcão há uma máquina de café e uma área de dança interativas.
+Essas interações aparecem também para colegas pelo campo de presença `seat`,
+`skinId` e `emote`, escritos exclusivamente no Firebase.
+
+### Ativar a voz entre suportes (opcional)
+
+1. No projeto Firebase `gamesellerpro`, habilite **Firebase Authentication
+   (Anonymous)** e publique a versão **atualizada** de
+   `firebase-office.rules.json` — agora também contém os nós `voiceMembers`
+   e `voiceSignals`.
+2. Abra o HUB via **HTTPS**, entre em Explorar 3D, e confirme que a presença
+   Firebase indica o estado online.
+3. Cada participante deve clicar explicitamente em **Entrar na voz** e
+   autorizar o microfone; nenhum microfone é ativado automaticamente.
+4. Use **Silenciar** para não transmitir ou **Sair** para encerrar e liberar
+   o microfone. Se o navegador bloquear reprodução automática de outro usuário,
+   clique em **Ouvir colegas**.
+5. Teste com dois dispositivos/contas diferentes. A sala usa WebRTC
+   ponto a ponto, sinalizada pelo Firebase RTDB. O limite experimental é
+   cinco participantes, definido no cliente (não é quota garantida pelo servidor).
+6. STUN público pode não conectar pessoas em redes corporativas fechadas.
+   Para confiabilidade real, implemente um servidor TURN com credenciais
+   temporárias, emitidas por backend seguro. Sem TURN, a voz é experimental.
+
+**Privacidade:** o Firebase grava apenas presença e sinais temporários de
+negociação WebRTC (offer/answer/ICE); não armazena áudio, transcrições ou
+gravações. A sessão do microfone encerra ao fechar o escritório. O servidor
+Firebase não garante identidade de colaborador enquanto o login é anônimo.
+Não compartilhe informações confidenciais no espaço experimental.
+
+A publicação de código no GitHub/Vercel não ativa Authentication, não configura
+TURN e não publica automaticamente regras RTDB no projeto Firebase.

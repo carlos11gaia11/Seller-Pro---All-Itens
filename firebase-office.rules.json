@@ -9,30 +9,106 @@
           "$uid": {
             "$session": {
               ".write": "auth != null && auth.uid === $uid",
-              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt'])",
-              "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"},
-              "x": {".validate": "newData.isNumber() && newData.val() >= -112 && newData.val() <= 112"},
-              "z": {".validate": "newData.isNumber() && newData.val() >= -112 && newData.val() <= 112"},
-              "yaw": {".validate": "newData.isNumber() && newData.val() >= -7 && newData.val() <= 7"},
-              "room": {".validate": "newData.isString() && newData.val().length <= 20"},
-              "color": {".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"},
-              "emote": {".validate": "newData.isString() && newData.val().matches(/^(idle|wave|coffee|dance|celebrate)$/)"},
-              "updatedAt": {".validate": "newData.isNumber() && newData.val() <= now + 15000 && newData.val() >= now - 60000"},
-              "$other": {".validate": false}
+              ".validate": "newData.hasChildren(['name','x','z','yaw','room','color','emote','updatedAt','skinId','seat'])",
+              "name": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"
+              },
+              "x": {
+                ".validate": "newData.isNumber() && newData.val() >= -112 && newData.val() <= 112"
+              },
+              "z": {
+                ".validate": "newData.isNumber() && newData.val() >= -112 && newData.val() <= 112"
+              },
+              "yaw": {
+                ".validate": "newData.isNumber() && newData.val() >= -7 && newData.val() <= 7"
+              },
+              "room": {
+                ".validate": "newData.isString() && newData.val().length <= 20"
+              },
+              "color": {
+                ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+              },
+              "emote": {
+                ".validate": "newData.isString() && newData.val().matches(/^(idle|wave|coffee|dance|celebrate)$/)"
+              },
+              "updatedAt": {
+                ".validate": "newData.isNumber() && newData.val() <= now + 15000 && newData.val() >= now - 60000"
+              },
+              "$other": {
+                ".validate": false
+              },
+              "skinId": {
+                ".validate": "newData.isString() && newData.val().matches(/^[a-z][a-z0-9-]{1,39}$/)"
+              },
+              "seat": {
+                ".validate": "newData.isBoolean()"
+              }
             }
           }
         },
         "messages": {
           ".read": "auth != null",
-          ".indexOn": ["ts"],
+          ".indexOn": [
+            "ts"
+          ],
           "$message": {
             ".write": "auth != null && !data.exists() && newData.exists() && newData.child('uid').val() === auth.uid",
             ".validate": "newData.hasChildren(['uid','name','text','ts'])",
-            "uid": {".validate": "newData.isString() && newData.val() === auth.uid"},
-            "name": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"},
-            "text": {".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 210"},
-            "ts": {".validate": "newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"},
-            "$other": {".validate": false}
+            "uid": {
+              ".validate": "newData.isString() && newData.val() === auth.uid"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"
+            },
+            "text": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 210"
+            },
+            "ts": {
+              ".validate": "newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "voiceMembers": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.hasChildren(['name','joinedAt'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 22"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "voiceSignals": {
+          "$target": {
+            ".read": "auth != null && auth.uid === $target",
+            "$signal": {
+              ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('from').val() === auth.uid && auth.uid !== $target && root.child('sellerProOffice/v1/voiceMembers').child(auth.uid).exists() && root.child('sellerProOffice/v1/voiceMembers').child($target).exists()) || (data.exists() && !newData.exists() && auth.uid === $target))",
+              ".validate": "newData.hasChildren(['from','kind','body','at'])",
+              "from": {
+                ".validate": "newData.isString() && newData.val() === auth.uid"
+              },
+              "kind": {
+                ".validate": "newData.isString() && newData.val().matches(/^(offer|answer|ice)$/)"
+              },
+              "body": {
+                ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 16000"
+              },
+              "at": {
+                ".validate": "newData.isNumber() && newData.val() >= now - 15000 && newData.val() <= now + 15000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
           }
         }
       }
