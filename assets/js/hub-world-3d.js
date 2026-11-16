@@ -9,12 +9,12 @@ export async function createWorld(root,options={}){
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
   const mobile=window.matchMedia("(max-width: 760px)");
   let active=false,disposed=false,raf=0,lastFrame=0,worldTime=0;
-  let yaw=0,pitch=.03,distance=.2,desiredYaw=0,desiredPitch=.03,desiredDistance=.2;
+  let yaw=0,pitch=.03,distance=17,desiredYaw=0,desiredPitch=.03,desiredDistance=17;
   let travel=null,down=null,isDragging=false;
   const scene=new THREE.Scene();
-  scene.background=new THREE.Color(0x060e19);
-  scene.fog=new THREE.FogExp2(0x081522,.018);
-  const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,130);
+  scene.background=new THREE.Color(0xd6e3ec);
+  scene.fog=new THREE.FogExp2(0xc3d6e4,.0031);
+  const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,290);
   camera.position.set(0,3.6,.3);
   const canvasWrap=document.createElement("div");
   canvasWrap.className="fx-world-canvas-wrap";
@@ -27,7 +27,7 @@ export async function createWorld(root,options={}){
     renderer.setSize(innerWidth,innerHeight);
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.18;
+    renderer.toneMappingExposure=1.40;
     renderer.domElement.className="fx-world-canvas";
     renderer.domElement.setAttribute("aria-label","Ambiente 3D da Seller Pro. Arraste a câmera e escolha um painel.");
     canvasWrap.append(renderer.domElement);
@@ -152,9 +152,9 @@ export async function createWorld(root,options={}){
   const stationN=stations.length;
   stations.forEach((station,i)=>{
     const angle=i/stationN*Math.PI*2;
-    const pos=new THREE.Vector3(Math.sin(angle)*11,3.7,Math.cos(angle)*11);
+    const pos=new THREE.Vector3(Math.sin(angle)*16,3.8,Math.cos(angle)*16);
     const stationGroup=new THREE.Group();
-    stationGroup.position.copy(pos);stationGroup.rotation.y=angle+Math.PI;
+    stationGroup.position.copy(pos);stationGroup.rotation.y=angle+Math.PI;stationGroup.scale.setScalar(.65);
     group.add(stationGroup);
     const accent=stationColors[station.id]||colors.orange;
     const panelBacking=new THREE.Mesh(new THREE.BoxGeometry(6.4,4.3,.32),mats.dark);
@@ -167,11 +167,11 @@ export async function createWorld(root,options={}){
     screen.userData.panelIndex=i;
     stationGroup.add(screen);clickTargets.push(screen);
     // Round portal behind the sign.
-    const halo=new THREE.Mesh(new THREE.TorusGeometry(3.1,.1,8,78),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.53}));
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(3.1,.1,8,78),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.53}));halo.visible=false;
     halo.position.z=-.7;stationGroup.add(halo);
-    const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.35,.32,40),mats.dark);
+    const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(2.15,2.35,.32,40),mats.dark);pedestal.visible=false;
     pedestal.position.y=-3.56;stationGroup.add(pedestal);
-    const pedestalRing=new THREE.Mesh(new THREE.TorusGeometry(2.08,.085,8,48),new THREE.MeshBasicMaterial({color:accent}));
+    const pedestalRing=new THREE.Mesh(new THREE.TorusGeometry(2.08,.085,8,48),new THREE.MeshBasicMaterial({color:accent}));pedestalRing.visible=false;
     pedestalRing.rotation.x=-Math.PI/2;pedestalRing.position.y=-3.38;stationGroup.add(pedestalRing);
     const locLight=new THREE.PointLight(accent,9,9);locLight.position.set(0,0,2);stationGroup.add(locLight);
     stationGroups.push({station,mesh:stationGroup,screen,halo,light:locLight,angle});
@@ -286,10 +286,19 @@ export async function createWorld(root,options={}){
   const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xb9e4ff,size:.09,transparent:true,opacity:.68,depthWrite:false}));
   scene.add(stars);
   // Real connected rooms and corridors; loaded only after entering the optional 3D world.
-  const roomModule=await import("./hub-rooms-3d.js?v=20261116-5");
+  const roomModule=await import("./hub-rooms-3d.js?v=20261116-7");
   let desiredOrigin=new THREE.Vector3(),origin=new THREE.Vector3(),journey=null;
   const rooms=roomModule.createRoomSystem(THREE,{scene,group,root,mats,colors,clickTargets,reduced,onNavigate:enterRoom});
-  walls.visible=false; // Expose entrances to the new physical corridors.
+  walls.visible=false;roof.visible=false;central.visible=false;stars.visible=false;
+  mats.floor.color.set(0xc9dce4);mats.dark.color.set(0x233b50);
+  const sunlight=new THREE.DirectionalLight(0xfff0d7,2.4);sunlight.position.set(-32,60,45);scene.add(sunlight);
+  const decoModule=await import("./hub-office-decor.js?v=20261116-7");
+  const officeDeco=decoModule.decorateOffice(THREE,{scene,group,root,rooms,mats,clickTargets,stations});
+  const socialModule=await import("./hub-office-social.js?v=20261116-7");
+  const officeSocial=socialModule.createOfficeSocial(THREE,{
+    root,scene,rooms,getPose:()=>({x:origin.x,z:origin.z,yaw,room:rooms.current}),
+    getSkin:()=>window.SellerProSkins?.active?.(),goRoom:enterRoom
+  });
   function enterRoom(roomId){
     const dest=rooms.go(roomId);
     const from=origin.clone(),to=dest.origin.clone();
@@ -313,6 +322,7 @@ export async function createWorld(root,options={}){
     if(real)real.hidden=roomId!=="ares";
   }
   const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+  const pressed=new Set();let walkTarget=null;
   const dock=document.createElement("nav");dock.className="fx-world-dock";dock.setAttribute("aria-label","Atalhos dos módulos do universo 3D");
   stations.forEach(s=>{
     const button=document.createElement("button");button.type="button";button.textContent=s.title;
@@ -331,7 +341,7 @@ export async function createWorld(root,options={}){
     if(!s||travel)return;
     if(rooms.current!=="hub"){options.onSelect?.(s,canvas);return;}
     const item=stationGroups.find(x=>x.station.id===s.id);
-    if(!item)return;
+    if(!item){options.onSelect?.(s,canvas);return;}
     travel={station:s,remaining:reduced.matches?.15:1.05};
     desiredYaw=item.angle;desiredDistance=6.7;desiredPitch=.04;
     options.onSound?.("portal");
@@ -363,43 +373,50 @@ export async function createWorld(root,options={}){
     const hit=ray.intersectObjects(clickTargets,false)[0];
     if(hit?.object?.userData?.room)enterRoom(hit.object.userData.room);
     else if(hit?.object?.userData?.station)selectStation(hit.object.userData.station);
+    else {
+      const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+      const ground=new THREE.Vector3();
+      if(ray.ray.intersectPlane(plane,ground))walkTarget={x:ground.x,z:ground.z};
+    }
   }
   function onWheel(e){
     e.preventDefault();if(travel||journey)return;
-    desiredDistance=THREE.MathUtils.clamp(desiredDistance+e.deltaY*.011,.1,7.4);
+    desiredDistance=THREE.MathUtils.clamp(desiredDistance+e.deltaY*.025,7,34);
+  }
+  function canWalk(x,z){
+    if(x*x+z*z<=23*23)return true;
+    const corridorX=Math.abs(z)<3.7&&Math.abs(x)<=98;
+    const corridorZ=Math.abs(x)<3.7&&Math.abs(z)<=98;
+    const insideRoom=Object.values(rooms.rooms).some(r=>r&&r.x!==undefined&&Math.abs(x-r.x)<10.1&&Math.abs(z-r.z)<11.1);
+    return corridorX||corridorZ||insideRoom;
+  }
+  function moveTo(x,z){
+    const nx=THREE.MathUtils.clamp(x,-107,107),nz=THREE.MathUtils.clamp(z,-107,107);
+    if(canWalk(nx,nz)){desiredOrigin.set(nx,0,nz);return true;}
+    if(canWalk(nx,desiredOrigin.z)){desiredOrigin.x=nx;return true;}
+    if(canWalk(desiredOrigin.x,nz)){desiredOrigin.z=nz;return true;}
+    return false;
   }
   function onKey(e){
-    if(!active||journey||document.activeElement?.matches("input,textarea,select"))return;
-    if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","w","a","s","d"].includes(e.key))e.preventDefault();
-    const speed=.18;
-    if(e.key==="ArrowRight")desiredYaw-=speed;
-    if(e.key==="ArrowLeft")desiredYaw+=speed;
-    if(e.key==="ArrowUp")desiredPitch=Math.max(-.3,desiredPitch-.04);
-    if(e.key==="ArrowDown")desiredPitch=Math.min(.4,desiredPitch+.04);
-    // WASD now physically walks through the connected 3D spaces.
-    const stride=.75;
-    function inWalkArea(x,z){
-      const hub=x*x+z*z<=22*22;
-      const controlPath=Math.abs(x)<3.45&&z>=-41&&z<=-18.5;
-      const stockPath=Math.abs(z)<3.45&&x>=18.5&&x<=41;
-      const aresPath=Math.abs(z)<3.45&&x>=-41&&x<=-18.5;
-      const controlRoom=Math.abs(x)<8.65&&Math.abs(z+49)<10;
-      const stockRoom=Math.abs(x-49)<10&&Math.abs(z)<8.65;
-      const aresRoom=Math.abs(x+49)<10&&Math.abs(z)<8.65;
-      return hub||controlPath||stockPath||aresPath||controlRoom||stockRoom||aresRoom;
-    }
-    let dx=0,dz=0;
-    if(e.key==="w"){dx+=Math.sin(desiredYaw)*stride;dz+=Math.cos(desiredYaw)*stride;}
-    if(e.key==="s"){dx-=Math.sin(desiredYaw)*stride;dz-=Math.cos(desiredYaw)*stride;}
-    if(e.key==="a"){dx+=Math.sin(desiredYaw-Math.PI/2)*stride;dz+=Math.cos(desiredYaw-Math.PI/2)*stride;}
-    if(e.key==="d"){dx+=Math.sin(desiredYaw+Math.PI/2)*stride;dz+=Math.cos(desiredYaw+Math.PI/2)*stride;}
-    if(dx||dz){
-      const x=desiredOrigin.x,z=desiredOrigin.z;
-      if(inWalkArea(x+dx,z+dz)){desiredOrigin.x=x+dx;desiredOrigin.z=z+dz;}
-      else if(inWalkArea(x+dx,z))desiredOrigin.x=x+dx;
-      else if(inWalkArea(x,z+dz))desiredOrigin.z=z+dz;
+    if(!active||document.activeElement?.matches("input,textarea,select,button"))return;
+    const key=e.key.toLowerCase();
+    if(["w","a","s","d","arrowleft","arrowright","arrowup","arrowdown","shift","e"].includes(key)){
+      if(key!=="shift")e.preventDefault();
+      pressed.add(key);
+      if(key==="arrowleft")desiredYaw-=.23;
+      if(key==="arrowright")desiredYaw+=.23;
+      if(key==="arrowup")desiredPitch=Math.max(-.3,desiredPitch-.07);
+      if(key==="arrowdown")desiredPitch=Math.min(.3,desiredPitch+.07);
+      if(key==="e"){
+        const pos=new THREE.Vector3(desiredOrigin.x,2.7,desiredOrigin.z);
+        const hits=clickTargets.map(obj=>({obj,d:obj.getWorldPosition(new THREE.Vector3()).distanceTo(pos)})).filter(o=>o.d<10).sort((a,b)=>a.d-b.d);
+        const nearest=hits[0]?.obj;
+        if(nearest?.userData.room)enterRoom(nearest.userData.room);
+        else if(nearest?.userData.station)selectStation(nearest.userData.station);
+      }
     }
   }
+  function onKeyUp(e){pressed.delete(e.key.toLowerCase());}
   function size(){
     const w=innerWidth,h=innerHeight;
     camera.aspect=w/Math.max(h,1);camera.updateProjectionMatrix();
@@ -428,6 +445,7 @@ export async function createWorld(root,options={}){
   canvas.addEventListener("wheel",onWheel,{passive:false});
   window.addEventListener("resize",size,{passive:true});
   document.addEventListener("keydown",onKey);
+  document.addEventListener("keyup",onKeyUp);
   let lastPing=0;
   const desiredCameraPos=new THREE.Vector3(),target=new THREE.Vector3(),robotDesired=new THREE.Vector3();
   const robotLook=new THREE.Vector3();
@@ -437,7 +455,25 @@ export async function createWorld(root,options={}){
     if(ms-lastFrame<1000/fps){raf=requestAnimationFrame(animate);return;}
     const dt=Math.min((ms-lastFrame)/1000,.07)||.016;lastFrame=ms;worldTime+=dt;
     const f=reduced.matches?1:1-Math.exp(-dt*5.1);
-    // Camera walking/zoom and turning without using OrbitControls.
+    // Game-like walking: held WASD keys and touch controls animate continuously.
+    if(!journey&&!travel){
+      const keys=officeSocial.mobileKeys;
+      let dx=0,dz=0;
+      if(pressed.has("w")||keys.has("w")){dx+=Math.sin(desiredYaw);dz+=Math.cos(desiredYaw);}
+      if(pressed.has("s")||keys.has("s")){dx-=Math.sin(desiredYaw);dz-=Math.cos(desiredYaw);}
+      if(pressed.has("a")||keys.has("a")){dx+=Math.sin(desiredYaw-Math.PI/2);dz+=Math.cos(desiredYaw-Math.PI/2);}
+      if(pressed.has("d")||keys.has("d")){dx+=Math.sin(desiredYaw+Math.PI/2);dz+=Math.cos(desiredYaw+Math.PI/2);}
+      if(dx||dz){walkTarget=null;const length=Math.hypot(dx,dz);const speed=dt*(pressed.has("shift")?15:9.4);
+        moveTo(desiredOrigin.x+dx/length*speed,desiredOrigin.z+dz/length*speed);
+      }else if(walkTarget){
+        const deltaX=walkTarget.x-desiredOrigin.x,deltaZ=walkTarget.z-desiredOrigin.z;
+        const length=Math.hypot(deltaX,deltaZ);
+        if(length>.45){const pace=Math.min(dt*8.5,length);
+          if(!moveTo(desiredOrigin.x+deltaX/length*pace,desiredOrigin.z+deltaZ/length*pace))walkTarget=null;
+        }else walkTarget=null;
+      }
+    }
+    // Smooth third-person orbit camera over the office. Browser actions remain clickable.
     yaw=THREE.MathUtils.lerp(yaw,desiredYaw,f);
     pitch=THREE.MathUtils.lerp(pitch,desiredPitch,f);
     distance=THREE.MathUtils.lerp(distance,desiredDistance,f);
@@ -455,9 +491,9 @@ export async function createWorld(root,options={}){
     }else{
       origin.lerp(desiredOrigin,f*.78);
     }
-    desiredCameraPos.set(origin.x+Math.sin(yaw)*distance,3.15+pitch*3.1,origin.z+Math.cos(yaw)*distance);
+    desiredCameraPos.set(origin.x+Math.sin(yaw)*distance,7.8+distance*.32+pitch*3.1,origin.z+Math.cos(yaw)*distance);
     camera.position.lerp(desiredCameraPos,f);
-    target.set(origin.x+Math.sin(yaw)*12,3.05+pitch*6,origin.z+Math.cos(yaw)*12);
+    target.set(origin.x,2.4+pitch*2.5,origin.z);
     camera.lookAt(target);
     if(!reduced.matches){
       coreCrystal.position.y=2.3+Math.sin(worldTime*1.6)*.2;
@@ -474,8 +510,10 @@ export async function createWorld(root,options={}){
       missionDots.forEach((dot,i)=>{dot.position.y=-2.45+Math.sin(worldTime*1.8+i*.65)*.17;dot.rotation.y+=dt*.9;});
       upgradeLevels.forEach(o=>{if(o.deco.visible)o.deco.rotation.y+=dt*.009;});
       rooms.update(worldTime,dt,snapProgress());
+      officeDeco.update(worldTime);
     }
-    // The 3D companion stays off to the side and never floats over the normal HUB.
+    officeSocial.tick(worldTime,dt,camera);
+    // The in-office Probot companion remains to the side of the camera.
     robotDesired.set(origin.x+Math.sin(yaw)*Math.max(2.2,distance+2.1)+Math.cos(yaw)*3.3,1.8,origin.z+Math.cos(yaw)*Math.max(2.2,distance+2.1)-Math.sin(yaw)*3.3);
     bot.position.lerp(robotDesired,Math.min(1,dt*3.2));
     bot.position.y=1.53+(!reduced.matches?Math.abs(Math.sin(worldTime*4))*.19:0);
@@ -502,8 +540,9 @@ export async function createWorld(root,options={}){
     size();snapProgress();
     lastFrame=performance.now()-16;
     raf=requestAnimationFrame(animate);
+    void officeSocial.start();
   }
-  function stop(){active=false;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;}
+  function stop(){active=false;pressed.clear();walkTarget=null;if(raf)cancelAnimationFrame(raf);raf=0;lastFrame=0;void officeSocial.stop();}
   function recenter(){
     travel=null;enterRoom("hub");desiredPitch=.03;
     dock.querySelectorAll("button").forEach(btn=>btn.disabled=false);
@@ -515,6 +554,7 @@ export async function createWorld(root,options={}){
     window.removeEventListener("sellerpro:world-progress",progressUpdate);
     window.removeEventListener("sellerpro:fx-theme",themeHandler);
     document.removeEventListener("keydown",onKey);
+    document.removeEventListener("keyup",onKeyUp);
     document.removeEventListener("sellerpro:skin-changed",onSkinChanged);
     scene.traverse(obj=>{
       if(obj.geometry)obj.geometry.dispose();
@@ -523,7 +563,7 @@ export async function createWorld(root,options={}){
         materials.forEach(m=>{if(m.map)m.map.dispose();m.dispose();});
       }
     });
-    rooms.dispose();renderer.dispose();canvasWrap.remove();dock.remove();
+    officeSocial.dispose();officeDeco.dispose();rooms.dispose();renderer.dispose();canvasWrap.remove();dock.remove();
   }
   window.addEventListener("pagehide",dispose,{once:true});
   // Clicking panel focuses and flies toward it; keyboard dock remains available.
