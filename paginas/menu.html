@@ -2375,7 +2375,7 @@
       let count=0;
 
       cards.forEach(card=>{
-        const match=!term || normalizeText(card.textContent).includes(term);
+        const match=!term || (window.SellerProFuzzyMatch ? window.SellerProFuzzyMatch(card,term) : normalizeText(card.textContent).includes(term));
         card.style.display=match ? "" : "none";
         if(term && match){
           count++;
@@ -2576,5 +2576,6 @@
   <script src="../assets/js/hub-command-center.js?v=20261116-3"></script>
   <script src="../assets/js/hub-cinematic.js?v=20261116-4"></script>
   <script src="../assets/js/hub-games-v5.js?v=20261116-5"></script>
+  <script src="../assets/js/hub-search-v5.js?v=20261116-5"></script>
 </body>
 </html>
