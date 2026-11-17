@@ -12,7 +12,7 @@ async function request(path, options = {}, authenticated = false) {
     if (error || !data?.session?.access_token) throw new Error('Entre novamente para validar sua sessão.');
     headers.Authorization = `Bearer ${data.session.access_token}`;
   }
-  const response = await fetch(`${base}${path}`, { ...options, headers, cache: 'no-store', signal: AbortSignal.timeout(6000) });
+  const response = await fetch(`${base}${path}`, { ...options, headers, cache: 'no-store', signal: AbortSignal.timeout(15000) });
   const body = await response.json();
   if (!response.ok) throw new Error(body.error || 'Serviço indisponível.');
   return body;
@@ -24,7 +24,7 @@ if (location.pathname.endsWith('/ares.html') && allowedUrl) {
   let stopped = false, timer;
   async function poll() {
     try {
-      const value = await request('/state');
+      const value = await request('/state', {}, true);
       if (stopped) return;
       const state = validateState(value, value.serverTime);
       if (state) renderer?.apply(state.effects, state.expiresAt - value.serverTime);

@@ -1,5 +1,11 @@
 # Besouro Ares
 
+## Configuração usada na Vercel
+
+O frontend usa `/api/besouro`, que encaminha chamadas ao serviço privado Sites `sellerpro-besouro-ares`. Configure `BESOURO_SITES_TOKEN` como variável sensível somente no servidor da Vercel (Production e Preview); nunca inclua o valor no Git ou em variáveis públicas. O serviço privado valida também a sessão Seller Pro de quem consulta, e exige ADM para alterações. O estado compartilhado fica em R2, fora do Supabase. Prazo máximo de 15 minutos, desligamento e falha de conexão continuam removendo os efeitos. Reiniciar o Worker não elimina o estado R2, mas o prazo continua válido.
+
+Código do serviço hospedado: `services/besouro-sites/worker/index.js`. O Node abaixo é uma alternativa de hospedagem e não é usado pela rota privada da Vercel.
+
 Serviço Node.js separado, sem dependências npm. Não possui SQL, migrations, escrita no Supabase ou chave service_role. Consulta apenas Auth e, quando necessário, `support_profiles.cargo` com o token do próprio usuário e as regras RLS existentes. Nunca aceita cargo enviado pelo navegador ou `user_metadata`.
 
 ## Publicação
