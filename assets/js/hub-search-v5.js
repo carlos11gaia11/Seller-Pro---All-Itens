@@ -65,6 +65,7 @@ function matchScore(query,title,description){
   return points;
 }
 let index=[];
+document.addEventListener("sellerpro:online-links-changed",()=>{index=[];});
 function getIndex(){
   const seen=new Set(),out=[];
   const add=(label,href,category,desc,view,action)=>{
