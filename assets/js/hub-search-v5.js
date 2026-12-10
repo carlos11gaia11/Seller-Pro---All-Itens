@@ -66,6 +66,9 @@ function matchScore(query,title,description){
 }
 let index=[];
 document.addEventListener("sellerpro:online-links-changed",()=>{index=[];});
+document.addEventListener("sellerpro:ready",()=>{index=[];});
+window.addEventListener("storage",event=>{if(event.key?.startsWith("sellerProOnlineLinks:v1:"))index=[];});
+window.addEventListener("pageshow",()=>{index=[];});
 function getIndex(){
   const seen=new Set(),out=[];
   const add=(label,href,category,desc,view,action)=>{
@@ -83,6 +86,12 @@ function getIndex(){
       add(name,a.getAttribute("href"),heading,desc);
     });
   });
+  [{"name":"Clientes Seller Pro","url":"https://docs.google.com/spreadsheets/d/1lWsXD1B11HhbWl_U9exinwW-O2rVfr7F/edit","desc":"GERAL CLIENTES SELLER PRO.xlsx Clientes e Treinamento Cadastro geral de clientes"},{"name":"Status Seller Cont","url":"https://docs.google.com/spreadsheets/d/1qWQ-QthUNvtFzjkrT4ILQE1VHJja4OCw5-I5cnE0Gb8/edit","desc":"Loja pronta/ status Seller Cont Loja Pronta Acompanhe a situação dos CNPJs"},{"name":"Dashboard Loja Pronta","url":"https://docs.google.com/spreadsheets/d/1ST3_mLRNAO3sVd84A63UzO3zpI_Tvq9ha2jUkVr5PsU/edit","desc":"Dashboard Loja Pronta Loja Pronta Visão geral da operação"},{"name":"1 ano de suporte após mentoria","url":"https://docs.google.com/spreadsheets/d/1saYpxTd2zGHkJYZRnzrgLh85mn2QXcIK/edit","desc":"1 ano de suporte - Após mentoria .xlsx Clientes e Treinamento Acompanhamento pós-mentoria"},{"name":"Dezembro/26 • Perguntas","url":"https://forms.gle/wt1vTrtG22PA9HAv8","desc":"Loja Pronta • Dezembro/26 — Perguntas Loja Pronta Formulário mensal de Loja Pronta"},{"name":"Dezembro/26 • Respostas","url":"https://docs.google.com/spreadsheets/d/1NmP-rGbg9NU_KkhloSoW3s-NWGnm0LFcWRE2MYapWp4/edit?resourcekey=&gid=1139758658#gid=1139758658","desc":"Loja Pronta • Dezembro/26 — Respostas Loja Pronta Respostas do formulário mensal"},{"name":"Outubro/26 • Respostas","url":"https://docs.google.com/spreadsheets/d/1XSNgvGZZyYisjEJjwlLWNopXy7ui4B9qlfWiuQfl_VU/edit","desc":"Formulário - Loja Pronta (Outubro/26) (respostas) Loja Pronta Formulário mensal de Loja Pronta"},{"name":"Novembro/26 • Respostas","url":"https://docs.google.com/spreadsheets/d/1y7uF1RoaSLcZoLdmKtuAB_flK6WqaSKPv1m9xoSllEo/edit","desc":"Loja Pronta (Novembro/26) (respostas) Loja Pronta Formulário mensal de Loja Pronta"},{"name":"Lançamento Máquina de Vendas","url":"https://docs.google.com/spreadsheets/d/1dWUSzeLBjMkgR3Whs_irnFh2dL7OU7B2wo-lLWQA2nA/edit","desc":"Lançamento Maquina de Vendas (respostas) Clientes e Treinamento Respostas do lançamento"},{"name":"Controle de alunos e lançamentos","url":"https://docs.google.com/spreadsheets/d/1gaa233VDBMyP90NuJ053Es_0YqxqKqOKAda2PHb58Ps/edit","desc":"Planilha alunos Lançamentos _ controle de Seller Clientes e Treinamento Acompanhamento dos sellers"},{"name":"Comissões Loja Pronta","url":"https://docs.google.com/spreadsheets/d/1o3xUUN7cSD_hTxdzvoYa7w4jeUKYL20Eyd8jNU1b5V8/edit","desc":"Comissões - Loja Pronta(1) Gestão Controle de comissões"},{"name":"Contratos pendentes • Setembro/26","url":"https://docs.google.com/spreadsheets/d/1GAjxgAevpBH2eiV8z-NMaPnhiIqy1JsksdyUknUxsiQ/edit","desc":"Contratos Pendentes - Setembro 2026 Gestão Controle de contratos"},{"name":"Metas do Badge","url":"https://docs.google.com/spreadsheets/d/19x29hRxUJM8_pZTBAxGfyGq1hwShzCV3WR-uYOOXEIU/edit","desc":"Metas do Badge Gestão Acompanhamento de metas"}].forEach(item=>add(item.name,item.url,"Planilhas Online",item.desc));
+  try{
+    const user=window.SellerProApp?.user;
+    const saved=user?.id?JSON.parse(localStorage.getItem("sellerProOnlineLinks:v1:"+user.id)||"[]"):[];
+    if(Array.isArray(saved))saved.slice(0,100).forEach(item=>{if(item&&typeof item.name==="string"&&typeof item.url==="string"&&item.url.startsWith("https://"))add(item.name,item.url,"Planilhas Online","Link pessoal");});
+  }catch{}
   $$(".sidebar .nav-link[href],.cc-hero-actions a[href],.hero-actions a[href]").forEach(a=>{
     add(a.textContent,a.getAttribute("href"),"Navegação","Acesso rápido de "+a.textContent);
   });

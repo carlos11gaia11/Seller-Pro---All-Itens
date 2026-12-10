@@ -24,6 +24,7 @@
     routes,
     protectedFiles: Object.freeze([
       'menu.html',
+      'planilhas-online.html',
       'ares.html',
       'lojas-prontas.html',
       'lista-treinamento.html',

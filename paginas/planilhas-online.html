@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planilhas Online | Seller Pro</title>
+  <script>document.documentElement.classList.add("sp-auth-pending");try{const t=localStorage.getItem("sellerProTheme")||localStorage.getItem("sellerProTema");document.documentElement.dataset.spTheme=t==="light"||t==="claro"?"light":"dark";}catch{}</script>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/css/seller-pro.css?v=20260720">
+  <script src="../assets/js/config.js?v=20261210-sheets-library"></script>
+  <script src="../assets/js/file-session.js?v=20260720-loginfix2"></script>
+  <script src="../assets/js/app-core.js?v=20260818-eng3"></script>
+  <style>
+  :root{--sheet-bg:#0b0d12;--sheet-panel:#141821;--sheet-raise:#1b202a;--sheet-border:#2b3441;--sheet-text:#f4f6fa;--sheet-muted:#a8b0bd;--sheet-accent:#ff9b4a}
+  :root[data-sp-theme="light"]{--sheet-bg:#f4f6f8;--sheet-panel:#fff;--sheet-raise:#f3f5f8;--sheet-border:#dce1e8;--sheet-text:#1d2633;--sheet-muted:#586577;--sheet-accent:#b54c00}
+  *{box-sizing:border-box}body{margin:0;background:var(--sheet-bg);color:var(--sheet-text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+  [hidden]{display:none!important}button,input{font:inherit}a{color:inherit;text-decoration:none}button{cursor:pointer}
+  .sheets-page{max-width:1360px;margin:0 auto;padding:30px 32px 64px}
+  .sheets-back{display:inline-flex;gap:9px;align-items:center;color:var(--sheet-muted);font-size:.85rem;font-weight:700;margin-bottom:25px}
+  .sheets-back:hover{color:var(--sheet-accent)}
+  .sheets-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:30px;border:1px solid var(--sheet-border);border-radius:24px;background:radial-gradient(ellipse at 95% 0,rgba(255,122,0,.14),transparent 65%),var(--sheet-panel)}
+  .hero-copy{max-width:720px}.eyebrow{font-size:.71rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sheet-accent);font-weight:850}
+  .sheets-hero h1{font-size:clamp(1.8rem,4vw,2.85rem);line-height:1.13;margin:10px 0 9px;letter-spacing:-.04em}.sheets-hero p{color:var(--sheet-muted);line-height:1.6;margin:0;font-size:.94rem}
+  .hero-icon{flex:0 0 110px;height:110px;border-radius:32px;display:grid;place-items:center;font-size:3rem;color:#ff9b4a;background:rgba(255,122,0,.12);border:1px solid rgba(255,122,0,.25);transform:rotate(-6deg)}
+  .sheets-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 18px;flex-wrap:wrap}
+  .sheet-search{display:flex;align-items:center;gap:12px;min-width:min(100%,300px);flex:1;max-width:510px;background:var(--sheet-panel);border:1px solid var(--sheet-border);border-radius:14px;padding:0 15px;color:var(--sheet-muted)}
+  .sheet-search input{width:100%;min-height:48px;background:transparent;border:0;color:var(--sheet-text);outline:0}.sheet-search:focus-within{border-color:var(--sheet-accent)}
+  .toolbar-actions{display:flex;gap:9px;flex-wrap:wrap}.sheet-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--sheet-border);border-radius:12px;padding:12px 15px;color:var(--sheet-text);background:var(--sheet-panel);font-size:.83rem;font-weight:750}
+  .sheet-button.primary{background:#ff8a2b;color:#211306;border-color:transparent}.sheet-button:disabled{opacity:.55;cursor:not-allowed}
+  .sheet-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 24px}.sheet-filter{border:1px solid var(--sheet-border);border-radius:999px;padding:8px 14px;background:var(--sheet-panel);color:var(--sheet-muted);font-size:.8rem;font-weight:700}
+  .sheet-filter[aria-pressed="true"]{border-color:var(--sheet-accent);color:var(--sheet-accent);background:rgba(255,122,0,.09)}
+  .sheet-section{margin:28px 0 0}.sheet-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+  .sheet-section h2{margin:0;font-size:1.15rem;letter-spacing:-.015em}.sheet-section-head span{color:var(--sheet-muted);font-size:.77rem}
+  .sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:14px}
+  .sheet-card{position:relative;min-height:168px;display:flex;flex-direction:column;align-items:flex-start;gap:11px;padding:17px;background:var(--sheet-panel);border:1px solid var(--sheet-border);border-radius:19px;transition:border-color .18s,transform .18s,box-shadow .18s}
+  .sheet-card:hover{border-color:var(--sheet-accent);transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.13)}
+  .sheet-icon{width:57px;height:57px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;flex:none;border:1px solid currentColor}
+  .sheet-icon.orange{background:#ff85151a;color:#f58d35}.sheet-icon.green{background:#20c98718;color:#24b77b}.sheet-icon.blue{background:#6aa9ff18;color:#649ce5}.sheet-icon.violet{background:#a78bfa20;color:#a78bfa}
+  .sheet-copy{display:flex;flex-direction:column;gap:4px;min-width:0;width:100%}.sheet-type{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--sheet-muted);font-weight:800}.sheet-copy strong{font-size:.98rem;line-height:1.35;overflow-wrap:anywhere}.sheet-desc{font-size:.77rem;color:var(--sheet-muted);line-height:1.4}
+  .sheet-arrow{position:absolute;right:16px;top:18px;font-size:.78rem;color:var(--sheet-muted)}.sheet-card:hover .sheet-arrow{color:var(--sheet-accent)}
+  .online-link-row{display:flex;flex-direction:column;gap:6px;min-width:0}.online-link-row .sheet-card{flex:1}
+  .online-icon-action{display:inline-flex;align-items:center;justify-content:center;width:33px;height:33px;border-radius:50%;border:1px solid var(--sheet-border);background:var(--sheet-raise);color:var(--sheet-muted);margin-right:5px}
+  .online-icon-action:hover{color:var(--sheet-accent);border-color:var(--sheet-accent)}
+  #onlineLinkForm{margin:18px 0;padding:18px;display:grid;gap:12px;border:1px solid var(--sheet-border);background:var(--sheet-panel);border-radius:18px;max-width:650px}
+  #onlineLinkForm label{display:grid;gap:6px;font-size:.82rem;font-weight:750}#onlineLinkForm input{min-height:44px;width:100%;border:1px solid var(--sheet-border);border-radius:10px;padding:10px 12px;background:var(--sheet-raise);color:var(--sheet-text)}
+  .online-form-actions{display:flex;gap:8px;flex-wrap:wrap}.online-form-actions button{padding:10px 15px;border-radius:10px;border:1px solid var(--sheet-border);background:var(--sheet-raise);color:var(--sheet-text);font-weight:750}.online-form-actions button[type=submit]{background:#ff8a2b;color:#211306;border-color:transparent}
+  .online-note,.sheet-empty{font-size:.82rem;color:var(--sheet-muted);line-height:1.5}.sheet-empty{padding:20px;border:1px dashed var(--sheet-border);border-radius:15px}
+  .sheet-status{min-height:1em;margin:6px 0 12px}.sheet-card:focus-visible,.sheet-button:focus-visible,.sheet-filter:focus-visible,.online-icon-action:focus-visible{outline:2px solid var(--sheet-accent);outline-offset:3px}
+  @media(max-width:650px){.sheets-page{padding:22px 15px 40px}.sheets-hero{padding:21px;gap:12px}.hero-icon{width:66px;height:66px;flex-basis:66px;font-size:1.8rem;border-radius:20px}.sheet-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.sheet-card{min-height:158px;padding:13px}.sheet-icon{width:48px;height:48px;font-size:1.2rem}.sheet-copy strong{font-size:.88rem}.sheet-desc{font-size:.71rem}.sheet-section-head{align-items:flex-start}.sheet-search{max-width:100%}.toolbar-actions{width:100%}.sheet-button{flex:1}}
+  @media(max-width:340px){.sheet-grid{grid-template-columns:1fr}.hero-icon{display:none}}
+  @media(prefers-reduced-motion:reduce){.sheet-card{transition:none}.sheet-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<main id="onlineSheetsPage" class="sheets-page">
+  <a class="sheets-back" href="menu.html#cc-library"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Voltar às ferramentas</a>
+  <header class="sheets-hero"><div class="hero-copy"><span class="eyebrow">Biblioteca • Seller Pro</span><h1>Planilhas Online</h1><p>Todos os formulários e controles da operação em um único lugar. Encontre por categoria, pesquise ou adicione seus próprios atalhos.</p></div><div class="hero-icon" aria-hidden="true"><i class="fa-solid fa-table-cells-large"></i></div></header>
+  <div class="sheets-toolbar"><label class="sheet-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input id="sheetSearch" type="search" aria-label="Buscar planilhas e formulários" placeholder="Buscar planilha, mês ou assunto..."></label><div class="toolbar-actions"><a class="sheet-button" href="menu.html#cc-day"><i class="fa-solid fa-list-check"></i> Checklist diário</a><button class="sheet-button primary" type="button" id="onlineLinkAdd" aria-expanded="false" aria-controls="onlineLinkForm" disabled><i class="fa-solid fa-plus"></i> Adicionar link</button></div></div>
+  <div class="sheet-filters" aria-label="Filtrar por categoria"><button class="sheet-filter" type="button" data-filter="Todas" aria-pressed="true">Todas</button><button class="sheet-filter" type="button" data-filter="Loja Pronta" aria-pressed="false">Loja Pronta</button><button class="sheet-filter" type="button" data-filter="Clientes e Treinamento" aria-pressed="false">Clientes e Treinamento</button><button class="sheet-filter" type="button" data-filter="Gestão" aria-pressed="false">Gestão</button><button class="sheet-filter" type="button" data-filter="Meus links" aria-pressed="false">Meus links</button></div>
+  <form id="onlineLinkForm" hidden>
+                <label>Nome do link<input id="onlineLinkName" type="text" maxlength="120" placeholder="Ex.: Loja Pronta • Janeiro/27 — Perguntas" required></label>
+                <label>URL<input id="onlineLinkUrl" type="url" maxlength="2048" placeholder="https://..." required></label>
+                <div class="online-form-actions"><button type="submit" id="onlineLinkSave">Salvar link</button><button type="button" id="onlineLinkCancel">Cancelar</button></div>
+              </form>
+  <p class="online-note sheet-status" id="onlineLinkStatus" role="status" aria-live="polite"></p>
+  <p class="online-note" id="sheetResultCount" aria-live="polite"></p>
+  <div id="sharedOnlineLinks">
+  <section class="sheet-section" data-group="Loja Pronta"><div class="sheet-section-head"><h2>Loja Pronta</h2><span class="sheet-section-count"></span></div><div class="sheet-grid"><a class="sheet-card" data-category="Loja Pronta" data-search="Loja pronta/ status Seller Cont Loja Pronta Acompanhe a situação dos CNPJs" href="https://docs.google.com/spreadsheets/d/1qWQ-QthUNvtFzjkrT4ILQE1VHJja4OCw5-I5cnE0Gb8/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon orange"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Status Seller Cont</strong><span class="sheet-desc">Acompanhe a situação dos CNPJs</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Loja Pronta" data-search="Dashboard Loja Pronta Loja Pronta Visão geral da operação" href="https://docs.google.com/spreadsheets/d/1ST3_mLRNAO3sVd84A63UzO3zpI_Tvq9ha2jUkVr5PsU/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon orange"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Dashboard Loja Pronta</strong><span class="sheet-desc">Visão geral da operação</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Loja Pronta" data-search="Loja Pronta • Dezembro/26 — Perguntas Loja Pronta Formulário mensal de Loja Pronta" href="https://forms.gle/wt1vTrtG22PA9HAv8" target="_blank" rel="noopener noreferrer"><span class="sheet-icon violet"><i class="fa-solid fa-clipboard-question" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Formulário</span><strong>Dezembro/26 • Perguntas</strong><span class="sheet-desc">Formulário mensal de Loja Pronta</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Loja Pronta" data-search="Loja Pronta • Dezembro/26 — Respostas Loja Pronta Respostas do formulário mensal" href="https://docs.google.com/spreadsheets/d/1NmP-rGbg9NU_KkhloSoW3s-NWGnm0LFcWRE2MYapWp4/edit?resourcekey=&amp;gid=1139758658#gid=1139758658" target="_blank" rel="noopener noreferrer"><span class="sheet-icon orange"><i class="fa-solid fa-table-list" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Dezembro/26 • Respostas</strong><span class="sheet-desc">Respostas do formulário mensal</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Loja Pronta" data-search="Formulário - Loja Pronta (Outubro/26) (respostas) Loja Pronta Formulário mensal de Loja Pronta" href="https://docs.google.com/spreadsheets/d/1XSNgvGZZyYisjEJjwlLWNopXy7ui4B9qlfWiuQfl_VU/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon orange"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Outubro/26 • Respostas</strong><span class="sheet-desc">Formulário mensal de Loja Pronta</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Loja Pronta" data-search="Loja Pronta (Novembro/26) (respostas) Loja Pronta Formulário mensal de Loja Pronta" href="https://docs.google.com/spreadsheets/d/1y7uF1RoaSLcZoLdmKtuAB_flK6WqaSKPv1m9xoSllEo/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon orange"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Novembro/26 • Respostas</strong><span class="sheet-desc">Formulário mensal de Loja Pronta</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a></div></section>
+<section class="sheet-section" data-group="Clientes e Treinamento"><div class="sheet-section-head"><h2>Clientes e Treinamento</h2><span class="sheet-section-count"></span></div><div class="sheet-grid"><a class="sheet-card" data-category="Clientes e Treinamento" data-search="GERAL CLIENTES SELLER PRO.xlsx Clientes e Treinamento Cadastro geral de clientes" href="https://docs.google.com/spreadsheets/d/1lWsXD1B11HhbWl_U9exinwW-O2rVfr7F/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon green"><i class="fa-solid fa-users" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Clientes Seller Pro</strong><span class="sheet-desc">Cadastro geral de clientes</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Clientes e Treinamento" data-search="1 ano de suporte - Após mentoria .xlsx Clientes e Treinamento Acompanhamento pós-mentoria" href="https://docs.google.com/spreadsheets/d/1saYpxTd2zGHkJYZRnzrgLh85mn2QXcIK/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon green"><i class="fa-solid fa-headset" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>1 ano de suporte após mentoria</strong><span class="sheet-desc">Acompanhamento pós-mentoria</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Clientes e Treinamento" data-search="Lançamento Maquina de Vendas (respostas) Clientes e Treinamento Respostas do lançamento" href="https://docs.google.com/spreadsheets/d/1dWUSzeLBjMkgR3Whs_irnFh2dL7OU7B2wo-lLWQA2nA/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon green"><i class="fa-solid fa-rocket" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Lançamento Máquina de Vendas</strong><span class="sheet-desc">Respostas do lançamento</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Clientes e Treinamento" data-search="Planilha alunos Lançamentos _ controle de Seller Clientes e Treinamento Acompanhamento dos sellers" href="https://docs.google.com/spreadsheets/d/1gaa233VDBMyP90NuJ053Es_0YqxqKqOKAda2PHb58Ps/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon green"><i class="fa-solid fa-user-graduate" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Controle de alunos e lançamentos</strong><span class="sheet-desc">Acompanhamento dos sellers</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a></div></section>
+<section class="sheet-section" data-group="Gestão"><div class="sheet-section-head"><h2>Gestão</h2><span class="sheet-section-count"></span></div><div class="sheet-grid"><a class="sheet-card" data-category="Gestão" data-search="Comissões - Loja Pronta(1) Gestão Controle de comissões" href="https://docs.google.com/spreadsheets/d/1o3xUUN7cSD_hTxdzvoYa7w4jeUKYL20Eyd8jNU1b5V8/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon blue"><i class="fa-solid fa-coins" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Comissões Loja Pronta</strong><span class="sheet-desc">Controle de comissões</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Gestão" data-search="Contratos Pendentes - Setembro 2026 Gestão Controle de contratos" href="https://docs.google.com/spreadsheets/d/1GAjxgAevpBH2eiV8z-NMaPnhiIqy1JsksdyUknUxsiQ/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon blue"><i class="fa-solid fa-file-signature" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Contratos pendentes • Setembro/26</strong><span class="sheet-desc">Controle de contratos</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a>
+<a class="sheet-card" data-category="Gestão" data-search="Metas do Badge Gestão Acompanhamento de metas" href="https://docs.google.com/spreadsheets/d/19x29hRxUJM8_pZTBAxGfyGq1hwShzCV3WR-uYOOXEIU/edit" target="_blank" rel="noopener noreferrer"><span class="sheet-icon blue"><i class="fa-solid fa-medal" aria-hidden="true"></i></span><span class="sheet-copy"><span class="sheet-type">Planilha</span><strong>Metas do Badge</strong><span class="sheet-desc">Acompanhamento de metas</span></span><i class="fa-solid fa-arrow-up-right-from-square sheet-arrow" aria-hidden="true"></i></a></div></section>
+  </div>
+  <section class="sheet-section" data-group="Meus links"><div class="sheet-section-head"><h2>Meus links</h2><span class="sheet-section-count"></span></div><p class="online-note">Atalhos pessoais salvos neste navegador para sua conta. Use “Adicionar link” para cadastrar, editar ou excluir seus recursos.</p><div class="sheet-grid" id="personalOnlineLinks"></div></section>
+  <p class="sheet-empty" id="sheetNoResults" hidden>Nenhum recurso encontrado. Tente outra busca ou categoria.</p>
+</main>
+<script>
+  (function(){
+    "use strict";
+    const card=document.getElementById("onlineSheetsPage");
+    if(!card)return;
+    const $=id=>document.getElementById(id);
+    const list=$("personalOnlineLinks"),form=$("onlineLinkForm"),add=$("onlineLinkAdd");
+    const nameInput=$("onlineLinkName"),urlInput=$("onlineLinkUrl"),status=$("onlineLinkStatus"),save=$("onlineLinkSave");
+    let storageKey="",items=[],editing=null;
+    const say=message=>{status.textContent=message;};
+    function safeUrl(value){
+      if(typeof value!=="string"||value.length>2048)return null;
+      try{
+        const url=new URL(value.trim());
+        if(url.protocol!=="https:"||url.username||url.password)return null;
+        return url.href;
+      }catch{return null;}
+    }
+    function resourceKey(value){
+      const url=new URL(value);
+      const match=url.hostname==="docs.google.com"&&url.pathname.match(/^\/(spreadsheets|forms|document|presentation)\/d\/(?:e\/)?([^/]+)/);
+      if(match)return url.hostname+"/"+match[1]+"/"+match[2]+(url.searchParams.get("gid")?"/"+url.searchParams.get("gid"):"");
+      return url.href;
+    }
+    function isDuplicate(url,except){
+      const key=resourceKey(url);
+      return Array.from($("sharedOnlineLinks").querySelectorAll("a[href]")).some(a=>resourceKey(a.href)===key)||
+        items.some(item=>item.id!==except&&resourceKey(item.url)===key);
+    }
+    function clean(raw){
+      if(!Array.isArray(raw))return [];
+      const seen=new Set();
+      return raw.slice(0,100).flatMap(item=>{
+        if(!item||typeof item.id!=="string"||typeof item.name!=="string"||seen.has(item.id))return [];
+        const name=item.name.trim().slice(0,120),url=safeUrl(item.url);
+        if(!name||!url)return [];
+        seen.add(item.id);
+        return [{id:item.id,name,url}];
+      });
+    }
+    function closeForm(){
+      form.hidden=true;add.setAttribute("aria-expanded","false");form.reset();editing=null;save.textContent="Salvar link";
+    }
+    function openForm(item){
+      if(!storageKey)return;
+      editing=item?item.id:null;nameInput.value=item?item.name:"";urlInput.value=item?item.url:"";
+      save.textContent=item?"Salvar alteração":"Salvar link";
+      form.hidden=false;add.setAttribute("aria-expanded","true");say("");nameInput.focus();
+    }
+    function makeAction(icon,label,handler){
+      const button=document.createElement("button");button.type="button";button.className="online-icon-action";button.title=label;button.setAttribute("aria-label",label);
+      const i=document.createElement("i");i.className="fa-solid "+icon;i.setAttribute("aria-hidden","true");button.append(i);button.addEventListener("click",handler);return button;
+    }
+    function render(){
+      list.replaceChildren();
+      if(!items.length){
+        const empty=document.createElement("p");empty.className="online-note";empty.textContent="Nenhum link pessoal adicionado.";list.append(empty);
+      }
+      for(const item of items){
+        const row=document.createElement("div");row.className="online-link-row";
+        const link=document.createElement("a");link.className="sheet-card";link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";link.dataset.category="Meus links";
+        const badge=document.createElement("span");badge.className="sheet-icon violet";
+        const symbol=document.createElement("i");symbol.className="fa-solid fa-link";symbol.setAttribute("aria-hidden","true");badge.append(symbol);
+        const copy=document.createElement("span");copy.className="sheet-copy";
+        const type=document.createElement("span");type.className="sheet-type";type.textContent="Link pessoal";
+        const title=document.createElement("strong");title.textContent=item.name;
+        copy.append(type,title);
+        const icon=document.createElement("i");icon.className="fa-solid fa-arrow-up-right-from-square sheet-arrow";icon.setAttribute("aria-hidden","true");link.append(badge,copy,icon);
+        const edit=makeAction("fa-pen","Editar "+item.name,()=>openForm(item));
+        const remove=makeAction("fa-trash","Excluir "+item.name,()=>{
+          if(!window.confirm("Excluir este link pessoal?"))return;
+          if(persist(items.filter(x=>x.id!==item.id))){if(editing===item.id)closeForm();say("Link pessoal removido.");}
+        });
+        row.append(link,edit,remove);list.append(row);
+      }
+      document.dispatchEvent(new CustomEvent("sellerpro:online-links-changed"));
+    }
+    function persist(next){
+      if(!storageKey)return false;
+      try{localStorage.setItem(storageKey,JSON.stringify(next));}
+      catch{say("Não foi possível salvar. Verifique o armazenamento do navegador.");return false;}
+      items=next;render();return true;
+    }
+    function activate(user){
+      const id=user&&user.id;
+      if(!id)return;
+      const key="sellerProOnlineLinks:v1:"+id;
+      if(storageKey===key)return;
+      storageKey=key;closeForm();
+      try{items=clean(JSON.parse(localStorage.getItem(storageKey)||"[]"));}
+      catch{items=[];say("Não foi possível ler os links pessoais salvos.");}
+      add.disabled=false;render();
+    }
+    add.addEventListener("click",()=>{if(form.hidden)openForm(null);else closeForm();});
+    $("onlineLinkCancel").addEventListener("click",()=>{closeForm();add.focus();});
+    form.addEventListener("submit",event=>{
+      event.preventDefault();
+      const name=nameInput.value.trim(),url=safeUrl(urlInput.value);
+      if(!name||!url){say("Informe um nome e um link HTTPS válido.");return;}
+      if(isDuplicate(url,editing)){say("Este link já está na lista.");return;}
+      if(!editing&&items.length>=100){say("Limite de 100 links pessoais atingido.");return;}
+      const id=editing||(window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+      const next=editing?items.map(item=>item.id===editing?{id,name,url}:item):[...items,{id,name,url}];
+      if(persist(next)){closeForm();say("Link pessoal salvo neste navegador.");add.focus();}
+    });
+    window.addEventListener("storage",event=>{
+      if(event.key!==storageKey)return;
+      try{items=clean(JSON.parse(event.newValue||"[]"));closeForm();render();}
+      catch{say("Não foi possível atualizar os links pessoais.");}
+    });
+    document.addEventListener("sellerpro:ready",event=>activate(event.detail&&event.detail.user));
+    activate(window.SellerProApp&&window.SellerProApp.user);
+  })();
+  </script>
+<script>
+(function(){
+  const input=document.getElementById("sheetSearch"),buttons=Array.from(document.querySelectorAll(".sheet-filter")),sections=Array.from(document.querySelectorAll(".sheet-section"));
+  const summary=document.getElementById("sheetResultCount"),empty=document.getElementById("sheetNoResults");
+  let category="Todas";
+  const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
+  function render(){
+    const terms=norm(input.value).split(/\s+/).filter(Boolean);let total=0;
+    sections.forEach(section=>{
+      const active=category==="Todas"||section.dataset.group===category;
+      let visible=0;
+      section.querySelectorAll(".sheet-card").forEach(card=>{
+        const match=active&&terms.every(t=>norm(card.textContent+" "+(card.dataset.search||"")).includes(t));
+        (card.closest(".online-link-row")||card).hidden=!match;
+        if(match)visible++;
+      });
+      section.hidden=!active||(!visible&&(terms.length>0||section.dataset.group!=="Meus links"));
+      const count=section.querySelector(".sheet-section-count");
+      if(count)count.textContent=visible+(visible===1?" recurso":" recursos");
+      total+=visible;
+    });
+    summary.textContent=total+(total===1?" recurso":" recursos");
+    empty.hidden=total>0||(!terms.length&&category==="Meus links");
+  }
+  buttons.forEach(btn=>btn.addEventListener("click",()=>{
+    category=btn.dataset.filter;
+    buttons.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));render();
+  }));
+  input.addEventListener("input",render);
+  document.addEventListener("sellerpro:online-links-changed",render);
+  document.getElementById("onlineLinkAdd").addEventListener("click",()=>{
+    if(!document.getElementById("onlineLinkForm").hidden){category="Meus links";input.value="";buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.filter===category)));render();}
+  });
+  render();
+})();
+</script>
+</body></html>

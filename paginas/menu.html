@@ -1305,23 +1305,10 @@
     #cc-library .hub-card .link{border-radius:11px;min-height:43px;line-height:1.35;overflow-wrap:anywhere}
     #cc-library .hub-card .link i{flex-shrink:0}
     #cc-library .hub-card :is(button,a,input):focus-visible{outline:2px solid var(--orange);outline-offset:3px}
-    #cc-library #onlineSheetsCard.open>.links{max-height: min(75vh, 920px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
-    #cc-library #sharedOnlineLinks,#cc-library #personalOnlineLinks{display:grid;gap:7px}
-    #cc-library .online-link-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;align-items:center}
-    #cc-library .online-link-row .link{min-width:0}
-    #cc-library .online-icon-action{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);cursor:pointer}
-    #cc-library .online-icon-action:hover{border-color:var(--orange);color:var(--orange)}
-    #cc-library #onlineLinkAdd{display:flex;align-items:center;justify-content:center;gap:8px;min-height:42px;border:1px solid rgba(255,122,0,.36);border-radius:12px;background:var(--orange-soft);color:var(--orange);font:inherit;font-size:.8rem;font-weight:850;cursor:pointer}
-    #cc-library #onlineLinkAdd:disabled{opacity:.5;cursor:not-allowed}
-    #cc-library #onlineLinkForm{display:grid;gap:9px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface-2)}
-    #cc-library #onlineLinkForm[hidden]{display:none}
-    #cc-library #onlineLinkForm label{display:grid;gap:4px;color:var(--text);font-size:.75rem;font-weight:750}
-    #cc-library #onlineLinkForm input{box-sizing:border-box;width:100%;min-height:40px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
-    #cc-library .online-form-actions{display:flex;gap:7px;flex-wrap:wrap}
-    #cc-library .online-form-actions button{flex:1;min-height:36px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-size:.75rem;font-weight:750;cursor:pointer}
-    #cc-library .online-form-actions button[type="submit"]{background:#ff8d2d;color:#211306;border-color:transparent}
-    #cc-library .online-note{font-size:.72rem;line-height:1.45;color:var(--muted);margin:2px 0}
-    #cc-library #onlineLinkStatus{min-height:1em}
+    #cc-library .library-sheet-shortcut{cursor:pointer}
+    #cc-library .library-sheet-shortcut .card-toggle{position:static}
+    #cc-library .library-sheet-shortcut .card-toggle::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit}
+    #cc-library .library-sheet-shortcut:focus-within{outline:2px solid var(--orange);outline-offset:3px}
     @media(max-width:600px){#cc-library #hubGrid{gap:14px}#cc-library .hub-card{padding:16px;border-radius:20px}#cc-library .hub-card>p{min-height:0}#cc-library .hub-card .cover{height:112px}#cc-library .hub-card .card-top .icon{width:46px;height:46px;flex-basis:46px}}
     @media(prefers-reduced-motion:reduce){#cc-library .hub-card,#cc-library .hub-card .link{transition:none}#cc-library .hub-card:hover{transform:none}}
   </style>
@@ -1538,66 +1525,14 @@
             </a>
           </article>
 
-          <article class="hub-card">
-            <div class="card-top">
-              <div class="icon"><i class="fa-solid fa-calendar-days"></i></div>
-              <span class="tag">Ferramenta</span>
+          <article class="hub-card library-sheet-shortcut" id="onlineSheetsCard">
+            <div class="card-top"><div class="icon"><i class="fa-solid fa-table-cells-large"></i></div><span class="tag">Planilhas</span></div>
+            <div class="cover" aria-hidden="true" style="display:grid;place-items:center;background:radial-gradient(circle at 65% 15%,rgba(255,122,0,.24),transparent 60%),linear-gradient(135deg,#171d28,#10141b);">
+              <div style="display:flex;align-items:center;gap:12px;color:#ff9b3d;"><i class="fa-solid fa-file-excel" style="font-size:2.6rem;"></i><i class="fa-solid fa-clipboard-list" style="font-size:2rem;opacity:.85;"></i><i class="fa-solid fa-chart-column" style="font-size:1.6rem;opacity:.7;"></i></div>
             </div>
-            <div class="cover" style="display:grid;place-items:center;background:
-              radial-gradient(circle at 72% 25%, rgba(255,122,0,.22), transparent 32%),
-              linear-gradient(135deg, #151922, #0f1218);">
-              <div style="text-align:center;">
-                <i class="fa-solid fa-calendar-check" style="font-size:2.7rem;color:#ff8d2d;"></i>
-                <div style="margin-top:10px;color:#dfe4eb;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;">Agenda Seller Pro</div>
-              </div>
-            </div>
-            <h3>Agenda Seller Pro</h3>
-            <p>Abra a página exclusiva da agenda para consultar compromissos em uma visualização limpa e organizada.</p>
-            <a class="card-toggle ripple-host" href="agenda.html" style="text-decoration:none;">
-              <span>Abrir Agenda</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </a>
-          </article>
-
-          <article class="hub-card" id="onlineSheetsCard">
-            <div class="card-top">
-              <div class="icon"><i class="fa-solid fa-table"></i></div>
-              <span class="tag">Planilhas</span>
-            </div>
-            <div class="cover"><img src="../imagens/banners/planilhas-online.webp" alt="Planilhas Online" loading="lazy"></div>
             <h3>Planilhas Online</h3>
-            <p>Planilhas prioritárias de acompanhamento, formulários, comissões e consultas operacionais.</p>
-            <button class="card-toggle ripple-host" type="button"><span>Ver opções</span><i class="fa-solid fa-chevron-down"></i></button>
-            <div class="links">
-              <div class="links-divider">Planilhas da equipe</div>
-              <div id="sharedOnlineLinks">
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1lWsXD1B11HhbWl_U9exinwW-O2rVfr7F/edit" target="_blank" rel="noopener noreferrer">GERAL CLIENTES SELLER PRO.xlsx <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1qWQ-QthUNvtFzjkrT4ILQE1VHJja4OCw5-I5cnE0Gb8/edit" target="_blank" rel="noopener noreferrer">Loja pronta/ status Seller Cont <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1ST3_mLRNAO3sVd84A63UzO3zpI_Tvq9ha2jUkVr5PsU/edit" target="_blank" rel="noopener noreferrer">Dashboard Loja Pronta <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1saYpxTd2zGHkJYZRnzrgLh85mn2QXcIK/edit" target="_blank" rel="noopener noreferrer">1 ano de suporte - Após mentoria .xlsx <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://forms.gle/wt1vTrtG22PA9HAv8" target="_blank" rel="noopener noreferrer">Loja Pronta • Dezembro/26 — Perguntas <i class="fa-solid fa-clipboard-question"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1NmP-rGbg9NU_KkhloSoW3s-NWGnm0LFcWRE2MYapWp4/edit?resourcekey=&amp;gid=1139758658#gid=1139758658" target="_blank" rel="noopener noreferrer">Loja Pronta • Dezembro/26 — Respostas <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1XSNgvGZZyYisjEJjwlLWNopXy7ui4B9qlfWiuQfl_VU/edit" target="_blank" rel="noopener noreferrer">Formulário - Loja Pronta (Outubro/26) (respostas) <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1y7uF1RoaSLcZoLdmKtuAB_flK6WqaSKPv1m9xoSllEo/edit" target="_blank" rel="noopener noreferrer">Loja Pronta (Novembro/26) (respostas) <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1dWUSzeLBjMkgR3Whs_irnFh2dL7OU7B2wo-lLWQA2nA/edit" target="_blank" rel="noopener noreferrer">Lançamento Maquina de Vendas (respostas) <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1gaa233VDBMyP90NuJ053Es_0YqxqKqOKAda2PHb58Ps/edit" target="_blank" rel="noopener noreferrer">Planilha alunos Lançamentos _ controle de Seller <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1o3xUUN7cSD_hTxdzvoYa7w4jeUKYL20Eyd8jNU1b5V8/edit" target="_blank" rel="noopener noreferrer">Comissões - Loja Pronta(1) <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/1GAjxgAevpBH2eiV8z-NMaPnhiIqy1JsksdyUknUxsiQ/edit" target="_blank" rel="noopener noreferrer">Contratos Pendentes - Setembro 2026 <i class="fa-solid fa-table"></i></a>
-              <a class="link" href="https://docs.google.com/spreadsheets/d/19x29hRxUJM8_pZTBAxGfyGq1hwShzCV3WR-uYOOXEIU/edit" target="_blank" rel="noopener noreferrer">Metas do Badge <i class="fa-solid fa-table"></i></a>
-              </div>
-              <div class="links-divider">Meus links</div>
-              <p class="online-note">Adicione novos formulários ou planilhas sem editar código. Seus links pessoais ficam salvos neste navegador, para sua conta.</p>
-              <div id="personalOnlineLinks"></div>
-              <button type="button" id="onlineLinkAdd" aria-expanded="false" aria-controls="onlineLinkForm" disabled><i class="fa-solid fa-plus"></i> Adicionar link</button>
-              <form id="onlineLinkForm" hidden>
-                <label>Nome do link<input id="onlineLinkName" type="text" maxlength="120" placeholder="Ex.: Loja Pronta • Janeiro/27 — Perguntas" required></label>
-                <label>URL<input id="onlineLinkUrl" type="url" maxlength="2048" placeholder="https://..." required></label>
-                <div class="online-form-actions"><button type="submit" id="onlineLinkSave">Salvar link</button><button type="button" id="onlineLinkCancel">Cancelar</button></div>
-              </form>
-              <p class="online-note" id="onlineLinkStatus" role="status" aria-live="polite"></p>
-              <div class="links-divider"><i class="fa-solid fa-star"></i> Lembrete diário</div>
-              <button type="button" class="link sheet-open-inline" id="openSheetFromCard"><span>Abrir lembrete das quatro planilhas</span><i class="fa-solid fa-list-check"></i></button>
-            </div>
+            <p>Biblioteca de planilhas e formulários, organizados por categoria, com busca e cadastro de novos links.</p>
+            <a class="card-toggle ripple-host" href="planilhas-online.html" style="text-decoration:none;"><span>Abrir biblioteca de planilhas</span><i class="fa-solid fa-arrow-right"></i></a>
           </article>
 
 <article class="hub-card">
@@ -2277,7 +2212,7 @@
       openSheetReminder();
     }
     $("#openSheetReminder").addEventListener("click",openSheetReminder);
-    $("#openSheetFromCard").addEventListener("click",openSheetReminder);
+    $("#openSheetFromCard")?.addEventListener("click",openSheetReminder);
     $("#closeSheetReminder").addEventListener("click",closeSheetReminder);
     sheetReminderModal.addEventListener("click",e=>{if(e.target===sheetReminderModal)closeSheetReminder();});
     document.addEventListener("keydown",e=>{
@@ -2665,116 +2600,8 @@
   <script src="../assets/js/hub-cinematic.js?v=20261116-10"></script>
   <script src="../assets/js/hub-games-v5.js?v=20261116-9"></script>
 
-  <script id="personal-online-links-manager">
-  (function(){
-    "use strict";
-    const card=document.getElementById("onlineSheetsCard");
-    if(!card)return;
-    const $=id=>document.getElementById(id);
-    const list=$("personalOnlineLinks"),form=$("onlineLinkForm"),add=$("onlineLinkAdd");
-    const nameInput=$("onlineLinkName"),urlInput=$("onlineLinkUrl"),status=$("onlineLinkStatus"),save=$("onlineLinkSave");
-    let storageKey="",items=[],editing=null;
-    const say=message=>{status.textContent=message;};
-    function safeUrl(value){
-      if(typeof value!=="string"||value.length>2048)return null;
-      try{
-        const url=new URL(value.trim());
-        if(url.protocol!=="https:"||url.username||url.password)return null;
-        return url.href;
-      }catch{return null;}
-    }
-    function resourceKey(value){
-      const url=new URL(value);
-      const match=url.hostname==="docs.google.com"&&url.pathname.match(/^\/(spreadsheets|forms|document|presentation)\/d\/(?:e\/)?([^/]+)/);
-      if(match)return url.hostname+"/"+match[1]+"/"+match[2]+(url.searchParams.get("gid")?"/"+url.searchParams.get("gid"):"");
-      return url.href;
-    }
-    function isDuplicate(url,except){
-      const key=resourceKey(url);
-      return Array.from($("sharedOnlineLinks").querySelectorAll("a[href]")).some(a=>resourceKey(a.href)===key)||
-        items.some(item=>item.id!==except&&resourceKey(item.url)===key);
-    }
-    function clean(raw){
-      if(!Array.isArray(raw))return [];
-      const seen=new Set();
-      return raw.slice(0,100).flatMap(item=>{
-        if(!item||typeof item.id!=="string"||typeof item.name!=="string"||seen.has(item.id))return [];
-        const name=item.name.trim().slice(0,120),url=safeUrl(item.url);
-        if(!name||!url)return [];
-        seen.add(item.id);
-        return [{id:item.id,name,url}];
-      });
-    }
-    function closeForm(){
-      form.hidden=true;add.setAttribute("aria-expanded","false");form.reset();editing=null;save.textContent="Salvar link";
-    }
-    function openForm(item){
-      if(!storageKey)return;
-      editing=item?item.id:null;nameInput.value=item?item.name:"";urlInput.value=item?item.url:"";
-      save.textContent=item?"Salvar alteração":"Salvar link";
-      form.hidden=false;add.setAttribute("aria-expanded","true");say("");nameInput.focus();
-    }
-    function makeAction(icon,label,handler){
-      const button=document.createElement("button");button.type="button";button.className="online-icon-action";button.title=label;button.setAttribute("aria-label",label);
-      const i=document.createElement("i");i.className="fa-solid "+icon;i.setAttribute("aria-hidden","true");button.append(i);button.addEventListener("click",handler);return button;
-    }
-    function render(){
-      list.replaceChildren();
-      if(!items.length){
-        const empty=document.createElement("p");empty.className="online-note";empty.textContent="Nenhum link pessoal adicionado.";list.append(empty);
-      }
-      for(const item of items){
-        const row=document.createElement("div");row.className="online-link-row";
-        const link=document.createElement("a");link.className="link";link.href=item.url;link.target="_blank";link.rel="noopener noreferrer";
-        const title=document.createElement("span");title.textContent=item.name;
-        const icon=document.createElement("i");icon.className="fa-solid fa-arrow-up-right-from-square";icon.setAttribute("aria-hidden","true");link.append(title,icon);
-        const edit=makeAction("fa-pen","Editar "+item.name,()=>openForm(item));
-        const remove=makeAction("fa-trash","Excluir "+item.name,()=>{
-          if(!window.confirm("Excluir este link pessoal?"))return;
-          if(persist(items.filter(x=>x.id!==item.id))){if(editing===item.id)closeForm();say("Link pessoal removido.");}
-        });
-        row.append(link,edit,remove);list.append(row);
-      }
-      document.dispatchEvent(new CustomEvent("sellerpro:online-links-changed"));
-    }
-    function persist(next){
-      if(!storageKey)return false;
-      try{localStorage.setItem(storageKey,JSON.stringify(next));}
-      catch{say("Não foi possível salvar. Verifique o armazenamento do navegador.");return false;}
-      items=next;render();return true;
-    }
-    function activate(user){
-      const id=user&&user.id;
-      if(!id)return;
-      const key="sellerProOnlineLinks:v1:"+id;
-      if(storageKey===key)return;
-      storageKey=key;closeForm();
-      try{items=clean(JSON.parse(localStorage.getItem(storageKey)||"[]"));}
-      catch{items=[];say("Não foi possível ler os links pessoais salvos.");}
-      add.disabled=false;render();
-    }
-    add.addEventListener("click",()=>{if(form.hidden)openForm(null);else closeForm();});
-    $("onlineLinkCancel").addEventListener("click",()=>{closeForm();add.focus();});
-    form.addEventListener("submit",event=>{
-      event.preventDefault();
-      const name=nameInput.value.trim(),url=safeUrl(urlInput.value);
-      if(!name||!url){say("Informe um nome e um link HTTPS válido.");return;}
-      if(isDuplicate(url,editing)){say("Este link já está na lista.");return;}
-      if(!editing&&items.length>=100){say("Limite de 100 links pessoais atingido.");return;}
-      const id=editing||(window.crypto&&typeof window.crypto.randomUUID==="function"?window.crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-      const next=editing?items.map(item=>item.id===editing?{id,name,url}:item):[...items,{id,name,url}];
-      if(persist(next)){closeForm();say("Link pessoal salvo neste navegador.");add.focus();}
-    });
-    window.addEventListener("storage",event=>{
-      if(event.key!==storageKey)return;
-      try{items=clean(JSON.parse(event.newValue||"[]"));closeForm();render();}
-      catch{say("Não foi possível atualizar os links pessoais.");}
-    });
-    document.addEventListener("sellerpro:ready",event=>activate(event.detail&&event.detail.user));
-    activate(window.SellerProApp&&window.SellerProApp.user);
-  })();
-  </script>
-  <script src="../assets/js/hub-search-v5.js?v=20261210-online-links"></script>
+  
+  <script src="../assets/js/hub-search-v5.js?v=20261210-sheets-library"></script>
   <script src="../assets/js/hub-skin-catalog-v9.js?v=20261116-9"></script>
   <script src="../assets/js/hub-achievements-v9.js?v=20261116-9"></script>
   <script src="../assets/js/hub-skins-v6.js?v=20261116-11"></script>

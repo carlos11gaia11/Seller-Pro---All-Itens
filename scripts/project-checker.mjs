@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const DEFAULT_PROTECTED_PAGES = [
   'paginas/menu.html',
+  'paginas/planilhas-online.html',
   'paginas/ares.html',
   'paginas/lojas-prontas.html',
   'paginas/estoque.html',
